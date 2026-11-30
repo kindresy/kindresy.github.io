@@ -66,7 +66,7 @@
 
 <widget class="widget-wrapper engineering-related">
   <div class="widget-header"><span class="name">最近发布</span></div>
-  <ul><li><a href="/2026/11/30/zephyr-riscv-uart-interrupt-stack/">敲下 A 以后：跟读 Zephyr 的 RISC-V 串口中断软件栈</a></li><li><a href="/2026/11/30/emmc-cqhci-doorbell-timeout/">加了打印，eMMC 写入怎么又通了？从 CQHCI 门铃追到完成中断</a></li><li><a href="/2026/11/30/spi-flash-read-path/">同一个 SPI 控制器，读 NOR 和 NAND 为什么要走两条路？</a></li><li><a href="/2026/11/30/agent-dma-exception-evidence/">DMA 用例停在 begin：让 AI 帮忙找出下一条证据</a></li><li><a href="/2026/11/30/roce-gpu-data-verification/">显存已经注册，RoCE 为什么还会写错数据？</a></li><li><a href="/2026/11/30/avsbus-status-crc/">AVSBus 读电压成功，驱动为什么还报 CRC 错？</a></li></ul>
+  <ul><li><a href="/2026/11/30/linux-riscv-aplic-imsic-uart-interrupt/">跟一笔 Linux 串口中断：从 APLIC 源 10 到 IMSIC，再到 8250 收下 A</a></li><li><a href="/2026/11/30/zephyr-riscv-uart-interrupt-stack/">敲下 A 以后：跟读 Zephyr 的 RISC-V 串口中断软件栈</a></li><li><a href="/2026/11/30/emmc-cqhci-doorbell-timeout/">加了打印，eMMC 写入怎么又通了？从 CQHCI 门铃追到完成中断</a></li><li><a href="/2026/11/30/spi-flash-read-path/">同一个 SPI 控制器，读 NOR 和 NAND 为什么要走两条路？</a></li><li><a href="/2026/11/30/agent-dma-exception-evidence/">DMA 用例停在 begin：让 AI 帮忙找出下一条证据</a></li><li><a href="/2026/11/30/roce-gpu-data-verification/">显存已经注册，RoCE 为什么还会写错数据？</a></li></ul>
 </widget>
 <widget class="widget-wrapper engineering-utilities"><a href="/engineering/">工程记录</a><a href="/archives/">归档</a><a href="/tags/">标签</a></widget>
 </div>
@@ -96,11 +96,11 @@
 <section class="topic-intro">
   <span class="eyebrow">按问题寻找知识</span>
   <h1>技术专题与文章分类</h1>
-  <p>先找一个感兴趣的方向，再沿着原理、实现与工程记录往下读。这里共整理了 76 篇文章。</p>
+  <p>先找一个感兴趣的方向，再沿着原理、实现与工程记录往下读。这里共整理了 77 篇文章。</p>
 </section>
 
   <section class="category-section" aria-label="嵌入式开发">
-    <div class="section-heading"><h2><a href="/categories/embedded-tech/">嵌入式开发</a></h2><span>66 篇</span></div>
+    <div class="section-heading"><h2><a href="/categories/embedded-tech/">嵌入式开发</a></h2><span>67 篇</span></div>
     <div class="topic-grid">
       
 <section class="topic-card">
@@ -216,7 +216,7 @@
 <section class="topic-card">
   <a class="topic-card-main" href="/categories/embedded-tech/processor-architecture/">
     <span class="topic-mark" aria-hidden="true">CPU</span>
-    <span class="topic-card-heading"><strong>处理器架构</strong><span>6 篇</span></span>
+    <span class="topic-card-heading"><strong>处理器架构</strong><span>7 篇</span></span>
     <p>从串口收到一个字节开始，分别走一遍 RISC-V 和 Arm 的中断路径。另有一组 SRAM 实验，记录打开与关闭缓存后 CPU 读到了什么。</p>
     <span class="topic-card-action">进入专题 <span aria-hidden="true">↗</span></span>
   </a>
@@ -310,7 +310,7 @@
     
       <a href="/tags/tutorial/">教程<span>53</span></a>
     
-      <a href="/tags/code-analysis/">源码分析<span>11</span></a>
+      <a href="/tags/code-analysis/">源码分析<span>12</span></a>
     
       <a href="/tags/milestone/">工程里程碑<span>7</span></a>
     

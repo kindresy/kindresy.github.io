@@ -40,7 +40,7 @@
   
   
   
-  <meta name="keywords" content="milestone,risc-v,cache,sram">
+  <meta name="keywords" content="milestone,cache,sram,risc-v">
 
   <!-- feed -->
   
@@ -54,7 +54,7 @@
 
   
 
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Luyuan","sameAs":[]},"dateCreated":"2026-11-30T00:00:00+08:00","dateModified":"2026-11-30T10:16:41+08:00","datePublished":"2026-11-30T00:00:00+08:00","description":"","headline":"关掉 L1D 和 L2 后，CPU 到底从哪里读到数据？","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.coffepattern.top/2026/11/30/cache-admission-sram-observation/"},"publisher":{"@type":"Organization","name":"Luyuan","sameAs":[]},"url":"https://www.coffepattern.top/2026/11/30/cache-admission-sram-observation/","keywords":"milestone, risc-v, cache, sram","image":[]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Luyuan","sameAs":[]},"dateCreated":"2026-11-30T00:00:00+08:00","dateModified":"2026-11-30T10:16:41+08:00","datePublished":"2026-11-30T00:00:00+08:00","description":"","headline":"关掉 L1D 和 L2 后，CPU 到底从哪里读到数据？","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.coffepattern.top/2026/11/30/cache-admission-sram-observation/"},"publisher":{"@type":"Organization","name":"Luyuan","sameAs":[]},"url":"https://www.coffepattern.top/2026/11/30/cache-admission-sram-observation/","keywords":"milestone, cache, sram, risc-v","image":[]}</script>
   
 <!-- hexo injector head_end start --><link rel="stylesheet" href="/css/engineering.css?v=20261127-2"><!-- hexo injector head_end end --></head>
 <body>
@@ -85,6 +85,8 @@
       <li><a href="/2026/11/30/arm-gic-vs-riscv-aia/">同一笔中断，Arm GIC 和 RISC-V AIA 各自怎么送？</a></li>
     
       <li><a href="/2026/11/30/zephyr-riscv-uart-interrupt-stack/">敲下 A 以后：跟读 Zephyr 的 RISC-V 串口中断软件栈</a></li>
+    
+      <li><a href="/2026/11/30/linux-riscv-aplic-imsic-uart-interrupt/">跟一笔 Linux 串口中断：从 APLIC 源 10 到 IMSIC，再到 8250 收下 A</a></li>
     
       <li><a href="/2026/11/30/cache-admission-sram-observation/" aria-current="page">关掉 L1D 和 L2 后，CPU 到底从哪里读到数据？</a></li>
     
@@ -200,7 +202,7 @@
 
 </div>
 
-<div class="related-wrap" id="read-next"><section class="body"><div class="item" id="prev"><div class="note">较新文章</div><a href="/2026/11/30/arm-gic-vs-riscv-aia/">同一笔中断，Arm GIC 和 RISC-V AIA 各自怎么送？</a></div><div class="item" id="next"><div class="note">较早文章</div><a href="/2026/11/30/riscv-aia-interrupt-path/">跟一笔 RISC-V 外部中断：从 APLIC 的输入到 hart 的 IMSIC</a></div></section></div>
+<div class="related-wrap" id="read-next"><section class="body"><div class="item" id="prev"><div class="note">较新文章</div><a href="/2026/11/30/arm-gic-interrupt-walkthrough/">UART 收到一个字节后，Arm GIC 怎样通知 CPU？</a></div><div class="item" id="next"><div class="note">较早文章</div><a href="/2026/11/30/arm-gic-vs-riscv-aia/">同一笔中断，Arm GIC 和 RISC-V AIA 各自怎么送？</a></div></section></div>
 
 
 

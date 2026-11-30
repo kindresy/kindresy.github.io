@@ -66,7 +66,7 @@
 
 <widget class="widget-wrapper engineering-related">
   <div class="widget-header"><span class="name">最近发布</span></div>
-  <ul><li><a href="/2026/11/30/zephyr-riscv-uart-interrupt-stack/">敲下 A 以后：跟读 Zephyr 的 RISC-V 串口中断软件栈</a></li><li><a href="/2026/11/30/emmc-cqhci-doorbell-timeout/">加了打印，eMMC 写入怎么又通了？从 CQHCI 门铃追到完成中断</a></li><li><a href="/2026/11/30/spi-flash-read-path/">同一个 SPI 控制器，读 NOR 和 NAND 为什么要走两条路？</a></li><li><a href="/2026/11/30/agent-dma-exception-evidence/">DMA 用例停在 begin：让 AI 帮忙找出下一条证据</a></li><li><a href="/2026/11/30/roce-gpu-data-verification/">显存已经注册，RoCE 为什么还会写错数据？</a></li><li><a href="/2026/11/30/avsbus-status-crc/">AVSBus 读电压成功，驱动为什么还报 CRC 错？</a></li></ul>
+  <ul><li><a href="/2026/11/30/linux-riscv-aplic-imsic-uart-interrupt/">跟一笔 Linux 串口中断：从 APLIC 源 10 到 IMSIC，再到 8250 收下 A</a></li><li><a href="/2026/11/30/zephyr-riscv-uart-interrupt-stack/">敲下 A 以后：跟读 Zephyr 的 RISC-V 串口中断软件栈</a></li><li><a href="/2026/11/30/emmc-cqhci-doorbell-timeout/">加了打印，eMMC 写入怎么又通了？从 CQHCI 门铃追到完成中断</a></li><li><a href="/2026/11/30/spi-flash-read-path/">同一个 SPI 控制器，读 NOR 和 NAND 为什么要走两条路？</a></li><li><a href="/2026/11/30/agent-dma-exception-evidence/">DMA 用例停在 begin：让 AI 帮忙找出下一条证据</a></li><li><a href="/2026/11/30/roce-gpu-data-verification/">显存已经注册，RoCE 为什么还会写错数据？</a></li></ul>
 </widget>
 <widget class="widget-wrapper engineering-utilities"><a href="/engineering/">工程记录</a><a href="/archives/">归档</a><a href="/tags/">标签</a></widget>
 </div>
@@ -100,6 +100,15 @@
 
 <div class="post-list post engineering-post-list">
   
+    <a class="post-card post" href="/2026/11/30/linux-riscv-aplic-imsic-uart-interrupt/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">源码分析</span><span>处理器架构</span></div>
+  <h2 class="post-title">跟一笔 Linux 串口中断：从 APLIC 源 10 到 IMSIC，再到 8250 收下 A</h2>
+  <p class="engineering-excerpt">在 QEMU virt 上运行 OpenSBI 和 Linux 6.12，用同一个字符核对设备树、APLIC 的 TARGET 寄存器、IMSIC 的领取结果，以及 8250 交给 TTY 的字节。</p>
+  <div class="entry-meta"><span>2026-11-30</span></div>
+</article>
+</a>
+  
     <a class="post-card post" href="/2026/11/30/zephyr-riscv-uart-interrupt-stack/">
 <article class="md-text engineering-entry">
   <div class="entry-kicker"><span class="article-type">源码分析</span><span>处理器架构</span></div>
@@ -127,20 +136,20 @@
 </article>
 </a>
   
-    <a class="post-card post" href="/2026/11/30/riscv-aia-interrupt-path/">
-<article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">教程</span><span>处理器架构</span></div>
-  <h2 class="post-title">跟一笔 RISC-V 外部中断：从 APLIC 的输入到 hart 的 IMSIC</h2>
-  <p class="engineering-excerpt">沿一条串口中断和一条核间通知，分清 APLIC source、目标 hart、interrupt file 和 EIID，辨认中断可能停在哪一步。</p>
-  <div class="entry-meta"><span>2026-11-30</span></div>
-</article>
-</a>
-  
     <a class="post-card post" href="/2026/11/30/riscv-architecture-interrupt-basics/">
 <article class="md-text engineering-entry">
   <div class="entry-kicker"><span class="article-type">教程</span><span>处理器架构</span></div>
   <h2 class="post-title">从一个串口字符认识 RISC-V：谁在跑程序，谁来接中断？</h2>
   <p class="engineering-excerpt">从一条加法指令讲起，顺着 UART 收到的字符 A 走过处理器、特权级、中断控制器和串口驱动，再回到被打断的程序。</p>
+  <div class="entry-meta"><span>2026-11-30</span></div>
+</article>
+</a>
+  
+    <a class="post-card post" href="/2026/11/30/riscv-aia-interrupt-path/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">教程</span><span>处理器架构</span></div>
+  <h2 class="post-title">跟一笔 RISC-V 外部中断：从 APLIC 的输入到 hart 的 IMSIC</h2>
+  <p class="engineering-excerpt">沿一条串口中断和一条核间通知，分清 APLIC source、目标 hart、interrupt file 和 EIID，辨认中断可能停在哪一步。</p>
   <div class="entry-meta"><span>2026-11-30</span></div>
 </article>
 </a>
