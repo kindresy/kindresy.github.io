@@ -66,7 +66,7 @@
 
 <widget class="widget-wrapper engineering-related">
   <div class="widget-header"><span class="name">最近发布</span></div>
-  <ul><li><a href="/2026/11/30/linux-riscv-aplic-imsic-uart-interrupt/">串口收到一个 A，Linux 怎么知道？</a></li><li><a href="/2026/11/30/zephyr-riscv-uart-interrupt-stack/">Zephyr 已经收到了 A，为什么按回车才回复？</a></li><li><a href="/2026/11/30/emmc-cqhci-doorbell-timeout/">加了打印，eMMC 写入怎么又通了？从 CQHCI 门铃追到完成中断</a></li><li><a href="/2026/11/30/spi-flash-read-path/">同一个 SPI 控制器，读 NOR 和 NAND 为什么要走两条路？</a></li><li><a href="/2026/11/30/agent-dma-exception-evidence/">DMA 用例停在 begin：让 AI 帮忙找出下一条证据</a></li><li><a href="/2026/11/30/roce-gpu-data-verification/">显存已经注册，RoCE 为什么还会写错数据？</a></li></ul>
+  <ul><li><a href="/2026/11/30/mctp-i3c-two-fragment-rx-recovery/">一条 65 字节 MCTP 消息，从尾片地址 NACK 到 Target 重组成功</a></li><li><a href="/2026/11/30/linux-riscv-aplic-imsic-uart-interrupt/">串口收到一个 A，Linux 怎么知道？</a></li><li><a href="/2026/11/30/zephyr-riscv-uart-interrupt-stack/">Zephyr 已经收到了 A，为什么按回车才回复？</a></li><li><a href="/2026/11/30/emmc-cqhci-doorbell-timeout/">加了打印，eMMC 写入怎么又通了？从 CQHCI 门铃追到完成中断</a></li><li><a href="/2026/11/30/spi-flash-read-path/">同一个 SPI 控制器，读 NOR 和 NAND 为什么要走两条路？</a></li><li><a href="/2026/11/30/agent-dma-exception-evidence/">DMA 用例停在 begin：让 AI 帮忙找出下一条证据</a></li></ul>
 </widget>
 <widget class="widget-wrapper engineering-utilities"><a href="/engineering/">工程记录</a><a href="/archives/">归档</a><a href="/tags/">标签</a></widget>
 </div>
@@ -96,6 +96,15 @@
 
 <div class="post-list post engineering-post-list">
   
+    <a class="post-card post" href="/2026/11/27/pcie-capability-safe-walking/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
+  <h2 class="post-title">PCIe Capability：发现能力与安全遍历</h2>
+  <p class="engineering-excerpt">通过两类 Capability 链表，理解能力发现、坏链保护，以及从发现到启用之间的平台条件。</p>
+  <div class="entry-meta"><span>2026-11-27</span></div>
+</article>
+</a>
+  
     <a class="post-card post" href="/2026/11/27/pcie-configuration-ecam-routing/">
 <article class="md-text engineering-entry">
   <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
@@ -123,20 +132,20 @@
 </article>
 </a>
   
-    <a class="post-card post" href="/2026/11/27/pcie-error-model-aer/">
-<article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
-  <h2 class="post-title">PCIe 错误与 AER：从事务失败到系统恢复</h2>
-  <p class="engineering-excerpt">区分链路、事务和设备错误，沿 Completion Status、Header Log 与恢复入口查找原因。</p>
-  <div class="entry-meta"><span>2026-11-27</span></div>
-</article>
-</a>
-  
     <a class="post-card post" href="/2026/11/27/pcie-endpoint-transaction-walkthrough/">
 <article class="md-text engineering-entry">
   <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
   <h2 class="post-title">一块 Endpoint 的完整旅程：从上电到 DMA 与 MSI-X</h2>
   <p class="engineering-excerpt">用固定的 BDF、BAR 和地址走完枚举、doorbell、DMA Read/Write 和中断，逐层追踪真实事务形式。</p>
+  <div class="entry-meta"><span>2026-11-27</span></div>
+</article>
+</a>
+  
+    <a class="post-card post" href="/2026/11/27/pcie-error-model-aer/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
+  <h2 class="post-title">PCIe 错误与 AER：从事务失败到系统恢复</h2>
+  <p class="engineering-excerpt">区分链路、事务和设备错误，沿 Completion Status、Header Log 与恢复入口查找原因。</p>
   <div class="entry-meta"><span>2026-11-27</span></div>
 </article>
 </a>
@@ -173,15 +182,6 @@
   <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
   <h2 class="post-title">LTR 与 OBFF：设备和平台怎样协商省电时机</h2>
   <p class="engineering-excerpt">解释可容忍延迟和集中访问提示，理解整条路径上的支持条件与策略边界。</p>
-  <div class="entry-meta"><span>2026-11-27</span></div>
-</article>
-</a>
-  
-    <a class="post-card post" href="/2026/11/27/pcie-power-aspm-pme/">
-<article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
-  <h2 class="post-title">PCIe 电源管理：D-state、ASPM、L1SS 与 PME</h2>
-  <p class="engineering-excerpt">把 Function 与 Link 的两套状态分开，理解进入低功耗、唤醒及操作系统协作。</p>
   <div class="entry-meta"><span>2026-11-27</span></div>
 </article>
 </a>

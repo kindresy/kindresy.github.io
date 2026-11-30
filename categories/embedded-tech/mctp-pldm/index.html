@@ -98,7 +98,7 @@
 
   
 <section class="topic-intro">
-  <span class="eyebrow">专题阅读 · 7 篇</span>
+  <span class="eyebrow">专题阅读 · 8 篇</span>
   <h1>MCTP 与 PLDM</h1>
   <p>读懂网络与 ID，沿双端架构跟进移植、调试和验收。</p>
   
@@ -118,6 +118,8 @@
         
           <li><a href="/2026/11/26/i3c-mctp-regression-milestone-20261126/">I3C 回归里程碑：7 项管理查询通过，连续分包仍停在第二包 NACK</a><span class="route-type">工程里程碑</span></li>
         
+          <li><a href="/2026/11/30/mctp-i3c-two-fragment-rx-recovery/">一条 65 字节 MCTP 消息，从尾片地址 NACK 到 Target 重组成功</a><span class="route-type">工程里程碑</span></li>
+        
           <li><a href="/2026/11/27/mctp-pldm-porting-acceptance-testcases/">MCTP/PLDM 移植验收：Host 与 Target 的七项功能测试</a><span class="route-type">教程</span></li>
         
       </ol>
@@ -128,6 +130,15 @@
   <div class="section-heading"><h2>全部文章</h2><a href="/categories/">返回专题</a></div>
 
 <div class="post-list post engineering-post-list">
+  
+    <a class="post-card post" href="/2026/11/30/mctp-i3c-two-fragment-rx-recovery/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">工程里程碑</span><span>MCTP 与 PLDM</span></div>
+  <h2 class="post-title">一条 65 字节 MCTP 消息，从尾片地址 NACK 到 Target 重组成功</h2>
+  <p class="engineering-excerpt">同一条消息发了三轮。下午第二片连地址都没被应答，晚上 Host 已发完两片，Target 却在首片收尾报错。沿两端记录追到最后一次真正走过等待分支的回归。</p>
+  <div class="entry-meta"><span>2026-11-30</span><span class="evidence-badge">连续双片接收与重组通过</span></div>
+</article>
+</a>
   
     <a class="post-card post" href="/2026/11/27/mctp-pldm-linux-kernel-and-libraries/">
 <article class="md-text engineering-entry">

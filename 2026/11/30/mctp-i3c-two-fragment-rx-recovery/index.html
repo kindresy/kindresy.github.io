@@ -1,0 +1,1032 @@
+
+<!DOCTYPE html><html lang="zh-CN">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="hexo-theme" content="https://github.com/xaoxuu/hexo-theme-stellar/tree/1.33.1" theme-name="Stellar" theme-version="1.33.1">
+  
+  
+  <meta name="generator" content="Hexo 8.1.1">
+  <meta http-equiv='x-dns-prefetch-control' content='on' />
+  
+  <meta name="renderer" content="webkit">
+  <meta name="force-rendering" content="webkit">
+  <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
+  <meta name="HandheldFriendly" content="True" >
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000">
+  <meta name="theme-color" content="#f9fafb">
+  <title>一条 65 字节 MCTP 消息，从尾片地址 NACK 到 Target 重组成功 - 庐山东林的晚钟</title>
+
+  
+    <meta name="description" content="同一条消息发了三轮。下午第二片连地址都没被应答，晚上 Host 已发完两片，Target 却在首片收尾报错。沿两端记录追到最后一次真正走过等待分支的回归。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="一条 65 字节 MCTP 消息，从尾片地址 NACK 到 Target 重组成功">
+<meta property="og:url" content="https://www.coffepattern.top/2026/11/30/mctp-i3c-two-fragment-rx-recovery/">
+<meta property="og:site_name" content="庐山东林的晚钟">
+<meta property="og:description" content="同一条消息发了三轮。下午第二片连地址都没被应答，晚上 Host 已发完两片，Target 却在首片收尾报错。沿两端记录追到最后一次真正走过等待分支的回归。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://www.coffepattern.top/2026/11/30/mctp-i3c-two-fragment-rx-recovery/rx-handoff.svg">
+<meta property="article:published_time" content="2026-11-30T14:04:00.000Z">
+<meta property="article:modified_time" content="2026-11-30T14:15:48.359Z">
+<meta property="article:author" content="Luyuan">
+<meta property="article:tag" content="baremetal">
+<meta property="article:tag" content="debugging">
+<meta property="article:tag" content="i3c">
+<meta property="article:tag" content="linux">
+<meta property="article:tag" content="mctp">
+<meta property="article:tag" content="milestone">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://www.coffepattern.top/2026/11/30/mctp-i3c-two-fragment-rx-recovery/rx-handoff.svg">
+  
+  
+  
+  <meta name="keywords" content="baremetal,debugging,milestone,linux,i3c,mctp">
+
+  <!-- feed -->
+  
+
+  <link rel="stylesheet" href="/css/main.css?v=1.33.1">
+
+
+  
+    <link rel="shortcut icon" href="/images/evening-bell.svg">
+  
+
+  
+
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Luyuan","sameAs":[]},"dateCreated":"2026-11-30T22:04:00+08:00","dateModified":"2026-11-30T22:15:48+08:00","datePublished":"2026-11-30T22:04:00+08:00","description":"","headline":"一条 65 字节 MCTP 消息，从尾片地址 NACK 到 Target 重组成功","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.coffepattern.top/2026/11/30/mctp-i3c-two-fragment-rx-recovery/"},"publisher":{"@type":"Organization","name":"Luyuan","sameAs":[]},"url":"https://www.coffepattern.top/2026/11/30/mctp-i3c-two-fragment-rx-recovery/","keywords":"baremetal, debugging, milestone, linux, i3c, mctp","image":[]}</script>
+  
+<!-- hexo injector head_end start --><link rel="stylesheet" href="/css/engineering.css?v=20261127-2"><!-- hexo injector head_end end --></head>
+<body>
+
+<div class="l_body content" id="start" layout="post" type="tech" ><aside class="l_left"><div class="sidebg"></div><div class="leftbar-container">
+
+
+<header class="header"><div class="logo-wrap"><a class="avatar" href="/about/"><div class="bg" style="opacity:0;background-image:url(https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/avatar/round/rainbow64@3x.webp);"></div><img no-lazy class="avatar" src="/images/water_lihu.png" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></a><a class="title" href="/"><div class="main">庐山东林的晚钟</div><div class="sub cap">协议、驱动与调试现场</div></a></div></header>
+
+<div class="nav-area">
+
+<nav class="menu dis-select"></nav>
+</div>
+<div class="widgets">
+<div class="search-wrapper" id="search-wrapper"><form class="search-form"><a class="search-button" onclick="document.getElementById(&quot;search-input&quot;).focus();"><svg t="1705074644177" viewBox="0 0 1025 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1560" width="200" height="200"><path d="M1008.839137 935.96571L792.364903 719.491476a56.783488 56.783488 0 0 0-80.152866 0 358.53545 358.53545 0 1 1 100.857314-335.166073 362.840335 362.840335 0 0 1-3.689902 170.145468 51.248635 51.248635 0 1 0 99.217358 26.444296 462.057693 462.057693 0 1 0-158.255785 242.303546l185.930047 185.725053a51.248635 51.248635 0 0 0 72.568068 0 51.248635 51.248635 0 0 0 0-72.978056z" p-id="1561"></path><path d="M616.479587 615.969233a50.428657 50.428657 0 0 0-61.498362-5.534852 174.655348 174.655348 0 0 1-177.525271 3.484907 49.403684 49.403684 0 0 0-58.833433 6.76482l-3.074918 2.869923a49.403684 49.403684 0 0 0 8.609771 78.10292 277.767601 277.767601 0 0 0 286.992355-5.739847 49.403684 49.403684 0 0 0 8.404776-76.667958z" p-id="1562"></path></svg></a><input type="text" class="search-input" id="search-input" placeholder="站内搜索"></form><div id="search-result"></div><div class="search-no-result">没有找到内容！</div></div>
+
+
+<widget class="widget-wrapper engineering-related">
+  <div class="widget-header"><span class="name">MCTP 与 PLDM · 阅读顺序</span></div>
+  <ol>
+    
+      <li><a href="/2026/11/27/mctp-pldm-network-ids-packet-path/">I3C 上为什么会有网口：沿一笔 GetTID 理解 MCTP、PLDM 和五种 ID</a></li>
+    
+      <li><a href="/2026/11/27/mctp-pldm-topologies-from-simple-to-complex/">从两端直连到多级桥接：六张图读懂 MCTP / PLDM 网络拓扑</a></li>
+    
+      <li><a href="/2026/11/27/mctp-pldm-porting-software-architecture/">MCTP/PLDM 移植后的双端软件架构：验收设计基线</a></li>
+    
+      <li><a href="/2026/11/27/mctp-pldm-linux-kernel-and-libraries/">从一笔 GetTID 读懂 AF_MCTP、libmctp 与 libpldm</a></li>
+    
+      <li><a href="/2026/11/25/mctp-pldm-i3c-milestone-20261125/">MCTP/PLDM over I3C 移植里程碑：HOST 已就绪，首包停在地址 NACK</a></li>
+    
+      <li><a href="/2026/11/26/i3c-mctp-regression-milestone-20261126/">I3C 回归里程碑：7 项管理查询通过，连续分包仍停在第二包 NACK</a></li>
+    
+      <li><a href="/2026/11/30/mctp-i3c-two-fragment-rx-recovery/" aria-current="page">一条 65 字节 MCTP 消息，从尾片地址 NACK 到 Target 重组成功</a></li>
+    
+      <li><a href="/2026/11/27/mctp-pldm-porting-acceptance-testcases/">MCTP/PLDM 移植验收：Host 与 Target 的七项功能测试</a></li>
+    
+  </ol>
+</widget>
+
+<widget class="widget-wrapper engineering-utilities"><a href="/categories/">所有专题</a><a href="/archives/">归档</a><a href="/tags/">标签</a></widget>
+</div>
+
+</div></aside><div class="l_main" id="main">
+
+
+
+
+
+<nav class="engineering-nav" aria-label="主导航">
+  
+    <a href="/">首页</a>
+  
+    <a href="/categories/">技术专题</a>
+  
+    <a href="/engineering/">工程记录</a>
+  
+    <a href="/categories/life-record/">生活</a>
+  
+    <a href="/about/">关于</a>
+  
+  <button type="button" data-site-search aria-label="打开站内搜索" title="搜索文章">
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+  </button>
+</nav>
+
+
+<div class="article banner top">
+  <div class="content">
+    <div class="top bread-nav footnote"><div class="left"><div class="flex-row" id="breadcrumb"><a class="cap breadcrumb" href="/">主页</a>
+<span class="sep"></span><a class="cap breadcrumb" href="/">文章</a><span class="sep"></span><a class="cap breadcrumb-link" href="/categories/embedded-tech/">嵌入式开发</a> <span class="sep"></span> <a class="cap breadcrumb-link" href="/categories/embedded-tech/mctp-pldm/">MCTP 与 PLDM</a> <span class="sep"></span> <a class="cap breadcrumb-link" href="/categories/embedded-tech/mctp-pldm/porting-regression/">移植与回归</a></div>
+<div class="engineering-dates">
+  <span>发布于 2026-11-30</span>
+  <span>证据截至 2026-11-30</span>
+</div>
+</div></div>
+    
+    <div class="bottom only-title">
+      
+      <div class="text-area">
+        <h1 class="text title"><span>一条 65 字节 MCTP 消息，从尾片地址 NACK 到 Target 重组成功</span></h1>
+        
+      </div>
+    </div>
+    
+  </div>
+  </div>
+
+  <div class="engineering-reading-tools">
+    <span>工程里程碑<span class="evidence-badge">连续双片接收与重组通过</span></span>
+    <button type="button" data-reading-width aria-pressed="false">宽屏阅读</button>
+  </div>
+
+<article class="md-text content"><p>11 月 30 日，最容易让人提前收工的是晚上 20:35 那轮。Host 的发送计数加了两个包，错误为零。可 Target 那边，第一片的 69 个字节明明已经读完，驱动却报了 <code>-EPROTO</code>，再也没去读第二片。发送计数记下了已经写出去的两片。接收端还得把属于同一条消息的两片读完、校验、拼起来。</p>
+<p>直到 21:26 那轮，才有了两端能对上的结果。Host 连续写出 69 B 和 6 B，Target 两片的长度和软件 PEC（包错误校验码）都通过，交付了一条 <strong>65 B 的 MCTP 消息</strong>。最值得留下的是首片收尾时的两次读数：下一片的数据先出现，硬件用来说明“这一段有多长”的接收记录还没到。驱动等到了这条记录，才继续处理。最后两片都读完，队列也空了。</p>
+<h2 id="为什么选-69-B-加-6-B"><a href="#为什么选-69-B-加-6-B" class="headerlink" title="为什么选 69 B 加 6 B"></a>为什么选 69 B 加 6 B</h2><p><a href="/2026/11/26/i3c-mctp-regression-milestone-20261126/">11 月 26 日的回归</a>已经跑通了七项基础管理查询，留下的问题是连续分片。今天刻意把一条消息做成 <strong>比单片能装的内容多一个字节</strong>。这样，第一片把空间用满，第二片只剩一个字节。比起发两条独立请求，这个输入既能逼接收端紧跟着接下一笔，也能检查它有没有记住还未拼完的前一片。</p>
+<p>Host 是运行 <code>6.6.36-slim-mctp</code> 的 i.MX93，Target 是 EMU 上的 I3C 目标端。Host 枚举后确认动态地址 <code>0x44</code>、PID <code>be:ee:00:00:01:01</code>，并绑定 <code>mctp-i3c</code>。<code>mctpi3c0</code> 配在 network 1，MTU 68，本地 EID 8，EID 9 的路由经该接口，邻居表用 PID 找对端。这里各层问的是不同的事：EID 9 指明消息交给谁，<code>0x44/W</code> 才是控制器实际发起写事务时要对端应答的地址。</p>
+<p>在板端当轮实验目录中，<code>python3 observe-tx.py 61</code> 调一次 <code>mctp-req net 1 eid 9 len 61</code>，由内核分片，脚本没有人为插入片间延时。参数 <code>61</code> 指的是从 <code>00</code> 到 <code>3c</code> 的 61 个测试字节。前面还有 <code>7e cc de f0</code> 四个字节，第一个 <code>0x7e</code> 是消息类型。合在一起是 65 B。</p>
+<table>
+<thead>
+<tr>
+<th>同一条消息</th>
+<th>MCTP 包里装了什么</th>
+<th align="right">Host 接口计数，不含 PEC</th>
+<th align="right">I3C 写数据，含 PEC</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>首片</td>
+<td>4 B 头 <code>01 09 08 88</code>，随后是消息的前 64 B</td>
+<td align="right">68 B</td>
+<td align="right">69 B</td>
+</tr>
+<tr>
+<td>尾片</td>
+<td>4 B 头 <code>01 09 08 58</code>，随后只有 <code>3c</code></td>
+<td align="right">5 B</td>
+<td align="right">6 B</td>
+</tr>
+</tbody></table>
+<p>两个头的最后一个字节分别为 <code>88</code>、<code>58</code>。前者标记消息开始，序号 0。后者标记消息结束，序号 1。两片用同一 Tag 0，TO 均为 1。所以 Host 的成功发送字节数应增加 <code>68 + 5 = 73 B</code>，Target 剥去两份头和各自的 PEC 后，应拼回 <code>64 + 1 = 65 B</code>。这个测试类型在当前 Target 上没有回显处理。外层 <code>timeout 3</code> 等回包超时后返回 <code>124</code>，符合这个用例的预期。判断发送要继续看驱动计数，判断重组则要去看 Target。</p>
+<h2 id="三次发送，失败的位置变了"><a href="#三次发送，失败的位置变了" class="headerlink" title="三次发送，失败的位置变了"></a>三次发送，失败的位置变了</h2><p>下表按北京时间排列。板端墙钟与归档日期有偏差，发送时间取 Host 归档名，反馈时间取会话记录。17:05、20:16 两次先只做枚举、绑定和路由配置，确认收发计数为零便停下，等操作者准备好再触发。21:26 按要求重新枚举、配置后立即发送。最后一轮日志里先有 <code>SETDASA</code> 成功，后面的 <code>ENTDAA rc=0 assigned=0</code> 表示这一步没有再分配新设备，最终身份检查仍读回 <code>0x44</code>。</p>
+<table>
+<thead>
+<tr>
+<th>Host 发送轮次</th>
+<th align="right">成功包数 &#x2F; 字节增量</th>
+<th align="right">发送错误增量</th>
+<th>这一轮能判定到哪里</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>17:15:40</td>
+<td align="right">+1 &#x2F; +68 B</td>
+<td align="right">+1</td>
+<td>Host 抓到了两个待发送包，控制器在 <code>0x44/W</code> 报地址 NACK。结合唯一成功包的长度，可以判断首片成功、尾片失败。</td>
+</tr>
+<tr>
+<td>20:35:56</td>
+<td align="right">+2 &#x2F; +73 B</td>
+<td align="right">0</td>
+<td>两笔写都从 Host 发出。20:56 的 Target 反馈显示，首片取数完成，收尾报错，尾片留在队列里。</td>
+</tr>
+<tr>
+<td>21:26:14</td>
+<td align="right">+2 &#x2F; +73 B</td>
+<td align="right">0</td>
+<td>Host 无新增内核错误。21:41 操作者提供同轮 Target 通过记录，两片完成校验并重组。</td>
+</tr>
+</tbody></table>
+<p>三次 Host 用户态抓到两片的间隔依次是 <strong>361.255、342.713、533.799 μs</strong>。时间戳取在抓包程序从 socket 读到包之后。17:15 那次甚至在抓到两片后才从驱动计数发现有一片没发成。所以后面分析尾片地址应答，要看控制器和对应现场的仿真波形，不能拿这三个间隔当总线时序。</p>
+<h2 id="第一个故障：还有-46-个字的空位，为什么不应答地址？"><a href="#第一个故障：还有-46-个字的空位，为什么不应答地址？" class="headerlink" title="第一个故障：还有 46 个字的空位，为什么不应答地址？"></a>第一个故障：还有 46 个字的空位，为什么不应答地址？</h2><p>17:15 的 Host 内核日志把故障限定在 <code>stage=address-nack rc=-6 stop_rc=0</code>。关于“Target 为什么拒绝下一笔”，当天另存了一张四泳道时序图，分别画 Host 总线、地址应答逻辑、RX SRAM 和 Target 软件。它记录的是同种尾片 NACK 现场。原图和 17:15 日志缺少共同触发标记，能用来解释机制，但不能据此把两者认作同一次采集。</p>
+<p>先看硬件。RX SRAM 共 64 个字，每字 4 B。首片 69 B 占 18 个字，此时还空着 <strong>46 个字</strong>，FIFO 满标志也没置位。真正挡住尾片的是 <code>RX_START_THLD=5</code>。在这颗控制器上，该值要求开始<strong>下一笔写</strong>前至少有 <strong>64 个字空闲</strong>。46 小于 64，地址即使匹配，也拿不到接收许可。故障图里原始和同步后的 BUSY 都已清零。从首片 STOP 到尾片 START，两处仿真标记相减是 <strong>150.592 ns</strong>。</p>
+<p>再看为什么软件没把队列读空。业务开始前已留着一条旧的 1 B Private Write，数据 <code>0x01</code>，描述 <code>0x01010018</code>，有首尾标志且无错误。谁发的这一个字节，窗口里看不到。底层把队列非空报告成软件状态 <code>BUS_ACTIVE</code>，上层却停在 <code>WAIT_DA</code>，要等 <code>IDLE</code> 才肯进入接收。旧数据让软件把状态判为忙，启动代码却要等空闲才肯读它。截图记录的 600 μs 内，CPU 查状态 5686 次，读取 RX 数据口和描述出队口的次数都是零。若把读端口已预取的一个字也算上，软件看到总水位 19 个字，和 SRAM 本身的 18 个字并不矛盾。</p>
+<p>第一版修复做了两件事。将门槛显式设为 <code>4</code>，即预留 32 个字（128 B）就满足空间条件，首片之后剩下的 46 个字已经够用。<strong>128 B 说的是接下一笔之前要空出多少地方。</strong> CPU 手上已有可读描述和数据，就可以按描述长度取走，不必攒到 128 B。启动时也保留尚未消费的通知和缓存，让主循环接管旧的 1 B，按正常路径读完；独立锁存的中断位仍按硬件规则处理。此后检查发包前的基线，除了 Host 已枚举、BMC 已启动，还要看 Target 是否真的进入 <code>RX_WAIT</code>。</p>
+<h2 id="第二个故障：数据已经到了，描述还晚一步"><a href="#第二个故障：数据已经到了，描述还晚一步" class="headerlink" title="第二个故障：数据已经到了，描述还晚一步"></a>第二个故障：数据已经到了，描述还晚一步</h2><p>20:35 这一轮，尾片已经通过地址阶段。Target 对首片记录了 <code>requested=69 / length=69 / copied=69</code>，末段描述是 <code>0x05010008</code>，<code>LAST=1</code>、该段长度 5、<code>ERR=0</code>。这里能确认第一片已经读足 69 B。出错的是读完之后，驱动准备把这一笔收尾的几行代码。</p>
+<p>这颗 IP 有两个可独立观察的队列。<strong>RX 队列</strong>放数据，<strong>Response 队列</strong>放硬件写下的接收描述，说明这一段有多长、是不是最后一段、有没有出错。这里的 <code>Response</code> 是给驱动看的记录，跟向 Host 发业务回包没有关系。</p>
+<table>
+<thead>
+<tr>
+<th>首片收尾时看到什么</th>
+<th>旧驱动接下来做了什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>下一片的数据先露出来，<code>RX=1 字，Response=0 条</code></td>
+<td><code>i3c_target_pio.c</code> 的收尾分支立即返回 <code>-EPROTO</code>（<code>-71</code>），BMC 锁存错误并停在 <code>FAULT</code>。</td>
+</tr>
+<tr>
+<td>稍后，<code>RX=2 字，Response=1 条</code></td>
+<td>尾片的数据和描述已齐，软件却已退出。成功收包计数停在原来的 1，本轮没增加。长度&#x2F;协议错误计数从 1 增到 2。</td>
+</tr>
+</tbody></table>
+<p>首片保存的数据离线重算 PEC 是 <code>0xdd</code>，与保存值一致。它帮我们排除了“这份首片内容本身就算不出正确校验”这一种解释。可当时生产接收流程在收尾就中断了，后面的软件 PEC 校验和 MCTP 重组都还没走到。</p>
+<p>第二版修复的条件很窄：<strong>本片已经完整取完，而且本片的完成条件成立</strong>，此时若下一笔数据先到、描述暂时看不见，就在规定时限内继续等描述。等待期间不重复读本片，超时、长度和硬件错误检查继续生效。改的是 PIO <strong>接收收尾</strong>。此前 <code>BMC_RX_ARM</code> 在开始接收时的重新判定、以及发送完成后的 TX 收尾，是另外两个位置，不能用这次结果代替它们各自的覆盖证据。</p>
+<p><img src="/2026/11/30/mctp-i3c-two-fragment-rx-recovery/rx-handoff.svg" alt="旧驱动遇到数据先到、描述暂缺便退出；修复后的驱动等到描述到达，成功收尾"></p>
+<h2 id="最后一轮，怎样确认真的走过了修复分支？"><a href="#最后一轮，怎样确认真的走过了修复分支？" class="headerlink" title="最后一轮，怎样确认真的走过了修复分支？"></a>最后一轮，怎样确认真的走过了修复分支？</h2><p>21:26 重新枚举、配置后，Host 同样只发送一次，两个驱动成功包、73 B、无发送丢包或新增内核错误。随后操作者给出了 Target 的内存 trace。它捕到了和失败轮相同的中间状态，也捕到了驱动接下来做了什么。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">首次观察    RX=1 字    Response=0 条</span><br><span class="line">随后观察    RX=2 字    Response=1 条</span><br><span class="line">waited_response=1    finished=1    timed_out=0    finish_ret=0</span><br></pre></td></tr></table></figure>
+
+<p>如果只有 <code>finish_ret=0</code>，仍有可能是这一轮碰巧没有遇到描述晚到。<strong><code>waited_response=1</code></strong> 表明驱动确实等过；描述随后出现，等待没有超时，收尾返回成功。Target 计时器记下的差值为 4 μs，属于此次 EMU 内部观察，和 Host 抓包时间、总线上的 STOP→START 分别计量。</p>
+<p>Target 的两条接收 trace 长度为 69 B、6 B，两片软件 PEC 与长度检查通过。上层先追加 64 B，再追加尾片的 1 B；据 Target 记录，65 B 消息已交付，缓冲区随后释放，留下 <code>buf_size=65</code>、<code>buf=NULL</code>。收尾再看现场，<code>rx_packets=2</code>，PEC、长度、接收错误计数都为零；RX 与 Response 队列都空了，<code>pending_tx=0</code>，状态回到 <code>RX_WAIT</code>，<code>error=0</code>，<code>BUSY/HALT=0</code>。</p>
+<h2 id="版本、证据与停点"><a href="#版本、证据与停点" class="headerlink" title="版本、证据与停点"></a>版本、证据与停点</h2><table>
+<thead>
+<tr>
+<th>Target 阶段</th>
+<th>当时使用的固件（据修复截图转写，北京时间）</th>
+<th>可回查的位置</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A，原始 NACK &#x2F; 启动互锁</td>
+<td>11 月 28 日 15:25:46 构建，冻结版本</td>
+<td><code>i3c_direct_nack_evidence.json</code>、<code>queue_head_analysis.json</code>，以及 <code>target-wait-da-rx-threshold-sequence.png</code></td>
+</tr>
+<tr>
+<td>B，降低门槛、接管启动遗留</td>
+<td>11 月 30 日 20:05:01 构建，<code>fw03</code> 启动入口显式执行 <code>bmc start</code></td>
+<td><code>target-baseline-verified.json</code>、<code>post-two-fragments-analysis.json</code></td>
+</tr>
+<tr>
+<td>C，接收收尾有限等待</td>
+<td>11 月 30 日 21:06:36 构建，<code>HEAD 2eff05a</code> 加未提交补丁</td>
+<td><code>worktree-final.patch</code>、<code>post-host-software-state/result.json</code>、<code>post-host-trace-state/result.json</code></td>
+</tr>
+</tbody></table>
+<p>这次整理逐项核对了本机的三个 Host 日志包、抓包脚本、驱动计数和新增内核日志。Target 部分依照操作者在原会话提交的截图转写及确认；可回查原会话归档里的 <code>RESULT.md</code> 和 <code>REPAIR-PROCESS.md</code>。本次没有独立打开 Target 的冻结源码、原始波形或 JSON。三版固件的指纹、关键文件名和 Host 实录都在<a href="/2026/11/30/mctp-i3c-two-fragment-rx-recovery/evidence.txt">证据索引</a>。</p>
+<p><strong>今天通过的是这条 65 B 消息的连续双片接收、逐片校验和重组。</strong> Host 脚本核了发出的测试内容，Target 仍欠一次完整交付载荷的逐字节比对。类型 <code>0x7e</code> 在这个 Target 上不会触发业务回复，本轮也就没有验收到 IBI、响应回读或满包 PLDM 应答。如果后面要拿这次结果做正式回归基线，还得保全或提交阶段 C 的补丁，用可重建的固件重跑，不能只记一个 <code>2eff05a</code>。</p>
+</article>
+<div class="article-footer">
+    <section id="license">
+      <div class="header"><span>许可协议</span></div>
+      <div class="body"><p>本文采用 <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">署名-非商业性使用-相同方式共享 4.0 国际</a> 许可协议，转载请注明出处。</p>
+</div>
+    </section>
+    
+
+</div>
+
+<div class="related-wrap" id="read-next"><section class="body"><div class="item" id="prev"></div><div class="item" id="next"><div class="note">较早文章</div><a href="/2026/11/30/linux-riscv-aplic-imsic-uart-interrupt/">串口收到一个 A，Linux 怎么知道？</a></div></section></div>
+
+
+
+
+
+
+<footer class="page-footer footnote"><hr><div class="text"><p>本站由 <a href="/">Luyuan</a> 使用 <a target="_blank" rel="noopener" href="https://github.com/xaoxuu/hexo-theme-stellar/tree/1.33.1">Stellar 1.33.1</a> 主题创建。<br>本博客所有文章除特别声明外，均采用 <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> 许可协议，转载请注明出处。</p>
+</div></footer>
+<div class="main-mask" onclick="sidebar.dismiss()"></div></div><aside class="l_right">
+<div class="widgets">
+
+<widget class="widget-wrapper toc" id="data-toc" collapse="auto"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%BA%E4%BB%80%E4%B9%88%E9%80%89-69-B-%E5%8A%A0-6-B"><span class="toc-text">为什么选 69 B 加 6 B</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%89%E6%AC%A1%E5%8F%91%E9%80%81%EF%BC%8C%E5%A4%B1%E8%B4%A5%E7%9A%84%E4%BD%8D%E7%BD%AE%E5%8F%98%E4%BA%86"><span class="toc-text">三次发送，失败的位置变了</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AC%AC%E4%B8%80%E4%B8%AA%E6%95%85%E9%9A%9C%EF%BC%9A%E8%BF%98%E6%9C%89-46-%E4%B8%AA%E5%AD%97%E7%9A%84%E7%A9%BA%E4%BD%8D%EF%BC%8C%E4%B8%BA%E4%BB%80%E4%B9%88%E4%B8%8D%E5%BA%94%E7%AD%94%E5%9C%B0%E5%9D%80%EF%BC%9F"><span class="toc-text">第一个故障：还有 46 个字的空位，为什么不应答地址？</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%AC%AC%E4%BA%8C%E4%B8%AA%E6%95%85%E9%9A%9C%EF%BC%9A%E6%95%B0%E6%8D%AE%E5%B7%B2%E7%BB%8F%E5%88%B0%E4%BA%86%EF%BC%8C%E6%8F%8F%E8%BF%B0%E8%BF%98%E6%99%9A%E4%B8%80%E6%AD%A5"><span class="toc-text">第二个故障：数据已经到了，描述还晚一步</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9C%80%E5%90%8E%E4%B8%80%E8%BD%AE%EF%BC%8C%E6%80%8E%E6%A0%B7%E7%A1%AE%E8%AE%A4%E7%9C%9F%E7%9A%84%E8%B5%B0%E8%BF%87%E4%BA%86%E4%BF%AE%E5%A4%8D%E5%88%86%E6%94%AF%EF%BC%9F"><span class="toc-text">最后一轮，怎样确认真的走过了修复分支？</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E7%89%88%E6%9C%AC%E3%80%81%E8%AF%81%E6%8D%AE%E4%B8%8E%E5%81%9C%E7%82%B9"><span class="toc-text">版本、证据与停点</span></a></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
+</div></aside><div class='float-panel'>
+  <button type='button' style='display:none' class='laptop-only rightbar-toggle mobile' onclick='sidebar.rightbar()'>
+    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
+  </button>
+  <button type='button' style='display:none' class='mobile-only leftbar-toggle mobile' onclick='sidebar.leftbar()'>
+    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 11c0-3.771 0-5.657 1.172-6.828C4.343 3 6.229 3 10 3h4c3.771 0 5.657 0 6.828 1.172C22 5.343 22 7.229 22 11v2c0 3.771 0 5.657-1.172 6.828C19.657 21 17.771 21 14 21h-4c-3.771 0-5.657 0-6.828-1.172C2 18.657 2 16.771 2 13z"/><path id="sep" stroke-linecap="round" d="M5.5 10h6m-5 4h4m4.5 7V3"/></g></svg>
+  </button>
+</div>
+</div><div class="scripts">
+
+
+<script type="text/javascript">
+  window.canonical = {"originalHost":null,"officialHosts":["localhost"],"encoded":""};
+  const ctx = {
+    date_suffix: {
+      just: `刚刚`,
+      min: `分钟前`,
+      hour: `小时前`,
+      day: `天前`,
+    },
+    root : `/`,
+    tag_plugins: {
+      chat: Object.assign({"api":"https://siteinfo.listentothewind.cn/api/v1"}),
+    }
+  };
+
+  // required plugins (only load if needs)
+  if (`local_search`) {
+    ctx.search = {};
+    ctx.search.service = `local_search`;
+    if (ctx.search.service == 'local_search') {
+      let service_obj = Object.assign({}, `{"field":"all","path":"/search.json","content":true,"skip_search":null,"sort":"-date"}`);
+      ctx.search[ctx.search.service] = service_obj;
+    }
+  }
+  const def = {
+    avatar: `https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/avatar/round/3442075.svg`,
+    cover: `https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/cover/76b86c0226ffd.svg`,
+    loading: `https://api.iconify.design/eos-icons:three-dots-loading.svg?color=%231cd0fd`,
+  };
+  const deps = {
+    jquery: `/js/vendor/jquery-3.7.1.min.js`,
+    marked: `https://gcore.jsdelivr.net/npm/marked@13.0/lib/marked.umd.min.js`,
+    lazyload: `/%5Bobject%20Object%5D`
+  }
+  
+
+</script>
+
+<script type="text/javascript">
+  
+  function RunItem() {
+    this.list = []; // 存放回调函数
+    this.start = () => {
+      for (var i = 0; i < this.list.length; i++) {
+        this.list[i].run();
+      }
+    };
+    this.push = (fn, name, setRequestAnimationFrame = true) => {
+      let myfn = fn
+      if (setRequestAnimationFrame) {
+        myfn = () => {
+          utils.requestAnimationFrame(fn)
+        }
+      }
+      var f = new Item(myfn, name);
+      this.list.push(f);
+    };
+    this.remove = (name) => {
+      for (let index = 0; index < this.list.length; index++) {
+        const e = this.list[index];
+        if (e.name == name) {
+          this.list.splice(index, 1);
+        }
+      }
+    }
+    // 构造一个可以run的对象
+    function Item(fn, name) {
+      // 函数名称
+      this.name = name || fn.name;
+      // run方法
+      this.run = () => {
+        try {
+          fn()
+        } catch (error) {
+          console.log(error);
+        }
+      };
+    }
+  }
+
+  const utils = {
+    // 懒加载 css https://github.com/filamentgroup/loadCSS
+    css: (href, before, media, attributes) => {
+      var doc = window.document;
+      var ss = doc.createElement("link");
+      var ref;
+      if (before) {
+        ref = before;
+      } else {
+        var refs = (doc.body || doc.getElementsByTagName("head")[0]).childNodes;
+        ref = refs[refs.length - 1];
+      }
+      var sheets = doc.styleSheets;
+      if (attributes) {
+        for (var attributeName in attributes) {
+          if (attributes.hasOwnProperty(attributeName)) {
+            ss.setAttribute(attributeName, attributes[attributeName]);
+          }
+        }
+      }
+      ss.rel = "stylesheet";
+      ss.href = href;
+      ss.media = "only x";
+      function ready(cb) {
+        if (doc.body) {
+          return cb();
+        }
+        setTimeout(function () {
+          ready(cb);
+        });
+      }
+      ready(function () {
+        ref.parentNode.insertBefore(ss, before ? ref : ref.nextSibling);
+      });
+      var onloadcssdefined = function (cb) {
+        var resolvedHref = ss.href;
+        var i = sheets.length;
+        while (i--) {
+          if (sheets[i].href === resolvedHref) {
+            return cb();
+          }
+        }
+        setTimeout(function () {
+          onloadcssdefined(cb);
+        });
+      };
+      function loadCB() {
+        if (ss.addEventListener) {
+          ss.removeEventListener("load", loadCB);
+        }
+        ss.media = media || "all";
+      }
+      if (ss.addEventListener) {
+        ss.addEventListener("load", loadCB);
+      }
+      ss.onloadcssdefined = onloadcssdefined;
+      onloadcssdefined(loadCB);
+      return ss;
+    },
+
+    js: (src, opt) => new Promise((resolve, reject) => {
+      var script = document.createElement('script');
+      if (src.startsWith('/')) {
+        src = ctx.root + src.substring(1);
+      }
+      script.src = src;
+      if (opt) {
+        for (let key of Object.keys(opt)) {
+          script[key] = opt[key]
+        }
+      } else {
+        // 默认异步，如果需要同步，第二个参数传入 {} 即可
+        script.async = true
+      }
+      script.onerror = reject
+      script.onload = script.onreadystatechange = function () {
+        const loadState = this.readyState
+        if (loadState && loadState !== 'loaded' && loadState !== 'complete') return
+        script.onload = script.onreadystatechange = null
+        resolve()
+      }
+      document.head.appendChild(script)
+    }),
+
+    jq: (fn) => {
+      if (typeof jQuery === 'undefined') {
+        utils.js(deps.jquery).then(fn)
+      } else {
+        fn()
+      }
+    },
+
+    onLoading: (el) => {
+      if (el) {
+        $(el).append('<div class="loading-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="2em" height="2em" preserveAspectRatio="xMidYMid meet" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path stroke-dasharray="60" stroke-dashoffset="60" stroke-opacity=".3" d="M12 3C16.9706 3 21 7.02944 21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3Z"><animate fill="freeze" attributeName="stroke-dashoffset" dur="1.3s" values="60;0"/></path><path stroke-dasharray="15" stroke-dashoffset="15" d="M12 3C16.9706 3 21 7.02944 21 12"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.3s" values="15;0"/><animateTransform attributeName="transform" dur="1.5s" repeatCount="indefinite" type="rotate" values="0 12 12;360 12 12"/></path></g></svg></div>');
+      }
+    },
+    onLoadSuccess: (el) => {
+      if (el) {
+        $(el).find('.loading-wrap').remove();
+      }
+    },
+    onLoadFailure: (el) => {
+      if (el) {
+        $(el).find('.loading-wrap svg').remove();
+        $(el).find('.loading-wrap').append('<svg xmlns="http://www.w3.org/2000/svg" width="2em" height="2em" preserveAspectRatio="xMidYMid meet" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path stroke-dasharray="60" stroke-dashoffset="60" d="M12 3L21 20H3L12 3Z"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.5s" values="60;0"/></path><path stroke-dasharray="6" stroke-dashoffset="6" d="M12 10V14"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.6s" dur="0.2s" values="6;0"/></path></g><circle cx="12" cy="17" r="1" fill="currentColor" fill-opacity="0"><animate fill="freeze" attributeName="fill-opacity" begin="0.8s" dur="0.4s" values="0;1"/></circle></svg>');
+        $(el).find('.loading-wrap').addClass('error');
+      }
+    },
+    request: (el, url, callback, onFailure) => {
+      const maxRetry = 3;
+      let retryCount = 0;
+
+      return new Promise((resolve, reject) => {
+        const load = () => {
+          utils.onLoading?.(el);
+
+          let timedOut = false;
+          const timeout = setTimeout(() => {
+            timedOut = true;
+            console.warn('[request] 超时:', url);
+
+            if (++retryCount >= maxRetry) {
+              utils.onLoadFailure?.(el);
+              onFailure?.();
+              reject('请求超时');
+            } else {
+              setTimeout(load, 1000);
+            }
+          }, 5000);
+
+          fetch(url).then(resp => {
+            if (timedOut) return;
+            clearTimeout(timeout);
+
+            if (!resp.ok) throw new Error('响应失败');
+            return resp;
+          }).then(data => {
+            if (timedOut) return;
+            utils.onLoadSuccess?.(el);
+            callback(data);
+            resolve(data);
+          }).catch(err => {
+            clearTimeout(timeout);
+            console.warn('[request] 错误:', err);
+
+            if (++retryCount >= maxRetry) {
+              utils.onLoadFailure?.(el);
+              onFailure?.();
+              reject(err);
+            } else {
+              setTimeout(load, 1000);
+            }
+          });
+        };
+
+        load();
+      });
+    },
+    requestWithoutLoading: (url, options = {}, maxRetry = 2, timeout = 5000) => {
+      return new Promise((resolve, reject) => {
+        let retryCount = 0;
+
+        const tryRequest = () => {
+          let timedOut = false;
+          const timer = setTimeout(() => {
+            timedOut = true;
+            if (++retryCount > maxRetry) reject('timeout');
+            else tryRequest();
+          }, timeout);
+
+          fetch(url, options)
+            .then(resp => {
+              clearTimeout(timer);
+              if (!resp.ok) throw new Error('bad response');
+              resolve(resp);
+            })
+            .catch(err => {
+              clearTimeout(timer);
+              if (++retryCount > maxRetry) reject(err);
+              else setTimeout(tryRequest, 500);
+            });
+        };
+
+        tryRequest();
+      });
+    },
+    /********************** requestAnimationFrame ********************************/
+    // 1、requestAnimationFrame 会把每一帧中的所有 DOM 操作集中起来，在一次重绘或回流中就完成，并且重绘或回流的时间间隔紧紧跟随浏览器的刷新频率，一般来说，这个频率为每秒60帧。
+    // 2、在隐藏或不可见的元素中，requestAnimationFrame 将不会进行重绘或回流，这当然就意味着更少的的 cpu，gpu 和内存使用量。
+    requestAnimationFrame: (fn) => {
+      if (!window.requestAnimationFrame) {
+        window.requestAnimationFrame = window.requestAnimationFrame || window.mozRequestAnimationFrame || window.webkitRequestAnimationFrame;
+      }
+      window.requestAnimationFrame(fn)
+    },
+    dark: {},
+  };
+
+  // utils.dark.mode 当前模式 dark or light
+  // utils.dark.toggle() 暗黑模式触发器
+  // utils.dark.push(callBack[,"callBackName"]) 传入触发器回调函数
+  utils.dark.method = {
+    toggle: new RunItem(),
+  };
+  utils.dark = Object.assign(utils.dark, {
+    push: utils.dark.method.toggle.push,
+  });
+</script>
+<script>
+  const sidebar = {
+    leftbar: () => {
+      if (l_body) {
+        l_body.toggleAttribute('leftbar');
+        l_body.removeAttribute('rightbar');
+      }
+    },
+    rightbar: () => {
+      if (l_body) {
+        l_body.toggleAttribute('rightbar');
+        l_body.removeAttribute('leftbar');
+      }
+    },
+    dismiss: () => {
+      if (l_body) {
+        l_body.removeAttribute('leftbar');
+        l_body.removeAttribute('rightbar');
+      }
+    },
+    toggleTOC: () => {
+      document.querySelector('#data-toc').classList.toggle('collapse');
+    }
+  }
+</script>
+<script type="text/javascript">
+  (() => {
+    const tagSwitchers = document.querySelectorAll('.tag-subtree.parent-tag > a > .tag-switcher-wrapper')
+    for (const tagSwitcher of tagSwitchers) {
+      tagSwitcher.addEventListener('click', (e) => {
+        const parent = e.target.closest('.tag-subtree.parent-tag')
+        parent.classList.toggle('expanded')
+        e.preventDefault()
+      })
+    }
+
+    // Get active tag from query string, then activate it.
+    const urlParams = new URLSearchParams(window.location.search)
+    const activeTag = urlParams.get('tag')
+    if (activeTag) {
+      let tag = document.querySelector(`.tag-subtree[data-tag="${activeTag}"]`)
+      if (tag) {
+        tag.querySelector('a').classList.add('active')
+        
+        while (tag) {
+          tag.classList.add('expanded')
+          tag = tag.parentElement.closest('.tag-subtree.parent-tag')
+        }
+      }
+    }
+  })()
+</script>
+
+<script async src="https://gcore.jsdelivr.net/npm/vanilla-lazyload@19.1/dist/lazyload.min.js"></script>
+<script>
+  // https://www.npmjs.com/package/vanilla-lazyload
+  // Set the options globally
+  // to make LazyLoad self-initialize
+  window.lazyLoadOptions = {
+    elements_selector: ".lazy",
+    callback_loaded: (el) => {
+      el.classList.add('loaded');
+      const wrapper = el.closest('.lazy-box');
+      const icon = wrapper?.querySelector('.lazy-icon');
+      if (icon) icon.remove();
+    }
+  };
+  // Listen to the initialization event
+  // and get the instance of LazyLoad
+  window.addEventListener(
+    "LazyLoad::Initialized",
+    function (event) {
+      window.lazyLoadInstance = event.detail.instance;
+    },
+    false
+  );
+  document.addEventListener('DOMContentLoaded', function () {
+    window.lazyLoadInstance?.update();
+  });
+
+  window.wrapLazyloadImages = (container) => {
+    if (typeof container === 'string') {
+      container = document.querySelector(container);
+    }
+    if (!container) return;
+    
+    const images = container.querySelectorAll('img');
+    images.forEach((img) => {
+      if (img.classList.contains('lazy')) return;
+
+      const src = img.getAttribute('src');
+      if (!src) return;
+
+      const wrapper = document.createElement('div');
+      wrapper.className = 'lazy-box';
+
+      const newImg = img.cloneNode();
+      newImg.removeAttribute('src');
+      newImg.setAttribute('data-src', src);
+      newImg.classList.add('lazy');
+
+      const icon = document.createElement('div');
+      icon.className = 'lazy-icon';
+      if (def.loading) {
+        icon.style.backgroundImage = `url("${def.loading}")`;
+      }
+
+      wrapper.appendChild(newImg);
+      wrapper.appendChild(icon);
+
+      img.replaceWith(wrapper);
+    });
+
+    // 通知 LazyLoad 更新
+    if (window.lazyLoadInstance?.update) {
+      window.lazyLoadInstance.update();
+    }
+  }
+  
+</script>
+
+<!-- required -->
+<script src="/js/main.js?v=1.33.1" defer></script>
+
+<script type="text/javascript">
+  const applyTheme = (theme) => {
+    if (theme === 'auto') {
+      document.documentElement.removeAttribute('data-theme')
+    } else {
+      document.documentElement.setAttribute('data-theme', theme)
+    }
+
+    // applyThemeToGiscus(theme)
+  }
+
+  // FIXME: 这会导致无法使用 preferred_color_scheme 以外的主题
+  const applyThemeToGiscus = (theme) => {
+    // theme = theme === 'auto' ? 'preferred_color_scheme' : theme
+    const cmt = document.getElementById('giscus')
+    if (cmt) {
+      // This works before giscus load.
+      cmt.setAttribute('data-theme', theme)
+    }
+
+    const iframe = document.querySelector('#comments > section.giscus > iframe')
+    if (iframe) {
+      // This works after giscus loaded.
+      const src = iframe.src
+      const newSrc = src.replace(/theme=[\w]+/, `theme=${theme}`)
+      iframe.src = newSrc
+    }
+  }
+
+  const switchTheme = () => {
+    // light -> dark -> auto -> light -> ...
+    const currentTheme = document.documentElement.getAttribute('data-theme')
+    let newTheme;
+    switch (currentTheme) {
+      case 'light':
+        newTheme = 'dark'
+        break
+      case 'dark':
+        newTheme = 'auto'
+        break
+      default:
+        newTheme = 'light'
+    }
+    applyTheme(newTheme)
+    window.localStorage.setItem('Stellar.theme', newTheme)
+    utils.dark.mode = newTheme === 'auto' ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : newTheme;
+    utils.dark.method.toggle.start();
+
+    const messages = {
+      light: `切换到浅色模式`,
+      dark: `切换到深色模式`,
+      auto: `切换到跟随系统配色`,
+    }
+    hud?.toast?.(messages[newTheme])
+  }
+
+  (() => {
+    // Apply user's preferred theme, if any.
+    const theme = window.localStorage.getItem('Stellar.theme')
+    if (theme !== null) {
+      applyTheme(theme)
+    } else {
+      utils.dark.mode = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    utils.dark.method.toggle.start();
+  })()
+</script>
+
+
+<!-- optional -->
+
+
+
+<script defer>
+  window.addEventListener('DOMContentLoaded', (event) => {
+    ctx.services = Object.assign({}, JSON.parse(`{"mdrender":{"js":"/js/services/mdrender.js"},"siteinfo":{"js":"/js/services/siteinfo.js","api":null},"ghinfo":{"js":"/js/services/ghinfo.js"},"rating":{"js":"/js/services/rating.js","api":"https://star-vote.xaox.cc/api/rating"},"vote":{"js":"/js/services/vote.js","api":"https://star-vote.xaox.cc/api/vote"},"sites":{"js":"/js/services/sites.js"},"friends":{"js":"/js/services/friends.js"},"friends_and_posts":{"js":"/js/services/friends_and_posts.js"},"timeline":{"js":"/js/services/timeline.js"},"fcircle":{"js":"/js/services/fcircle.js"},"weibo":{"js":"/js/services/weibo.js"},"memos":{"js":"/js/services/memos.js"},"voice":{"js":"/js/plugins/voice.js"},"video":{"js":"/js/plugins/video.js"},"download-file":{"js":"/js/plugins/download-file.js"},"twikoo":{"js":"/js/services/twikoo_latest_comment.js"},"waline":{"js":"/js/services/waline_latest_comment.js"},"artalk":{"js":"/js/services/artalk_latest_comment.js"},"giscus":{"js":"/js/services/giscus_latest_comment.js"},"contributors":{"edit_this_page":{"_posts/":null,"wiki/stellar/":"https://github.com/xaoxuu/hexo-theme-stellar-docs/blob/main/"},"js":"/js/services/contributors.js"}}`));
+    for (let id of Object.keys(ctx.services)) {
+      const js = ctx.services[id].js;
+      if (id == 'siteinfo') {
+        ctx.cardlinks = document.querySelectorAll('a.link-card[cardlink]');
+        if (ctx.cardlinks?.length > 0) {
+          utils.js(js, { defer: true }).then(function () {
+            setCardLink(ctx.cardlinks);
+          });
+        }
+      } else if (id == 'voice') {
+        ctx.voiceAudios = document.querySelectorAll('.voice>audio');
+        if (ctx.voiceAudios?.length > 0) {
+          utils.js(js, { defer: true }).then(function () {
+            createVoiceDom(ctx.voiceAudios);
+          });
+        }
+      } else if (id == 'video') {
+        ctx.videos = document.querySelectorAll('.video>video');
+        if (ctx.videos?.length > 0) {
+          utils.js(js, { defer: true }).then(function () {
+            videoEvents(ctx.videos);
+          });
+        }
+      } else if (id == 'download-file') {
+        ctx.files = document.querySelectorAll('.file');
+        if (ctx.files?.length > 0) {
+          utils.js(js, { defer: true }).then(function () {
+            downloadFileEvent(ctx.files);
+          });
+        }
+      } else {
+        const els = document.getElementsByClassName(`ds-${id}`);
+        if (els?.length > 0) {
+          utils.jq(() => {
+            if (id == 'timeline' || 'memos' || 'marked') {
+              utils.js(deps.marked).then(function () {
+                utils.js(js, { defer: true });
+              });
+            } else {
+              utils.js(js, { defer: true });
+            }
+          });
+        }
+      }
+    }
+
+    // chat iphone time
+    let phoneTimes = document.querySelectorAll('.chat .status-bar .time');
+
+    if (phoneTimes.length > 0) {
+      NowTime();
+      var date = new Date();
+      var sec = date.getSeconds();
+      var firstAdjustInterval = setInterval(firstAdjustTime, 1000 * (60 - sec));
+    }
+
+    function firstAdjustTime() {
+      NowTime();
+      clearInterval(firstAdjustInterval);
+      setInterval(NowTime, 1000 * 60);
+    }
+
+    function NowTime() {
+      for (let i = 0; i < phoneTimes.length; ++i) {
+        var timeSpan = phoneTimes[i];
+        var date = new Date();
+        var hour = date.getHours();
+        var min = date.getMinutes();
+        timeSpan.innerHTML = check(hour) + ":" + check(min);
+      }
+    };
+
+    function check(val) {
+      if (val < 10) {
+        return ("0" + val);
+      }
+      return (val);
+    }
+
+    // chat quote
+    const chat_quote_obverser = new IntersectionObserver((entries, observer) => {
+      entries.filter((entry) => { return entry.isIntersecting }).sort((a, b) => a.intersectionRect.y !== b.intersectionRect.y ? a.intersectionRect.y - b.intersectionRect.y : a.intersectionRect.x - b.intersectionRect.x).forEach((entry, index) => {
+          observer.unobserve(entry.target);
+          setTimeout(() => {
+            entry.target.classList.add('quote-blink');
+            setTimeout(() => {
+              entry.target.classList.remove('quote-blink');
+            }, 1000);
+          }, Math.max(100, 16) * (index + 1));
+        });
+    });
+
+    var chatQuotes = document.querySelectorAll(".chat .talk .quote");
+    chatQuotes.forEach((quote) => {
+      quote.addEventListener('click', function () {
+        var chatCellDom = document.getElementById("quote-" + quote.getAttribute("quotedCellTag"));
+        if (chatCellDom) {
+          var chatDiv = chatCellDom.parentElement;
+          var mid = chatDiv.clientHeight / 2;
+          var offsetTop = chatCellDom.offsetTop;
+          if (offsetTop > mid - chatCellDom.clientHeight / 2) {
+            chatDiv.scrollTo({
+              top: chatCellDom.offsetTop - mid + chatCellDom.clientHeight / 2,
+              behavior: "smooth"
+            });
+          } else {
+            chatDiv.scrollTo({
+              top: 0,
+              behavior: "smooth"
+            });
+          }
+          chat_quote_obverser.observe(chatCellDom);
+        }
+      });
+    });
+  });
+</script>
+
+<script>
+  window.addEventListener('DOMContentLoaded', (event) => {
+    ctx.search = {
+      path: `/search.json`,
+    }
+    utils.js('/js/search/local-search.js', { defer: true });
+  });
+</script><script>
+  window.FPConfig = {
+    delay: 0,
+    ignoreKeywords: [],
+    maxRPS: 5,
+    hoverDelay: 25
+  };
+</script>
+<script defer src="https://gcore.jsdelivr.net/npm/flying-pages@2/flying-pages.min.js"></script><script>
+  ctx.fancybox = {
+    selector: `.timenode p>img`,
+    css: `https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css`,
+    js: `https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.umd.js`
+  };
+  var selector = '[data-fancybox]:not(.error), .with-fancybox .atk-content img:not([atk-emoticon])';
+  if (ctx.fancybox.selector) {
+    selector += `, ${ctx.fancybox.selector}`
+  }
+  var needFancybox = document.querySelectorAll(selector).length !== 0;
+  if (!needFancybox) {
+    const memos = document.getElementsByClassName('ds-memos');
+    if (memos != undefined && memos.length > 0) {
+      needFancybox = true;
+    }
+    const fancybox = document.getElementsByClassName('with-fancybox');
+    if (fancybox != undefined && fancybox.length > 0) {
+      needFancybox = true;
+    }
+  }
+  if (needFancybox) {
+    utils.css(ctx.fancybox.css);
+    utils.js(ctx.fancybox.js, { defer: true }).then(function () {
+      Fancybox.bind(selector, {
+        hideScrollbar: false,
+        Thumbs: {
+          autoStart: false,
+        },
+        caption: (fancybox, slide) => {
+          return slide.triggerEl.alt || slide.triggerEl.dataset.caption || null
+        }
+      });
+    })
+  }
+</script>
+<script>
+  window.addEventListener('DOMContentLoaded', (event) => {
+    const swiper_api = document.getElementById('swiper-api');
+    if (swiper_api != undefined) {
+      utils.css(`https://unpkg.com/swiper@10.3/swiper-bundle.min.css`);
+      utils.js(`https://unpkg.com/swiper@10.3/swiper-bundle.min.js`, { defer: true }).then(function () {
+        const effect = swiper_api.getAttribute('effect') || '';
+        var swiper = new Swiper('.swiper#swiper-api', {
+          slidesPerView: 'auto',
+          spaceBetween: 8,
+          centeredSlides: true,
+          effect: effect,
+          rewind: true,
+          pagination: {
+            el: '.swiper-pagination',
+            clickable: true,
+          },
+          navigation: {
+            nextEl: '.swiper-button-next',
+            prevEl: '.swiper-button-prev',
+          },
+        });
+      })
+    }
+  });
+</script>
+<script defer type="text/javascript" src="https://unpkg.com/mermaid@11.12.3/dist/mermaid.min.js"></script>
+<script>
+  window.addEventListener('DOMContentLoaded', (event) => {
+    var mermaid_config = {
+      startOnLoad: true,
+      theme:
+        "auto" == "auto" &&
+          window.matchMedia("(prefers-color-scheme: dark)").matches
+          ? "dark"
+          : "default",
+      logLevel: 3,
+      themeVariables: {
+        darkMode: true
+      },
+      flowchart: {
+        useMaxWidth: false,
+        htmlLabels: true,
+        curve: "linear"
+      },
+      gantt: {
+        axisFormat: "%Y/%m/%d"
+      },
+      sequence: {
+        actorMargin: 50
+      }
+    }
+    mermaid.initialize(mermaid_config);
+  });
+</script><script>
+  document.addEventListener('DOMContentLoaded', function () {
+    window.codeElements = document.querySelectorAll('.code');
+    if (window.codeElements.length > 0) {
+      ctx.copycode = {
+        default_text: `Copy`,
+        success_text: `Copied`,
+        toast: `复制成功`,
+      };
+      utils.js('/js/plugins/copycode.js');
+    }
+  });
+</script>
+
+
+<!-- inject -->
+
+
+</div><!-- hexo injector body_end start --><script defer src="/js/engineering.js?v=20261127-1"></script><!-- hexo injector body_end end --></body></html>
