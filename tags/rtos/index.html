@@ -66,7 +66,7 @@
 
 <widget class="widget-wrapper engineering-related">
   <div class="widget-header"><span class="name">最近发布</span></div>
-  <ul><li><a href="/2026/11/30/linux-riscv-aplic-imsic-uart-interrupt/">跟一笔 Linux 串口中断：从 APLIC 源 10 到 IMSIC，再到 8250 收下 A</a></li><li><a href="/2026/11/30/zephyr-riscv-uart-interrupt-stack/">敲下 A 以后：跟读 Zephyr 的 RISC-V 串口中断软件栈</a></li><li><a href="/2026/11/30/emmc-cqhci-doorbell-timeout/">加了打印，eMMC 写入怎么又通了？从 CQHCI 门铃追到完成中断</a></li><li><a href="/2026/11/30/spi-flash-read-path/">同一个 SPI 控制器，读 NOR 和 NAND 为什么要走两条路？</a></li><li><a href="/2026/11/30/agent-dma-exception-evidence/">DMA 用例停在 begin：让 AI 帮忙找出下一条证据</a></li><li><a href="/2026/11/30/roce-gpu-data-verification/">显存已经注册，RoCE 为什么还会写错数据？</a></li></ul>
+  <ul><li><a href="/2026/11/30/linux-riscv-aplic-imsic-uart-interrupt/">串口收到一个 A，Linux 怎么知道？</a></li><li><a href="/2026/11/30/zephyr-riscv-uart-interrupt-stack/">Zephyr 已经收到了 A，为什么按回车才回复？</a></li><li><a href="/2026/11/30/emmc-cqhci-doorbell-timeout/">加了打印，eMMC 写入怎么又通了？从 CQHCI 门铃追到完成中断</a></li><li><a href="/2026/11/30/spi-flash-read-path/">同一个 SPI 控制器，读 NOR 和 NAND 为什么要走两条路？</a></li><li><a href="/2026/11/30/agent-dma-exception-evidence/">DMA 用例停在 begin：让 AI 帮忙找出下一条证据</a></li><li><a href="/2026/11/30/roce-gpu-data-verification/">显存已经注册，RoCE 为什么还会写错数据？</a></li></ul>
 </widget>
 <widget class="widget-wrapper engineering-utilities"><a href="/engineering/">工程记录</a><a href="/archives/">归档</a><a href="/tags/">标签</a></widget>
 </div>
@@ -103,8 +103,8 @@
     <a class="post-card post" href="/2026/11/30/zephyr-riscv-uart-interrupt-stack/">
 <article class="md-text engineering-entry">
   <div class="entry-kicker"><span class="article-type">源码分析</span><span>处理器架构</span></div>
-  <h2 class="post-title">敲下 A 以后：跟读 Zephyr 的 RISC-V 串口中断软件栈</h2>
-  <p class="engineering-excerpt">在 QEMU 上给 Zephyr 的 echo_bot 发一个 A 和一个回车，从设备树、trap 入口和 PLIC 的两级分派，一直跟到串口回调与被唤醒的线程。</p>
+  <h2 class="post-title">Zephyr 已经收到了 A，为什么按回车才回复？</h2>
+  <p class="engineering-excerpt">给虚拟板发一个 A，为什么按下回车才看到回复？先看串口把字节存到了哪里，再沿 Zephyr 的源码找出处理这两个字符的函数。</p>
   <div class="entry-meta"><span>2026-11-30</span></div>
 </article>
 </a>
