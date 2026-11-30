@@ -66,7 +66,7 @@
 
 <widget class="widget-wrapper engineering-related">
   <div class="widget-header"><span class="name">最近发布</span></div>
-  <ul><li><a href="/2026/11/27/mctp-pldm-linux-kernel-and-libraries/">从一笔 GetTID 读懂 AF_MCTP、libmctp 与 libpldm</a></li><li><a href="/2026/11/27/mctp-pldm-porting-acceptance-testcases/">MCTP/PLDM 移植验收：Host 与 Target 的七项功能测试</a></li><li><a href="/2026/11/27/mctp-pldm-topologies-from-simple-to-complex/">从两端直连到多级桥接：六张图读懂 MCTP / PLDM 网络拓扑</a></li><li><a href="/2026/11/27/mctp-pldm-network-ids-packet-path/">I3C 上为什么会有网口：沿一笔 GetTID 理解 MCTP、PLDM 和五种 ID</a></li><li><a href="/2026/11/27/i3c-host-target-architecture-regression/">从手工收发到双端回归：I3C Host 与 Target 的设计和实现</a></li><li><a href="/2026/11/27/mctp-pldm-porting-software-architecture/">MCTP/PLDM 移植后的双端软件架构：验收设计基线</a></li></ul>
+  <ul><li><a href="/2026/11/30/emmc-cqhci-doorbell-timeout/">加了打印，eMMC 写入怎么又通了？从 CQHCI 门铃追到完成中断</a></li><li><a href="/2026/11/30/spi-flash-read-path/">同一个 SPI 控制器，读 NOR 和 NAND 为什么要走两条路？</a></li><li><a href="/2026/11/30/agent-dma-exception-evidence/">DMA 用例停在 begin：让 AI 帮忙找出下一条证据</a></li><li><a href="/2026/11/30/roce-gpu-data-verification/">显存已经注册，RoCE 为什么还会写错数据？</a></li><li><a href="/2026/11/30/avsbus-status-crc/">AVSBus 读电压成功，驱动为什么还报 CRC 错？</a></li><li><a href="/2026/11/30/cache-admission-sram-observation/">关掉 L1D 和 L2 后，CPU 到底从哪里读到数据？</a></li></ul>
 </widget>
 <widget class="widget-wrapper engineering-utilities"><a href="/engineering/">工程记录</a><a href="/archives/">归档</a><a href="/tags/">标签</a></widget>
 </div>
@@ -99,6 +99,33 @@
   <section class="list-intro"><span class="eyebrow">标签</span><h1>tutorial</h1><p>在这里继续寻找相关的文章与实践记录。</p></section>
 
 <div class="post-list post engineering-post-list">
+  
+    <a class="post-card post" href="/2026/11/27/pcie-linux-pci-core/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
+  <h2 class="post-title">Linux PCI Core：从枚举到驱动绑定</h2>
+  <p class="engineering-excerpt">沿 pci_host_bridge、pci_bus 和 pci_dev 理解配置访问、资源分配与 driver binding。</p>
+  <div class="entry-meta"><span>2026-11-27</span></div>
+</article>
+</a>
+  
+    <a class="post-card post" href="/2026/11/27/pcie-ltr-obff/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
+  <h2 class="post-title">LTR 与 OBFF：设备和平台怎样协商省电时机</h2>
+  <p class="engineering-excerpt">解释可容忍延迟和集中访问提示，理解整条路径上的支持条件与策略边界。</p>
+  <div class="entry-meta"><span>2026-11-27</span></div>
+</article>
+</a>
+  
+    <a class="post-card post" href="/2026/11/27/pcie-power-aspm-pme/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
+  <h2 class="post-title">PCIe 电源管理：D-state、ASPM、L1SS 与 PME</h2>
+  <p class="engineering-excerpt">把 Function 与 Link 的两套状态分开，理解进入低功耗、唤醒及操作系统协作。</p>
+  <div class="entry-meta"><span>2026-11-27</span></div>
+</article>
+</a>
   
     <a class="post-card post" href="/2026/11/27/pcie-slot-power-budget/">
 <article class="md-text engineering-entry">
@@ -160,40 +187,6 @@
   <h2 class="post-title">从枚举到交互：SoC PCIe RC 与 EP 的完整软件实战流程</h2>
   <p class="engineering-excerpt">主机是一台 x86 服务器，插槽里有一张 AI 加速卡。卡上的 SoC 作为 Endpoint，既要向主机提供寄存器和队列，也要主动读写主机内存。一次完整启动里，能在 lspci 看到它、能读到设备版本号、能收到第一笔 DMA 完成通知，…</p>
   <div class="entry-meta"><span>2026-03-25</span></div>
-</article>
-</a>
-  
-    <a class="post-card post" href="/2026/03/21/claude_code/what_is/">
-<article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">教程</span><span>AI</span></div>
-  <h2 class="post-title">Claude Code：工具、记忆与运行环境</h2>
-  <p class="engineering-excerpt">what is claude code?模型，为模型准备的memroy，tools框架，以及为模型提供的一个环境，让他能够确定数据，制定计划，并执行。
-
-function
-tools读文件：
-工具清单：
-
-强大的工具使用：优势，以及MCP…</p>
-  <div class="entry-meta"><span>2026-03-21</span></div>
-</article>
-</a>
-  
-    <a class="post-card post" href="/2026/03/19/dma/linux_dma/">
-<article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">教程</span><span>DMA</span></div>
-  <h2 class="post-title">Linux DMA Engine Overview</h2>
-  <p class="engineering-excerpt">简介本文介绍linux内核下的DMA Engine概述，cyclic传输，以及DMA_PREP_FENCE这类传输flag。讨论dma framework，以及provider驱动之间的一些共性。
-Linux DMA Engine Ove…</p>
-  <div class="entry-meta"><span>2026-03-19</span></div>
-</article>
-</a>
-  
-    <a class="post-card post" href="/2026/03/16/AI/plugins/">
-<article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">教程</span><span>AI</span></div>
-  <h2 class="post-title">plugins</h2>
-  <p class="engineering-excerpt">除了Claude官网插件市场（https://claude.com/plugins#plugins），**Claude Code（核心使用插件的场景）** 还有4种官方&amp;#x2F;社区主流的插件安装路径，覆盖在线插件市场添加、自然语言指令…</p>
-  <div class="entry-meta"><span>2026-03-16</span></div>
 </article>
 </a>
   

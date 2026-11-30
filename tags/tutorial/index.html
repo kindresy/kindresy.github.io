@@ -66,7 +66,7 @@
 
 <widget class="widget-wrapper engineering-related">
   <div class="widget-header"><span class="name">最近发布</span></div>
-  <ul><li><a href="/2026/11/27/mctp-pldm-linux-kernel-and-libraries/">从一笔 GetTID 读懂 AF_MCTP、libmctp 与 libpldm</a></li><li><a href="/2026/11/27/mctp-pldm-porting-acceptance-testcases/">MCTP/PLDM 移植验收：Host 与 Target 的七项功能测试</a></li><li><a href="/2026/11/27/mctp-pldm-topologies-from-simple-to-complex/">从两端直连到多级桥接：六张图读懂 MCTP / PLDM 网络拓扑</a></li><li><a href="/2026/11/27/mctp-pldm-network-ids-packet-path/">I3C 上为什么会有网口：沿一笔 GetTID 理解 MCTP、PLDM 和五种 ID</a></li><li><a href="/2026/11/27/i3c-host-target-architecture-regression/">从手工收发到双端回归：I3C Host 与 Target 的设计和实现</a></li><li><a href="/2026/11/27/mctp-pldm-porting-software-architecture/">MCTP/PLDM 移植后的双端软件架构：验收设计基线</a></li></ul>
+  <ul><li><a href="/2026/11/30/emmc-cqhci-doorbell-timeout/">加了打印，eMMC 写入怎么又通了？从 CQHCI 门铃追到完成中断</a></li><li><a href="/2026/11/30/spi-flash-read-path/">同一个 SPI 控制器，读 NOR 和 NAND 为什么要走两条路？</a></li><li><a href="/2026/11/30/agent-dma-exception-evidence/">DMA 用例停在 begin：让 AI 帮忙找出下一条证据</a></li><li><a href="/2026/11/30/roce-gpu-data-verification/">显存已经注册，RoCE 为什么还会写错数据？</a></li><li><a href="/2026/11/30/avsbus-status-crc/">AVSBus 读电压成功，驱动为什么还报 CRC 错？</a></li><li><a href="/2026/11/30/cache-admission-sram-observation/">关掉 L1D 和 L2 后，CPU 到底从哪里读到数据？</a></li></ul>
 </widget>
 <widget class="widget-wrapper engineering-utilities"><a href="/engineering/">工程记录</a><a href="/archives/">归档</a><a href="/tags/">标签</a></widget>
 </div>
@@ -99,6 +99,33 @@
   <section class="list-intro"><span class="eyebrow">标签</span><h1>tutorial</h1><p>在这里继续寻找相关的文章与实践记录。</p></section>
 
 <div class="post-list post engineering-post-list">
+  
+    <a class="post-card post" href="/2026/11/30/spi-flash-read-path/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">教程</span><span>SPI</span></div>
+  <h2 class="post-title">同一个 SPI 控制器，读 NOR 和 NAND 为什么要走两条路？</h2>
+  <p class="engineering-excerpt">从片选和采样沿读到 FIFO，再拿一笔 16 字节读取看清 NOR 的字节地址、NAND 的行列地址，以及两种等待。</p>
+  <div class="entry-meta"><span>2026-11-30</span></div>
+</article>
+</a>
+  
+    <a class="post-card post" href="/2026/11/30/agent-dma-exception-evidence/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">教程</span><span>工程实践</span></div>
+  <h2 class="post-title">DMA 用例停在 begin：让 AI 帮忙找出下一条证据</h2>
+  <p class="engineering-excerpt">以裸机 DMA 异常为例，从串口阶段点找到对应 ELF 和出错指令，再决定下一轮仿真只观察什么。</p>
+  <div class="entry-meta"><span>2026-11-30</span></div>
+</article>
+</a>
+  
+    <a class="post-card post" href="/2026/11/30/riscv-aia-interrupt-path/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">教程</span><span>处理器架构</span></div>
+  <h2 class="post-title">跟一笔 RISC-V 外部中断：从 APLIC 的输入到 hart 的 IMSIC</h2>
+  <p class="engineering-excerpt">沿一条串口中断和一条核间通知，分清 APLIC source、目标 hart、interrupt file 和 EIID，辨认中断可能停在哪一步。</p>
+  <div class="entry-meta"><span>2026-11-30</span></div>
+</article>
+</a>
   
     <a class="post-card post" href="/2026/11/27/mctp-pldm-porting-acceptance-testcases/">
 <article class="md-text engineering-entry">
@@ -159,33 +186,6 @@
   <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
   <h2 class="post-title">Link、Lane 与 LTSSM：PCIe 链路怎样建立</h2>
   <p class="engineering-excerpt">从时钟与复位走到 L0，串起速率、宽度协商、均衡和控制器观察点。</p>
-  <div class="entry-meta"><span>2026-11-27</span></div>
-</article>
-</a>
-  
-    <a class="post-card post" href="/2026/11/27/pcie-memory-tlp-completion/">
-<article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
-  <h2 class="post-title">Memory TLP 与 Completion：PCIe 怎样完成一次读写</h2>
-  <p class="engineering-excerpt">从 Posted Write 和 Non-Posted Read 出发，解释请求头、Byte Enable、Tag 与分段返回。</p>
-  <div class="entry-meta"><span>2026-11-27</span></div>
-</article>
-</a>
-  
-    <a class="post-card post" href="/2026/11/27/pcie-message-atomic-prefix/">
-<article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
-  <h2 class="post-title">Message、AtomicOp 与 TLP Prefix：数据读写之外的 PCIe</h2>
-  <p class="engineering-excerpt">理解事件消息、原子事务及附加上下文，并核对路径和具体 IP 的支持条件。</p>
-  <div class="entry-meta"><span>2026-11-27</span></div>
-</article>
-</a>
-  
-    <a class="post-card post" href="/2026/11/27/pcie-mps-mrrs-ordering/">
-<article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
-  <h2 class="post-title">MPS、MRRS 与 Ordering：包长和顺序怎样影响性能</h2>
-  <p class="engineering-excerpt">把单包负载、读请求长度、Completion 边界、流控和事务顺序放在同一次传输中理解。</p>
   <div class="entry-meta"><span>2026-11-27</span></div>
 </article>
 </a>

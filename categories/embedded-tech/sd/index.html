@@ -66,7 +66,7 @@
 
 <widget class="widget-wrapper engineering-related">
   <div class="widget-header"><span class="name">SD · 继续阅读</span></div>
-  <ul><li><a href="/2026/03/02/mmc/sd_introduction/">sd_introduction</a></li></ul>
+  <ul><li><a href="/2026/03/02/mmc/sd_introduction/">sd_introduction</a></li><li><a href="/2026/11/30/emmc-cqhci-doorbell-timeout/">加了打印，eMMC 写入怎么又通了？从 CQHCI 门铃追到完成中断</a></li><li><a href="/2026/11/30/imx93-emmc-warm-reboot/">i.MX93 从 eMMC 重启时，U-Boot 的两条告警意味着什么</a></li></ul>
 </widget>
 <widget class="widget-wrapper engineering-utilities"><a href="/engineering/">工程记录</a><a href="/archives/">归档</a><a href="/tags/">标签</a></widget>
 </div>
@@ -98,7 +98,7 @@
 
   
 <section class="topic-intro">
-  <span class="eyebrow">专题阅读 · 1 篇</span>
+  <span class="eyebrow">专题阅读 · 3 篇</span>
   <h1>SD</h1>
   <p>沿卡、总线与 Linux MMC 子系统梳理存储访问。</p>
   
@@ -108,6 +108,10 @@
         
           <li><a href="/2026/03/02/mmc/sd_introduction/">sd_introduction</a><span class="route-type">教程</span></li>
         
+          <li><a href="/2026/11/30/emmc-cqhci-doorbell-timeout/">加了打印，eMMC 写入怎么又通了？从 CQHCI 门铃追到完成中断</a><span class="route-type">工程里程碑</span></li>
+        
+          <li><a href="/2026/11/30/imx93-emmc-warm-reboot/">i.MX93 从 eMMC 重启时，U-Boot 的两条告警意味着什么</a><span class="route-type">工程里程碑</span></li>
+        
       </ol>
     </details>
   
@@ -116,6 +120,24 @@
   <div class="section-heading"><h2>全部文章</h2><a href="/categories/">返回专题</a></div>
 
 <div class="post-list post engineering-post-list">
+  
+    <a class="post-card post" href="/2026/11/30/emmc-cqhci-doorbell-timeout/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">工程里程碑</span><span>SD</span></div>
+  <h2 class="post-title">加了打印，eMMC 写入怎么又通了？从 CQHCI 门铃追到完成中断</h2>
+  <p class="engineering-excerpt">同一套板卡上，多任务写入会等不到完成，加打印却容易跑过。沿 tag 对齐门铃、设备 pending 和完成通知，再看限流实验牺牲了什么。</p>
+  <div class="entry-meta"><span>2026-11-30</span></div>
+</article>
+</a>
+  
+    <a class="post-card post" href="/2026/11/30/imx93-emmc-warm-reboot/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">工程里程碑</span><span>SD</span></div>
+  <h2 class="post-title">i.MX93 从 eMMC 重启时，U-Boot 的两条告警意味着什么</h2>
+  <p class="engineering-excerpt">从串口里两次文件读取的字节数，到 Linux 挂载的根分区，复盘 FRDM-i.MX93 的一次 eMMC 热重启。</p>
+  <div class="entry-meta"><span>2026-11-30</span></div>
+</article>
+</a>
   
     <a class="post-card post" href="/2026/03/02/mmc/sd_introduction/">
 <article class="md-text engineering-entry">

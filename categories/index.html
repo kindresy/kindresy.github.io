@@ -66,7 +66,7 @@
 
 <widget class="widget-wrapper engineering-related">
   <div class="widget-header"><span class="name">最近发布</span></div>
-  <ul><li><a href="/2026/11/27/mctp-pldm-linux-kernel-and-libraries/">从一笔 GetTID 读懂 AF_MCTP、libmctp 与 libpldm</a></li><li><a href="/2026/11/27/mctp-pldm-porting-acceptance-testcases/">MCTP/PLDM 移植验收：Host 与 Target 的七项功能测试</a></li><li><a href="/2026/11/27/mctp-pldm-topologies-from-simple-to-complex/">从两端直连到多级桥接：六张图读懂 MCTP / PLDM 网络拓扑</a></li><li><a href="/2026/11/27/mctp-pldm-network-ids-packet-path/">I3C 上为什么会有网口：沿一笔 GetTID 理解 MCTP、PLDM 和五种 ID</a></li><li><a href="/2026/11/27/i3c-host-target-architecture-regression/">从手工收发到双端回归：I3C Host 与 Target 的设计和实现</a></li><li><a href="/2026/11/27/mctp-pldm-porting-software-architecture/">MCTP/PLDM 移植后的双端软件架构：验收设计基线</a></li></ul>
+  <ul><li><a href="/2026/11/30/emmc-cqhci-doorbell-timeout/">加了打印，eMMC 写入怎么又通了？从 CQHCI 门铃追到完成中断</a></li><li><a href="/2026/11/30/spi-flash-read-path/">同一个 SPI 控制器，读 NOR 和 NAND 为什么要走两条路？</a></li><li><a href="/2026/11/30/agent-dma-exception-evidence/">DMA 用例停在 begin：让 AI 帮忙找出下一条证据</a></li><li><a href="/2026/11/30/roce-gpu-data-verification/">显存已经注册，RoCE 为什么还会写错数据？</a></li><li><a href="/2026/11/30/avsbus-status-crc/">AVSBus 读电压成功，驱动为什么还报 CRC 错？</a></li><li><a href="/2026/11/30/cache-admission-sram-observation/">关掉 L1D 和 L2 后，CPU 到底从哪里读到数据？</a></li></ul>
 </widget>
 <widget class="widget-wrapper engineering-utilities"><a href="/engineering/">工程记录</a><a href="/archives/">归档</a><a href="/tags/">标签</a></widget>
 </div>
@@ -96,11 +96,11 @@
 <section class="topic-intro">
   <span class="eyebrow">按问题寻找知识</span>
   <h1>技术专题与文章分类</h1>
-  <p>先找一个感兴趣的方向，再沿着原理、实现与工程记录往下读。这里共整理了 62 篇文章。</p>
+  <p>先找一个感兴趣的方向，再沿着原理、实现与工程记录往下读。这里共整理了 72 篇文章。</p>
 </section>
 
   <section class="category-section" aria-label="嵌入式开发">
-    <div class="section-heading"><h2><a href="/categories/embedded-tech/">嵌入式开发</a></h2><span>53 篇</span></div>
+    <div class="section-heading"><h2><a href="/categories/embedded-tech/">嵌入式开发</a></h2><span>62 篇</span></div>
     <div class="topic-grid">
       
 <section class="topic-card">
@@ -176,8 +176,58 @@
 <section class="topic-card">
   <a class="topic-card-main" href="/categories/embedded-tech/sd/">
     <span class="topic-mark" aria-hidden="true">SD</span>
-    <span class="topic-card-heading"><strong>SD</strong><span>1 篇</span></span>
+    <span class="topic-card-heading"><strong>SD</strong><span>3 篇</span></span>
     <p>沿卡、总线与 Linux MMC 子系统梳理存储访问。</p>
+    <span class="topic-card-action">进入专题 <span aria-hidden="true">↗</span></span>
+  </a>
+  
+</section>
+
+<section class="topic-card">
+  <a class="topic-card-main" href="/categories/embedded-tech/spi/">
+    <span class="topic-mark" aria-hidden="true">SPI</span>
+    <span class="topic-card-heading"><strong>SPI</strong><span>1 篇</span></span>
+    <p>沿片选、时钟和 FIFO 追踪一次 Flash 读取。</p>
+    <span class="topic-card-action">进入专题 <span aria-hidden="true">↗</span></span>
+  </a>
+  
+</section>
+
+<section class="topic-card">
+  <a class="topic-card-main" href="/categories/embedded-tech/usb/">
+    <span class="topic-mark" aria-hidden="true">USB</span>
+    <span class="topic-card-heading"><strong>USB</strong><span>2 篇</span></span>
+    <p>从主机的下载进度追到板端交接，再看驱动怎样收尾。</p>
+    <span class="topic-card-action">进入专题 <span aria-hidden="true">↗</span></span>
+  </a>
+  
+</section>
+
+<section class="topic-card">
+  <a class="topic-card-main" href="/categories/embedded-tech/power-management/">
+    <span class="topic-mark" aria-hidden="true">AVS</span>
+    <span class="topic-card-heading"><strong>AVSBus 与电源管理</strong><span>1 篇</span></span>
+    <p>拆开调压器的响应帧，把读回值与总线校验对上。</p>
+    <span class="topic-card-action">进入专题 <span aria-hidden="true">↗</span></span>
+  </a>
+  
+</section>
+
+<section class="topic-card">
+  <a class="topic-card-main" href="/categories/embedded-tech/processor-architecture/">
+    <span class="topic-mark" aria-hidden="true">CPU</span>
+    <span class="topic-card-heading"><strong>处理器架构</strong><span>2 篇</span></span>
+    <p>跟踪外设中断如何到达 CPU，用 SRAM 对照实验观察缓存。</p>
+    <span class="topic-card-action">进入专题 <span aria-hidden="true">↗</span></span>
+  </a>
+  
+</section>
+
+<section class="topic-card">
+  <a class="topic-card-main" href="/categories/embedded-tech/gpu-communication/">
+    <span class="topic-mark" aria-hidden="true">GPU</span>
+    <span class="topic-card-heading"><strong>GPU 通信</strong><span>1 篇</span></span>
+    <p>核对网卡与显存之间的数据，记录多设备通信调试。</p>
     <span class="topic-card-action">进入专题 <span aria-hidden="true">↗</span></span>
   </a>
   
@@ -187,7 +237,7 @@
   </section>
 
   <section class="category-section" aria-label="AI">
-    <div class="section-heading"><h2><a href="/categories/AI/">AI</a></h2><span>5 篇</span></div>
+    <div class="section-heading"><h2><a href="/categories/AI/">AI</a></h2><span>6 篇</span></div>
     <div class="topic-grid">
       
 <section class="topic-card">
@@ -209,6 +259,16 @@
     <span class="topic-mark" aria-hidden="true">Op</span>
     <span class="topic-card-heading"><strong>OpenClaw</strong><span>1 篇</span></span>
     <p>按主题整理的阅读与实践记录。</p>
+    <span class="topic-card-action">进入专题 <span aria-hidden="true">↗</span></span>
+  </a>
+  
+</section>
+
+<section class="topic-card">
+  <a class="topic-card-main" href="/categories/AI/engineering-practice/">
+    <span class="topic-mark" aria-hidden="true">AI</span>
+    <span class="topic-card-heading"><strong>工程实践</strong><span>1 篇</span></span>
+    <p>记录怎样借助 AI 工具读异常现场、组织实验和核对证据。</p>
     <span class="topic-card-action">进入专题 <span aria-hidden="true">↗</span></span>
   </a>
   
@@ -248,13 +308,13 @@
   <div class="section-heading"><h2>也可以按文章类型阅读</h2></div>
   <div class="type-links">
     
-      <a href="/tags/tutorial/">教程<span>47</span></a>
+      <a href="/tags/tutorial/">教程<span>50</span></a>
     
-      <a href="/tags/code-analysis/">源码分析<span>9</span></a>
+      <a href="/tags/code-analysis/">源码分析<span>10</span></a>
     
-      <a href="/tags/milestone/">工程里程碑<span>2</span></a>
+      <a href="/tags/milestone/">工程里程碑<span>7</span></a>
     
-      <a href="/tags/reading-notes/">阅读笔记<span>4</span></a>
+      <a href="/tags/reading-notes/">阅读笔记<span>5</span></a>
     
   </div>
 </section>

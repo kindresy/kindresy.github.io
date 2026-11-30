@@ -66,7 +66,7 @@
 
 <widget class="widget-wrapper engineering-related">
   <div class="widget-header"><span class="name">最近发布</span></div>
-  <ul><li><a href="/2026/11/27/mctp-pldm-linux-kernel-and-libraries/">从一笔 GetTID 读懂 AF_MCTP、libmctp 与 libpldm</a></li><li><a href="/2026/11/27/mctp-pldm-porting-acceptance-testcases/">MCTP/PLDM 移植验收：Host 与 Target 的七项功能测试</a></li><li><a href="/2026/11/27/mctp-pldm-topologies-from-simple-to-complex/">从两端直连到多级桥接：六张图读懂 MCTP / PLDM 网络拓扑</a></li><li><a href="/2026/11/27/mctp-pldm-network-ids-packet-path/">I3C 上为什么会有网口：沿一笔 GetTID 理解 MCTP、PLDM 和五种 ID</a></li><li><a href="/2026/11/27/i3c-host-target-architecture-regression/">从手工收发到双端回归：I3C Host 与 Target 的设计和实现</a></li><li><a href="/2026/11/27/mctp-pldm-porting-software-architecture/">MCTP/PLDM 移植后的双端软件架构：验收设计基线</a></li></ul>
+  <ul><li><a href="/2026/11/30/emmc-cqhci-doorbell-timeout/">加了打印，eMMC 写入怎么又通了？从 CQHCI 门铃追到完成中断</a></li><li><a href="/2026/11/30/spi-flash-read-path/">同一个 SPI 控制器，读 NOR 和 NAND 为什么要走两条路？</a></li><li><a href="/2026/11/30/agent-dma-exception-evidence/">DMA 用例停在 begin：让 AI 帮忙找出下一条证据</a></li><li><a href="/2026/11/30/roce-gpu-data-verification/">显存已经注册，RoCE 为什么还会写错数据？</a></li><li><a href="/2026/11/30/avsbus-status-crc/">AVSBus 读电压成功，驱动为什么还报 CRC 错？</a></li><li><a href="/2026/11/30/cache-admission-sram-observation/">关掉 L1D 和 L2 后，CPU 到底从哪里读到数据？</a></li></ul>
 </widget>
 <widget class="widget-wrapper engineering-utilities"><a href="/engineering/">工程记录</a><a href="/archives/">归档</a><a href="/tags/">标签</a></widget>
 </div>
@@ -131,6 +131,10 @@
           <span class='name'>baremetal</span>
         </a>
       
+        <a class='tag' href="/tags/milestone/">
+          <span class='name'>milestone</span>
+        </a>
+      
         <a class='tag' href="/tags/mctp/">
           <span class='name'>mctp</span>
         </a>
@@ -143,20 +147,28 @@
           <span class='name'>ai</span>
         </a>
       
-        <a class='tag' href="/tags/driver/">
-          <span class='name'>driver</span>
-        </a>
-      
-        <a class='tag' href="/tags/life/">
-          <span class='name'>life</span>
-        </a>
-      
         <a class='tag' href="/tags/reading-notes/">
           <span class='name'>reading-notes</span>
         </a>
       
+        <a class='tag' href="/tags/driver/">
+          <span class='name'>driver</span>
+        </a>
+      
+        <a class='tag' href="/tags/debugging/">
+          <span class='name'>debugging</span>
+        </a>
+      
         <a class='tag' href="/tags/protocol/">
           <span class='name'>protocol</span>
+        </a>
+      
+        <a class='tag' href="/tags/firmware/">
+          <span class='name'>firmware</span>
+        </a>
+      
+        <a class='tag' href="/tags/life/">
+          <span class='name'>life</span>
         </a>
       
         <a class='tag' href="/tags/claude-code/">
@@ -167,10 +179,6 @@
           <span class='name'>designware</span>
         </a>
       
-        <a class='tag' href="/tags/firmware/">
-          <span class='name'>firmware</span>
-        </a>
-      
         <a class='tag' href="/tags/i2c/">
           <span class='name'>i2c</span>
         </a>
@@ -179,8 +187,24 @@
           <span class='name'>ibi</span>
         </a>
       
-        <a class='tag' href="/tags/debugging/">
-          <span class='name'>debugging</span>
+        <a class='tag' href="/tags/risc-v/">
+          <span class='name'>risc-v</span>
+        </a>
+      
+        <a class='tag' href="/tags/emmc/">
+          <span class='name'>emmc</span>
+        </a>
+      
+        <a class='tag' href="/tags/storage/">
+          <span class='name'>storage</span>
+        </a>
+      
+        <a class='tag' href="/tags/u-boot/">
+          <span class='name'>u-boot</span>
+        </a>
+      
+        <a class='tag' href="/tags/usb/">
+          <span class='name'>usb</span>
         </a>
       
         <a class='tag' href="/tags/axi/">
@@ -203,16 +227,16 @@
           <span class='name'>bringup</span>
         </a>
       
-        <a class='tag' href="/tags/milestone/">
-          <span class='name'>milestone</span>
-        </a>
-      
         <a class='tag' href="/tags/cadence/">
           <span class='name'>cadence</span>
         </a>
       
         <a class='tag' href="/tags/msi/">
           <span class='name'>msi</span>
+        </a>
+      
+        <a class='tag' href="/tags/ai-coding/">
+          <span class='name'>ai-coding</span>
         </a>
       
         <a class='tag' href="/tags/openclaw/">
@@ -223,16 +247,84 @@
           <span class='name'>agent</span>
         </a>
       
+        <a class='tag' href="/tags/rdma/">
+          <span class='name'>rdma</span>
+        </a>
+      
+        <a class='tag' href="/tags/roce/">
+          <span class='name'>roce</span>
+        </a>
+      
+        <a class='tag' href="/tags/gpu/">
+          <span class='name'>gpu</span>
+        </a>
+      
+        <a class='tag' href="/tags/nvshmem/">
+          <span class='name'>nvshmem</span>
+        </a>
+      
+        <a class='tag' href="/tags/avsbus/">
+          <span class='name'>avsbus</span>
+        </a>
+      
+        <a class='tag' href="/tags/crc/">
+          <span class='name'>crc</span>
+        </a>
+      
+        <a class='tag' href="/tags/cache/">
+          <span class='name'>cache</span>
+        </a>
+      
+        <a class='tag' href="/tags/sram/">
+          <span class='name'>sram</span>
+        </a>
+      
+        <a class='tag' href="/tags/aia/">
+          <span class='name'>aia</span>
+        </a>
+      
+        <a class='tag' href="/tags/interrupts/">
+          <span class='name'>interrupts</span>
+        </a>
+      
+        <a class='tag' href="/tags/cqhci/">
+          <span class='name'>cqhci</span>
+        </a>
+      
+        <a class='tag' href="/tags/imx93/">
+          <span class='name'>imx93</span>
+        </a>
+      
         <a class='tag' href="/tags/sd/">
           <span class='name'>sd</span>
         </a>
       
-        <a class='tag' href="/tags/storage/">
-          <span class='name'>storage</span>
-        </a>
-      
         <a class='tag' href="/tags/tuning/">
           <span class='name'>tuning</span>
+        </a>
+      
+        <a class='tag' href="/tags/spi/">
+          <span class='name'>spi</span>
+        </a>
+      
+        <a class='tag' href="/tags/flash/">
+          <span class='name'>flash</span>
+        </a>
+      
+        <a class='tag' href="/tags/spi-nor/">
+          <span class='name'>spi-nor</span>
+        </a>
+      
+        <a class='tag' href="/tags/spi-nand/">
+          <span class='name'>spi-nand</span>
+        </a>
+      
+        <a class='tag' href="/tags/boot/">
+          <span class='name'>boot</span>
+        </a>
+      
+        <a class='tag' href="/tags/workqueue/">
+          <span class='name'>workqueue</span>
         </a>
       
         <a class='tag' href="/tags/mcp/">
@@ -243,12 +335,12 @@
           <span class='name'>memory</span>
         </a>
       
-        <a class='tag' href="/tags/plugins/">
-          <span class='name'>plugins</span>
-        </a>
-      
         <a class='tag' href="/tags/skills/">
           <span class='name'>skills</span>
+        </a>
+      
+        <a class='tag' href="/tags/plugins/">
+          <span class='name'>plugins</span>
         </a>
       
         <a class='tag' href="/tags/troubleshooting/">
@@ -257,10 +349,6 @@
       
         <a class='tag' href="/tags/dmaengine/">
           <span class='name'>dmaengine</span>
-        </a>
-      
-        <a class='tag' href="/tags/u-boot/">
-          <span class='name'>u-boot</span>
         </a>
       
         <a class='tag' href="/tags/smbus/">
