@@ -66,7 +66,7 @@
 
 <widget class="widget-wrapper engineering-related">
   <div class="widget-header"><span class="name">处理器架构 · 继续阅读</span></div>
-  <ul><li><a href="/2026/11/30/riscv-architecture-interrupt-basics/">从一个串口字符认识 RISC-V：谁在跑程序，谁来接中断？</a></li><li><a href="/2026/11/30/riscv-aia-interrupt-path/">跟一笔 RISC-V 外部中断：从 APLIC 的输入到 hart 的 IMSIC</a></li><li><a href="/2026/11/30/arm-gic-interrupt-walkthrough/">UART 收到一个字节后，Arm GIC 怎样通知 CPU？</a></li><li><a href="/2026/11/30/arm-gic-vs-riscv-aia/">同一笔中断，Arm GIC 和 RISC-V AIA 各自怎么送？</a></li><li><a href="/2026/11/30/cache-admission-sram-observation/">关掉 L1D 和 L2 后，CPU 到底从哪里读到数据？</a></li></ul>
+  <ul><li><a href="/2026/11/30/riscv-architecture-interrupt-basics/">从一个串口字符认识 RISC-V：谁在跑程序，谁来接中断？</a></li><li><a href="/2026/11/30/riscv-aia-interrupt-path/">跟一笔 RISC-V 外部中断：从 APLIC 的输入到 hart 的 IMSIC</a></li><li><a href="/2026/11/30/arm-gic-interrupt-walkthrough/">UART 收到一个字节后，Arm GIC 怎样通知 CPU？</a></li><li><a href="/2026/11/30/arm-gic-vs-riscv-aia/">同一笔中断，Arm GIC 和 RISC-V AIA 各自怎么送？</a></li><li><a href="/2026/11/30/zephyr-riscv-uart-interrupt-stack/">敲下 A 以后：跟读 Zephyr 的 RISC-V 串口中断软件栈</a></li><li><a href="/2026/11/30/cache-admission-sram-observation/">关掉 L1D 和 L2 后，CPU 到底从哪里读到数据？</a></li></ul>
 </widget>
 <widget class="widget-wrapper engineering-utilities"><a href="/engineering/">工程记录</a><a href="/archives/">归档</a><a href="/tags/">标签</a></widget>
 </div>
@@ -98,7 +98,7 @@
 
   
 <section class="topic-intro">
-  <span class="eyebrow">专题阅读 · 5 篇</span>
+  <span class="eyebrow">专题阅读 · 6 篇</span>
   <h1>处理器架构</h1>
   <p>从串口收到一个字节开始，分别走一遍 RISC-V 和 Arm 的中断路径。另有一组 SRAM 实验，记录打开与关闭缓存后 CPU 读到了什么。</p>
   
@@ -114,6 +114,8 @@
         
           <li><a href="/2026/11/30/arm-gic-vs-riscv-aia/">同一笔中断，Arm GIC 和 RISC-V AIA 各自怎么送？</a><span class="route-type">教程</span></li>
         
+          <li><a href="/2026/11/30/zephyr-riscv-uart-interrupt-stack/">敲下 A 以后：跟读 Zephyr 的 RISC-V 串口中断软件栈</a><span class="route-type">源码分析</span></li>
+        
           <li><a href="/2026/11/30/cache-admission-sram-observation/">关掉 L1D 和 L2 后，CPU 到底从哪里读到数据？</a><span class="route-type">工程里程碑</span></li>
         
       </ol>
@@ -124,6 +126,15 @@
   <div class="section-heading"><h2>全部文章</h2><a href="/categories/">返回专题</a></div>
 
 <div class="post-list post engineering-post-list">
+  
+    <a class="post-card post" href="/2026/11/30/zephyr-riscv-uart-interrupt-stack/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">源码分析</span><span>处理器架构</span></div>
+  <h2 class="post-title">敲下 A 以后：跟读 Zephyr 的 RISC-V 串口中断软件栈</h2>
+  <p class="engineering-excerpt">在 QEMU 上给 Zephyr 的 echo_bot 发一个 A 和一个回车，从设备树、trap 入口和 PLIC 的两级分派，一直跟到串口回调与被唤醒的线程。</p>
+  <div class="entry-meta"><span>2026-11-30</span></div>
+</article>
+</a>
   
     <a class="post-card post" href="/2026/11/30/arm-gic-interrupt-walkthrough/">
 <article class="md-text engineering-entry">

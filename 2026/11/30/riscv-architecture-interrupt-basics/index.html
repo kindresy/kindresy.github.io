@@ -29,7 +29,7 @@
 <meta property="og:locale" content="zh_CN">
 <meta property="og:image" content="https://www.coffepattern.top/2026/11/30/riscv-architecture-interrupt-basics/uart-interrupt.svg">
 <meta property="article:published_time" content="2026-11-29T16:00:00.000Z">
-<meta property="article:modified_time" content="2026-11-30T03:44:30.805Z">
+<meta property="article:modified_time" content="2026-11-30T06:33:32.650Z">
 <meta property="article:author" content="Luyuan">
 <meta property="article:tag" content="interrupts">
 <meta property="article:tag" content="risc-v">
@@ -54,7 +54,7 @@
 
   
 
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Luyuan","sameAs":[]},"dateCreated":"2026-11-30T00:00:00+08:00","dateModified":"2026-11-30T11:44:30+08:00","datePublished":"2026-11-30T00:00:00+08:00","description":"","headline":"从一个串口字符认识 RISC-V：谁在跑程序，谁来接中断？","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.coffepattern.top/2026/11/30/riscv-architecture-interrupt-basics/"},"publisher":{"@type":"Organization","name":"Luyuan","sameAs":[]},"url":"https://www.coffepattern.top/2026/11/30/riscv-architecture-interrupt-basics/","keywords":"tutorial, interrupts, uart, risc-v","image":[]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Luyuan","sameAs":[]},"dateCreated":"2026-11-30T00:00:00+08:00","dateModified":"2026-11-30T14:33:32+08:00","datePublished":"2026-11-30T00:00:00+08:00","description":"","headline":"从一个串口字符认识 RISC-V：谁在跑程序，谁来接中断？","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.coffepattern.top/2026/11/30/riscv-architecture-interrupt-basics/"},"publisher":{"@type":"Organization","name":"Luyuan","sameAs":[]},"url":"https://www.coffepattern.top/2026/11/30/riscv-architecture-interrupt-basics/","keywords":"tutorial, interrupts, uart, risc-v","image":[]}</script>
   
 <!-- hexo injector head_end start --><link rel="stylesheet" href="/css/engineering.css?v=20261127-2"><!-- hexo injector head_end end --></head>
 <body>
@@ -83,6 +83,8 @@
       <li><a href="/2026/11/30/arm-gic-interrupt-walkthrough/">UART 收到一个字节后，Arm GIC 怎样通知 CPU？</a></li>
     
       <li><a href="/2026/11/30/arm-gic-vs-riscv-aia/">同一笔中断，Arm GIC 和 RISC-V AIA 各自怎么送？</a></li>
+    
+      <li><a href="/2026/11/30/zephyr-riscv-uart-interrupt-stack/">敲下 A 以后：跟读 Zephyr 的 RISC-V 串口中断软件栈</a></li>
     
       <li><a href="/2026/11/30/cache-admission-sram-observation/">关掉 L1D 和 L2 后，CPU 到底从哪里读到数据？</a></li>
     
@@ -182,6 +184,7 @@
 <p>领取 42 和读走 <code>A</code> 是两件不同的事。即使软件已经在 IMSIC 侧领取了这次通知，UART 侧还可能有更多字节等着处理。图里给这两个动作各画了一支箭头，一支把“谁需要服务”送来，另一支才把数据读走。</p>
 <p>假设这次没有调度到别的任务，入口的返回路径恢复保存的寄存器，并执行 S 态的 trap 返回指令 <code>sret</code>。B 凭保存的地址和特权状态继续运行原来的 U 态程序，<code>t0</code> 还是先前的和。之后程序若去读串口，内核可以把缓冲区里的那个字节交给它。<a target="_blank" rel="noopener" href="https://docs.riscv.org/reference/isa/v20260120/priv/machine.html">RISC-V 特权架构中的 trap 返回</a></p>
 <p>如果下次的问题变成“接收就绪了，为什么 B 迟迟没进处理函数”，再查输入线、路由、挂起位和使能位就有了顺序。进阶篇沿用同一组 7、B 和 42，逐段追这一次投递。<a href="/2026/11/30/riscv-aia-interrupt-path/">跟一笔 RISC-V 外部中断：从 APLIC 的输入到 hart 的 IMSIC</a></p>
+<p>想看真正运行的操作系统怎样找到串口驱动，可以换到 Zephyr 的 QEMU 板。那块板用传统 PLIC，串口仍然是同一个问题，这次可以一路读到驱动回调和线程里的回显代码。<a href="/2026/11/30/zephyr-riscv-uart-interrupt-stack/">跟读 Zephyr 的 RISC-V 串口中断软件栈</a></p>
 </article>
 <div class="article-footer">
     <section id="license">

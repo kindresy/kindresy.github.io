@@ -66,7 +66,7 @@
 
 <widget class="widget-wrapper engineering-related">
   <div class="widget-header"><span class="name">最近发布</span></div>
-  <ul><li><a href="/2026/11/30/emmc-cqhci-doorbell-timeout/">加了打印，eMMC 写入怎么又通了？从 CQHCI 门铃追到完成中断</a></li><li><a href="/2026/11/30/spi-flash-read-path/">同一个 SPI 控制器，读 NOR 和 NAND 为什么要走两条路？</a></li><li><a href="/2026/11/30/agent-dma-exception-evidence/">DMA 用例停在 begin：让 AI 帮忙找出下一条证据</a></li><li><a href="/2026/11/30/roce-gpu-data-verification/">显存已经注册，RoCE 为什么还会写错数据？</a></li><li><a href="/2026/11/30/avsbus-status-crc/">AVSBus 读电压成功，驱动为什么还报 CRC 错？</a></li><li><a href="/2026/11/30/arm-gic-interrupt-walkthrough/">UART 收到一个字节后，Arm GIC 怎样通知 CPU？</a></li></ul>
+  <ul><li><a href="/2026/11/30/zephyr-riscv-uart-interrupt-stack/">敲下 A 以后：跟读 Zephyr 的 RISC-V 串口中断软件栈</a></li><li><a href="/2026/11/30/emmc-cqhci-doorbell-timeout/">加了打印，eMMC 写入怎么又通了？从 CQHCI 门铃追到完成中断</a></li><li><a href="/2026/11/30/spi-flash-read-path/">同一个 SPI 控制器，读 NOR 和 NAND 为什么要走两条路？</a></li><li><a href="/2026/11/30/agent-dma-exception-evidence/">DMA 用例停在 begin：让 AI 帮忙找出下一条证据</a></li><li><a href="/2026/11/30/roce-gpu-data-verification/">显存已经注册，RoCE 为什么还会写错数据？</a></li><li><a href="/2026/11/30/avsbus-status-crc/">AVSBus 读电压成功，驱动为什么还报 CRC 错？</a></li></ul>
 </widget>
 <widget class="widget-wrapper engineering-utilities"><a href="/engineering/">工程记录</a><a href="/archives/">归档</a><a href="/tags/">标签</a></widget>
 </div>
@@ -95,6 +95,15 @@
 
 
 <div class="post-list post engineering-post-list">
+  
+    <a class="post-card post" href="/2026/11/27/pcie-ari-sriov/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
+  <h2 class="post-title">ARI 与 SR-IOV：从多 Function 到 PF、VF</h2>
+  <p class="engineering-excerpt">理解扩展 Function 编号、VF 资源分配与隔离，区分标准机制和平台启用条件。</p>
+  <div class="entry-meta"><span>2026-11-27</span></div>
+</article>
+</a>
   
     <a class="post-card post" href="/2026/11/27/pcie-cadence-core-architecture/">
 <article class="md-text engineering-entry">
@@ -173,15 +182,6 @@
   <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
   <h2 class="post-title">TC、VC、PTM 与 ACS：分类、时钟和隔离各管什么</h2>
   <p class="engineering-excerpt">把服务标签、缓冲资源、时间测量与访问控制拆开，核对 Capability 和实际构建配置。</p>
-  <div class="entry-meta"><span>2026-11-27</span></div>
-</article>
-</a>
-  
-    <a class="post-card post" href="/2026/11/27/pcie-dma-linux-api/">
-<article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
-  <h2 class="post-title">PCIe DMA 与 Linux DMA API：引擎、地址和缓存</h2>
-  <p class="engineering-excerpt">区分搬运引擎、总线主设备与 DMA API，解释 coherent、streaming、IOMMU 和数据所有权。</p>
   <div class="entry-meta"><span>2026-11-27</span></div>
 </article>
 </a>
