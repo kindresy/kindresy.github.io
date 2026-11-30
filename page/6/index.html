@@ -66,7 +66,7 @@
 
 <widget class="widget-wrapper engineering-related">
   <div class="widget-header"><span class="name">最近发布</span></div>
-  <ul><li><a href="/2026/11/30/emmc-cqhci-doorbell-timeout/">加了打印，eMMC 写入怎么又通了？从 CQHCI 门铃追到完成中断</a></li><li><a href="/2026/11/30/spi-flash-read-path/">同一个 SPI 控制器，读 NOR 和 NAND 为什么要走两条路？</a></li><li><a href="/2026/11/30/agent-dma-exception-evidence/">DMA 用例停在 begin：让 AI 帮忙找出下一条证据</a></li><li><a href="/2026/11/30/roce-gpu-data-verification/">显存已经注册，RoCE 为什么还会写错数据？</a></li><li><a href="/2026/11/30/avsbus-status-crc/">AVSBus 读电压成功，驱动为什么还报 CRC 错？</a></li><li><a href="/2026/11/30/cache-admission-sram-observation/">关掉 L1D 和 L2 后，CPU 到底从哪里读到数据？</a></li></ul>
+  <ul><li><a href="/2026/11/30/emmc-cqhci-doorbell-timeout/">加了打印，eMMC 写入怎么又通了？从 CQHCI 门铃追到完成中断</a></li><li><a href="/2026/11/30/spi-flash-read-path/">同一个 SPI 控制器，读 NOR 和 NAND 为什么要走两条路？</a></li><li><a href="/2026/11/30/agent-dma-exception-evidence/">DMA 用例停在 begin：让 AI 帮忙找出下一条证据</a></li><li><a href="/2026/11/30/roce-gpu-data-verification/">显存已经注册，RoCE 为什么还会写错数据？</a></li><li><a href="/2026/11/30/avsbus-status-crc/">AVSBus 读电压成功，驱动为什么还报 CRC 错？</a></li><li><a href="/2026/11/30/arm-gic-interrupt-walkthrough/">UART 收到一个字节后，Arm GIC 怎样通知 CPU？</a></li></ul>
 </widget>
 <widget class="widget-wrapper engineering-utilities"><a href="/engineering/">工程记录</a><a href="/archives/">归档</a><a href="/tags/">标签</a></widget>
 </div>
@@ -95,6 +95,33 @@
 
 
 <div class="post-list post engineering-post-list">
+  
+    <a class="post-card post" href="/2026/11/25/axidma-basics/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">教程</span><span>DMA</span></div>
+  <h2 class="post-title">AXIDMA：从参数配置到数据校验</h2>
+  <p class="engineering-excerpt">从一笔 SRAM 搬运出发，理解 AXIDMA 参数、AXI 总线、单块与 LLI、外设握手、缓存同步和测试定位。</p>
+  <div class="entry-meta"><span>2026-11-25</span></div>
+</article>
+</a>
+  
+    <a class="post-card post" href="/2026/11/25/i3c-controller-guide/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">教程</span><span>I3C</span></div>
+  <h2 class="post-title">两根线，一笔事务：I3C 控制器学习手记</h2>
+  <p class="engineering-excerpt">从测试用例和一笔收发事务出发，理解 I3C Target 的队列、寄存器、完成条件和恢复流程。</p>
+  <div class="entry-meta"><span>2026-11-25</span></div>
+</article>
+</a>
+  
+    <a class="post-card post" href="/2026/11/25/i3c-target-study/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">教程</span><span>I3C</span></div>
+  <h2 class="post-title">DWC MIPI I3C Target 开发学习文档</h2>
+  <p class="engineering-excerpt">对照 DWC Databook 学习 Target 的初始化、收发、中断、IBI、Hot-Join 和错误恢复。</p>
+  <div class="entry-meta"><span>2026-11-25</span></div>
+</article>
+</a>
   
     <a class="post-card post" href="/2026/11/25/i3c-linux-driver/">
 <article class="md-text engineering-entry">
@@ -164,35 +191,6 @@ tools读文件：
 
 强大的工具使用：优势，以及MCP…</p>
   <div class="entry-meta"><span>2026-03-21</span></div>
-</article>
-</a>
-  
-    <a class="post-card post" href="/2026/03/19/dma/linux_dma/">
-<article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">教程</span><span>DMA</span></div>
-  <h2 class="post-title">Linux DMA Engine Overview</h2>
-  <p class="engineering-excerpt">简介本文介绍linux内核下的DMA Engine概述，cyclic传输，以及DMA_PREP_FENCE这类传输flag。讨论dma framework，以及provider驱动之间的一些共性。
-Linux DMA Engine Ove…</p>
-  <div class="entry-meta"><span>2026-03-19</span></div>
-</article>
-</a>
-  
-    <a class="post-card post" href="/2026/03/17/dma/axidma/">
-<article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">源码分析</span><span>DMA</span></div>
-  <h2 class="post-title">axidma硬件介绍与软件实现</h2>
-  <p class="engineering-excerpt">通用特性核心时钟与通道配置​独立的核心、从接口和主接口时钟​Independent core, slave interface and master interface clocks最多支持 32 个通道​Up to 32 channel…</p>
-  <div class="entry-meta"><span>2026-03-17</span></div>
-</article>
-</a>
-  
-    <a class="post-card post" href="/2026/03/16/life_record/%E5%BF%83%E6%80%A7%E6%81%A2%E5%A4%8D/">
-<article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">阅读笔记</span><span>生活记录</span></div>
-  <h2 class="post-title">心性恢复</h2>
-  <p class="engineering-excerpt">作者：有无之间链接：https://zhuanlan.zhihu.com/p/2014666603170637508来源：知乎著作权归作者所有。商业转载请联系作者获得授权，非商业转载请注明出处。
-找个安静的地方，听我说。不要和别人分享，静…</p>
-  <div class="entry-meta"><span>2026-03-16</span></div>
 </article>
 </a>
   

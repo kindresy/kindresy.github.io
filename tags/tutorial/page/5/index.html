@@ -66,7 +66,7 @@
 
 <widget class="widget-wrapper engineering-related">
   <div class="widget-header"><span class="name">最近发布</span></div>
-  <ul><li><a href="/2026/11/30/emmc-cqhci-doorbell-timeout/">加了打印，eMMC 写入怎么又通了？从 CQHCI 门铃追到完成中断</a></li><li><a href="/2026/11/30/spi-flash-read-path/">同一个 SPI 控制器，读 NOR 和 NAND 为什么要走两条路？</a></li><li><a href="/2026/11/30/agent-dma-exception-evidence/">DMA 用例停在 begin：让 AI 帮忙找出下一条证据</a></li><li><a href="/2026/11/30/roce-gpu-data-verification/">显存已经注册，RoCE 为什么还会写错数据？</a></li><li><a href="/2026/11/30/avsbus-status-crc/">AVSBus 读电压成功，驱动为什么还报 CRC 错？</a></li><li><a href="/2026/11/30/cache-admission-sram-observation/">关掉 L1D 和 L2 后，CPU 到底从哪里读到数据？</a></li></ul>
+  <ul><li><a href="/2026/11/30/emmc-cqhci-doorbell-timeout/">加了打印，eMMC 写入怎么又通了？从 CQHCI 门铃追到完成中断</a></li><li><a href="/2026/11/30/spi-flash-read-path/">同一个 SPI 控制器，读 NOR 和 NAND 为什么要走两条路？</a></li><li><a href="/2026/11/30/agent-dma-exception-evidence/">DMA 用例停在 begin：让 AI 帮忙找出下一条证据</a></li><li><a href="/2026/11/30/roce-gpu-data-verification/">显存已经注册，RoCE 为什么还会写错数据？</a></li><li><a href="/2026/11/30/avsbus-status-crc/">AVSBus 读电压成功，驱动为什么还报 CRC 错？</a></li><li><a href="/2026/11/30/arm-gic-interrupt-walkthrough/">UART 收到一个字节后，Arm GIC 怎样通知 CPU？</a></li></ul>
 </widget>
 <widget class="widget-wrapper engineering-utilities"><a href="/engineering/">工程记录</a><a href="/archives/">归档</a><a href="/tags/">标签</a></widget>
 </div>
@@ -100,6 +100,33 @@
 
 <div class="post-list post engineering-post-list">
   
+    <a class="post-card post" href="/2026/11/25/i3c-linux-driver/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">教程</span><span>I3C</span></div>
+  <h2 class="post-title">Linux I3C 驱动视角学习笔记</h2>
+  <p class="engineering-excerpt">把 I3C 协议动作对应到 Linux core、controller driver 和 device driver，梳理设备模型与常用 API。</p>
+  <div class="entry-meta"><span>2026-11-25</span></div>
+</article>
+</a>
+  
+    <a class="post-card post" href="/2026/11/25/i3c-basic-spec/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">教程</span><span>I3C</span></div>
+  <h2 class="post-title">MIPI I3C Basic v1.1.1 组内分享</h2>
+  <p class="engineering-excerpt">从 SDR、动态地址和 CCC 开始，梳理 I3C 协议，并记录 AST2600 QEMU 与 Linux 驱动调试过程。</p>
+  <div class="entry-meta"><span>2026-11-25</span></div>
+</article>
+</a>
+  
+    <a class="post-card post" href="/2026/03/25/pcie/pcie_software1/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
+  <h2 class="post-title">从枚举到交互：SoC PCIe RC 与 EP 的完整软件实战流程</h2>
+  <p class="engineering-excerpt">主机是一台 x86 服务器，插槽里有一张 AI 加速卡。卡上的 SoC 作为 Endpoint，既要向主机提供寄存器和队列，也要主动读写主机内存。一次完整启动里，能在 lspci 看到它、能读到设备版本号、能收到第一笔 DMA 完成通知，…</p>
+  <div class="entry-meta"><span>2026-03-25</span></div>
+</article>
+</a>
+  
     <a class="post-card post" href="/2026/03/21/claude_code/what_is/">
 <article class="md-text engineering-entry">
   <div class="entry-kicker"><span class="article-type">教程</span><span>AI</span></div>
@@ -125,21 +152,21 @@ Linux DMA Engine Ove…</p>
 </article>
 </a>
   
+    <a class="post-card post" href="/2026/03/16/AI/plugins/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">教程</span><span>AI</span></div>
+  <h2 class="post-title">plugins</h2>
+  <p class="engineering-excerpt">除了Claude官网插件市场（https://claude.com/plugins#plugins），**Claude Code（核心使用插件的场景）** 还有4种官方&amp;#x2F;社区主流的插件安装路径，覆盖在线插件市场添加、自然语言指令…</p>
+  <div class="entry-meta"><span>2026-03-16</span></div>
+</article>
+</a>
+  
     <a class="post-card post" href="/2026/03/16/AI/skills/">
 <article class="md-text engineering-entry">
   <div class="entry-kicker"><span class="article-type">教程</span><span>AI</span></div>
   <h2 class="post-title">skills</h2>
   <p class="engineering-excerpt">SKILL学习链接https://claude.com/blog/skills-explained
 文章概要可以接受这个网页，且结合该网页的官方内容+Claude Skills 实操安装的权威信息，为你整合出官方标准的 Claude Sk…</p>
-  <div class="entry-meta"><span>2026-03-16</span></div>
-</article>
-</a>
-  
-    <a class="post-card post" href="/2026/03/16/AI/plugins/">
-<article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">教程</span><span>AI</span></div>
-  <h2 class="post-title">plugins</h2>
-  <p class="engineering-excerpt">除了Claude官网插件市场（https://claude.com/plugins#plugins），**Claude Code（核心使用插件的场景）** 还有4种官方&amp;#x2F;社区主流的插件安装路径，覆盖在线插件市场添加、自然语言指令…</p>
   <div class="entry-meta"><span>2026-03-16</span></div>
 </article>
 </a>
@@ -176,38 +203,10 @@ Openclaw传统的Chat AIOpenClaw本身并不是什么神秘的新一代大语言
 </article>
 </a>
   
-    <a class="post-card post" href="/2026/03/04/low-speed/i2c/">
-<article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">教程</span><span>I2C</span></div>
-  <h2 class="post-title">i2c_introduction</h2>
-  <p class="engineering-excerpt">参考文档官方标准文档NXP（原飞利浦半导体）官方规范​I2C-bus specification and user manualUM10204 Rev. 7.0 — 这是最权威的官方技术手册
-NXP I2C 资源中心​I2C-bus官方主…</p>
-  <div class="entry-meta"><span>2026-03-04</span></div>
-</article>
-</a>
-  
-    <a class="post-card post" href="/2026/03/03/pcie/pcie_introduction/">
-<article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
-  <h2 class="post-title">PCIe 入门：拓扑、角色与三层协议</h2>
-  <p class="engineering-excerpt">从 PCI 的软件模型出发，理解 RC、Root Port、Endpoint、Switch，以及 Link、Lane 和三层协议。</p>
-  <div class="entry-meta"><span>2026-03-03</span></div>
-</article>
-</a>
-  
-    <a class="post-card post" href="/2026/03/02/mmc/sd_introduction/">
-<article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">教程</span><span>SD</span></div>
-  <h2 class="post-title">sd_introduction</h2>
-  <p class="engineering-excerpt">写在前面学习SD&amp;#x2F;SDIO&amp;#x2F;EMMC的第一步，首先是搞清楚他们之间的区别，摸清不同的技术路线之间的差异  SDIO 设备(WIFI, BT, GPS等)，SDCard和eMMc都挂在SDHCI控制器下, 三者都“共用同…</p>
-  <div class="entry-meta"><span>2026-03-02</span></div>
-</article>
-</a>
-  
 </div>
 
   <div class='paginator-wrap dis-select'>
-  <a class="extend prev" rel="prev" href="/tags/tutorial/page/4/"></a><a class="page-number" href="/tags/tutorial/">1</a><span class="space">&hellip;</span><a class="page-number" href="/tags/tutorial/page/3/">3</a><a class="page-number" href="/tags/tutorial/page/4/">4</a><span class="page-number current">5</span><span class="extend next" rel="next"></span>
+  <a class="extend prev" rel="prev" href="/tags/tutorial/page/4/"></a><a class="page-number" href="/tags/tutorial/">1</a><span class="space">&hellip;</span><a class="page-number" href="/tags/tutorial/page/3/">3</a><a class="page-number" href="/tags/tutorial/page/4/">4</a><span class="page-number current">5</span><a class="page-number" href="/tags/tutorial/page/6/">6</a><a class="extend next" rel="next" href="/tags/tutorial/page/6/"></a>
   </div>
 
 

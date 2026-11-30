@@ -1,0 +1,982 @@
+
+<!DOCTYPE html><html lang="zh-CN">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="hexo-theme" content="https://github.com/xaoxuu/hexo-theme-stellar/tree/1.33.1" theme-name="Stellar" theme-version="1.33.1">
+  
+  
+  <meta name="generator" content="Hexo 8.1.1">
+  <meta http-equiv='x-dns-prefetch-control' content='on' />
+  
+  <meta name="renderer" content="webkit">
+  <meta name="force-rendering" content="webkit">
+  <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
+  <meta name="HandheldFriendly" content="True" >
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000">
+  <meta name="theme-color" content="#f9fafb">
+  <title>同一笔中断，Arm GIC 和 RISC-V AIA 各自怎么送？ - 庐山东林的晚钟</title>
+
+  
+    <meta name="description" content="把 UART 的一根线和网卡的一笔 MSI 放到两种架构里，沿编号、路由、领取和收尾逐项对照，再看多队列与虚拟机带来的取舍。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="同一笔中断，Arm GIC 和 RISC-V AIA 各自怎么送？">
+<meta property="og:url" content="https://www.coffepattern.top/2026/11/30/arm-gic-vs-riscv-aia/">
+<meta property="og:site_name" content="庐山东林的晚钟">
+<meta property="og:description" content="把 UART 的一根线和网卡的一笔 MSI 放到两种架构里，沿编号、路由、领取和收尾逐项对照，再看多队列与虚拟机带来的取舍。">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://www.coffepattern.top/2026/11/30/arm-gic-vs-riscv-aia/two-interrupt-paths.svg">
+<meta property="article:published_time" content="2026-11-29T16:00:00.000Z">
+<meta property="article:modified_time" content="2026-11-30T03:45:17.685Z">
+<meta property="article:author" content="Luyuan">
+<meta property="article:tag" content="aia">
+<meta property="article:tag" content="arm">
+<meta property="article:tag" content="gic">
+<meta property="article:tag" content="interrupts">
+<meta property="article:tag" content="risc-v">
+<meta property="article:tag" content="tutorial">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://www.coffepattern.top/2026/11/30/arm-gic-vs-riscv-aia/two-interrupt-paths.svg">
+  
+  
+  
+  <meta name="keywords" content="tutorial,arm,gic,interrupts,risc-v,aia">
+
+  <!-- feed -->
+  
+
+  <link rel="stylesheet" href="/css/main.css?v=1.33.1">
+
+
+  
+    <link rel="shortcut icon" href="/images/evening-bell.svg">
+  
+
+  
+
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Luyuan","sameAs":[]},"dateCreated":"2026-11-30T00:00:00+08:00","dateModified":"2026-11-30T11:45:17+08:00","datePublished":"2026-11-30T00:00:00+08:00","description":"","headline":"同一笔中断，Arm GIC 和 RISC-V AIA 各自怎么送？","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.coffepattern.top/2026/11/30/arm-gic-vs-riscv-aia/"},"publisher":{"@type":"Organization","name":"Luyuan","sameAs":[]},"url":"https://www.coffepattern.top/2026/11/30/arm-gic-vs-riscv-aia/","keywords":"tutorial, arm, gic, interrupts, risc-v, aia","image":[]}</script>
+  
+<!-- hexo injector head_end start --><link rel="stylesheet" href="/css/engineering.css?v=20261127-2"><!-- hexo injector head_end end --></head>
+<body>
+
+<div class="l_body content" id="start" layout="post" type="tech" ><aside class="l_left"><div class="sidebg"></div><div class="leftbar-container">
+
+
+<header class="header"><div class="logo-wrap"><a class="avatar" href="/about/"><div class="bg" style="opacity:0;background-image:url(https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/avatar/round/rainbow64@3x.webp);"></div><img no-lazy class="avatar" src="/images/water_lihu.png" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></a><a class="title" href="/"><div class="main">庐山东林的晚钟</div><div class="sub cap">协议、驱动与调试现场</div></a></div></header>
+
+<div class="nav-area">
+
+<nav class="menu dis-select"></nav>
+</div>
+<div class="widgets">
+<div class="search-wrapper" id="search-wrapper"><form class="search-form"><a class="search-button" onclick="document.getElementById(&quot;search-input&quot;).focus();"><svg t="1705074644177" viewBox="0 0 1025 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1560" width="200" height="200"><path d="M1008.839137 935.96571L792.364903 719.491476a56.783488 56.783488 0 0 0-80.152866 0 358.53545 358.53545 0 1 1 100.857314-335.166073 362.840335 362.840335 0 0 1-3.689902 170.145468 51.248635 51.248635 0 1 0 99.217358 26.444296 462.057693 462.057693 0 1 0-158.255785 242.303546l185.930047 185.725053a51.248635 51.248635 0 0 0 72.568068 0 51.248635 51.248635 0 0 0 0-72.978056z" p-id="1561"></path><path d="M616.479587 615.969233a50.428657 50.428657 0 0 0-61.498362-5.534852 174.655348 174.655348 0 0 1-177.525271 3.484907 49.403684 49.403684 0 0 0-58.833433 6.76482l-3.074918 2.869923a49.403684 49.403684 0 0 0 8.609771 78.10292 277.767601 277.767601 0 0 0 286.992355-5.739847 49.403684 49.403684 0 0 0 8.404776-76.667958z" p-id="1562"></path></svg></a><input type="text" class="search-input" id="search-input" placeholder="站内搜索"></form><div id="search-result"></div><div class="search-no-result">没有找到内容！</div></div>
+
+
+<widget class="widget-wrapper engineering-related">
+  <div class="widget-header"><span class="name">处理器架构 · 阅读顺序</span></div>
+  <ol>
+    
+      <li><a href="/2026/11/30/riscv-architecture-interrupt-basics/">从一个串口字符认识 RISC-V：谁在跑程序，谁来接中断？</a></li>
+    
+      <li><a href="/2026/11/30/riscv-aia-interrupt-path/">跟一笔 RISC-V 外部中断：从 APLIC 的输入到 hart 的 IMSIC</a></li>
+    
+      <li><a href="/2026/11/30/arm-gic-interrupt-walkthrough/">UART 收到一个字节后，Arm GIC 怎样通知 CPU？</a></li>
+    
+      <li><a href="/2026/11/30/arm-gic-vs-riscv-aia/" aria-current="page">同一笔中断，Arm GIC 和 RISC-V AIA 各自怎么送？</a></li>
+    
+      <li><a href="/2026/11/30/cache-admission-sram-observation/">关掉 L1D 和 L2 后，CPU 到底从哪里读到数据？</a></li>
+    
+  </ol>
+</widget>
+
+<widget class="widget-wrapper engineering-utilities"><a href="/categories/">所有专题</a><a href="/archives/">归档</a><a href="/tags/">标签</a></widget>
+</div>
+
+</div></aside><div class="l_main" id="main">
+
+
+
+
+
+<nav class="engineering-nav" aria-label="主导航">
+  
+    <a href="/">首页</a>
+  
+    <a href="/categories/">技术专题</a>
+  
+    <a href="/engineering/">工程记录</a>
+  
+    <a href="/categories/life-record/">生活</a>
+  
+    <a href="/about/">关于</a>
+  
+  <button type="button" data-site-search aria-label="打开站内搜索" title="搜索文章">
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+  </button>
+</nav>
+
+
+<div class="article banner top">
+  <div class="content">
+    <div class="top bread-nav footnote"><div class="left"><div class="flex-row" id="breadcrumb"><a class="cap breadcrumb" href="/">主页</a>
+<span class="sep"></span><a class="cap breadcrumb" href="/">文章</a><span class="sep"></span><a class="cap breadcrumb-link" href="/categories/embedded-tech/">嵌入式开发</a> <span class="sep"></span> <a class="cap breadcrumb-link" href="/categories/embedded-tech/processor-architecture/">处理器架构</a></div>
+<div class="engineering-dates">
+  <span>发布于 2026-11-30</span>
+  
+</div>
+</div></div>
+    
+    <div class="bottom only-title">
+      
+      <div class="text-area">
+        <h1 class="text title"><span>同一笔中断，Arm GIC 和 RISC-V AIA 各自怎么送？</span></h1>
+        
+      </div>
+    </div>
+    
+  </div>
+  </div>
+
+  <div class="engineering-reading-tools">
+    <span>教程</span>
+    <button type="button" data-reading-width aria-pressed="false">宽屏阅读</button>
+  </div>
+
+<article class="md-text content"><p>还是那颗 UART。接收 FIFO 的门限设为一个字节，收到字符 <code>A</code>（<code>0x41</code>），中断线拉高。在 Arm 板上，我们把这根线的中断交给 <strong>PE B</strong>，换到 RISC-V 板上，就交给 <strong>hart B</strong>。Arm 处理程序最后读到 <strong>40</strong>，RISC-V 处理程序最后读到 <strong>42</strong>。两个数字都足以让驱动找到 UART，可它们一路上是怎样来的？</p>
+<p>两篇入门分别讲了从异常入口走到设备驱动的过程。这里把两条路径摆在同一张纸上。Arm 侧用支持亲和性路由的 GICv3、非安全 Group 1 IRQ。RISC-V 侧先用 APLIC 的 MSI 模式，接收方是 hart B 的 S 态 IMSIC。B 只是例子里选中的接收者。RISC-V 的 hart 指一条硬件线程，同一颗物理核心可以提供多个 hart。<a href="/2026/11/30/arm-gic-interrupt-walkthrough/">Arm GIC 中断入门</a> · <a href="/2026/11/30/riscv-architecture-interrupt-basics/">RISC-V 架构与中断入门</a></p>
+<p><img src="/2026/11/30/arm-gic-vs-riscv-aia/two-interrupt-paths.svg" alt="上半图对照 UART 走 GIC SPI 与 APLIC 转 MSI。下半图对照网卡 MSI 经 ITS 或抵达 IMSIC 页"></p>
+<p><a href="/2026/11/30/arm-gic-vs-riscv-aia/two-interrupt-paths.svg">打开原尺寸对比图</a></p>
+<h2 id="UART-拉起中断线时，谁决定把它送给-B？"><a href="#UART-拉起中断线时，谁决定把它送给-B？" class="headerlink" title="UART 拉起中断线时，谁决定把它送给 B？"></a>UART 拉起中断线时，谁决定把它送给 B？</h2><table>
+<thead>
+<tr>
+<th>观察点</th>
+<th>Arm GIC</th>
+<th>RISC-V AIA</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>UART 接在哪里</td>
+<td>它接的是共享外设中断 SPI，示例的<strong>架构 INTID 为 40</strong>。这里 SPI 指 Shared Peripheral Interrupt。</td>
+<td>它接在这组 APLIC 的 <strong>source 7</strong>，平台决定连线以及哪个中断域管它。</td>
+</tr>
+<tr>
+<td>谁选目标 B</td>
+<td>软件在 Distributor（GICD）为 40 配置电平触发、使能与路由，选择 PE B 的亲和性。</td>
+<td>该域把 source 7 的目标设为 hart B 的 S 态 interrupt file，并指定消息写入的标识 <strong>EIID 42</strong>。平台必须支持这条投递路径。</td>
+</tr>
+<tr>
+<td>B 进入中断处理之后</td>
+<td>从 Group 1 的 CPU 接口确认中断，读 <code>ICC_IAR1_EL1</code> 得到 40。</td>
+<td>trap 原因先表明“Supervisor external interrupt”。从 <code>stopei</code> 领取顶部外部中断，得到 EIID 42。</td>
+</tr>
+<tr>
+<td>UART 交付什么</td>
+<td>驱动去读 UART 的接收 FIFO，取得 <code>0x41</code>。</td>
+<td>同样要去读 UART 的接收 FIFO，取得 <code>0x41</code>。</td>
+</tr>
+</tbody></table>
+<p>GIC 为这条 SPI 保留了同一个架构编号，路由参数另行决定交给哪个 PE。APLIC 则在有线输入和消息化投递之间做了一次转换。连线决定源号 7，软件在目标中断文件里分配标识 42。另一个 hart 的文件也可以有自己的 42。操作系统还可以把这些硬件编号映射成自己的 IRQ 号。日志里只有一个整数时，先弄清楚它是哪一列。<a target="_blank" rel="noopener" href="https://documentation-service.arm.com/static/68077c770887e84c5ae973da">Arm GIC 的中断类型和路由</a> · <a target="_blank" rel="noopener" href="https://docs.riscv.org/reference/aia/_attachments/riscv-interrupts.pdf">RISC-V AIA 的 APLIC 和 IMSIC</a></p>
+<p>如果所选 APLIC 域工作在 <strong>direct delivery</strong> 模式，APLIC 可以通过目标 hart 对应的投递控制结构直接发外部中断信号，处理程序读该上下文的 <code>claimi</code> 领取中断，从返回值的 ID 字段取出源号 7。这一条跳过了 APLIC→IMSIC 的消息写，也用不到示例里的 42。具体实现支持哪种模式，应看平台提供的中断控制器。<a target="_blank" rel="noopener" href="https://docs.riscv.org/reference/aia/_attachments/riscv-interrupts.pdf">AIA 1.0，第 4.8、4.9 节</a></p>
+<h2 id="会发-MSI-的网卡怎样找到-B？"><a href="#会发-MSI-的网卡怎样找到-B？" class="headerlink" title="会发 MSI 的网卡怎样找到 B？"></a>会发 MSI 的网卡怎样找到 B？</h2><p>网卡的一条接收队列准备好数据，设备按 Host 编程的 MSI-X 表项发一笔写。队列号、MSI-X 表项号和 CPU 最终认出的硬件中断号，是软件要配置关联的几样东西。来看一个假设的绑定。</p>
+<p><strong>装有 ITS 的 GIC 平台。</strong> 设备的消息写被送到 ITS 的翻译入口。ITS 从平台提供的信息识别发送设备的 <strong>DeviceID</strong>，从写入的数据取得 <strong>EventID</strong>。系统预先建立翻译表，例如把该设备的 EventID 5 映射成物理 <strong>LPI 8192</strong>，并通过 collection 选定 PE B 对应的 Redistributor。PE B 最终从 CPU 接口确认 8192。另一块设备也可以用 EventID 5，ITS 查表时还看 DeviceID。8192 是物理 LPI 编号区间的起点，例子假定它可用。ITS 与 LPI 的支持情况取决于具体 GIC 实现。<a target="_blank" rel="noopener" href="https://documentation-service.arm.com/static/5f1068720daa596235e7f6ef">Arm 的 ITS 翻译和软件编程说明</a></p>
+<p><strong>装有 IMSIC 的 RISC-V 平台。</strong> 软件可以为这条队列分配 hart B 的 S 态文件里的 <strong>EIID 43</strong>。42 已经留给 UART。最终到达 IMSIC 的 MSI 地址选择目标 interrupt file 的接收寄存器，写数据 43 置该标识的 pending 位。网卡自己就能发消息，这条路无需借用 APLIC 的有线输入 7。平台必须给设备配置可达的 MSI 地址及访问权限。采用 IOMMU 并启用相应 MSI 地址翻译时，网卡实际编程的地址还可能先经过翻译，尤其是设备直通给虚拟机时。写成“给网卡填一个物理页地址就行”，会漏掉这层平台工作。<a target="_blank" rel="noopener" href="https://docs.riscv.org/reference/aia/v1.0/IMSIC.html">IMSIC 的地址和数据编码</a> · <a target="_blank" rel="noopener" href="https://docs.riscv.org/reference/aia/v1.0/IOMMU.html">RISC-V IOMMU 对虚拟机 MSI 的支持</a></p>
+<p>排查时，我会把<strong>设备实际发出的地址和数据</strong>与<strong>接收端预期看到的标识</strong>分别记下。网卡的 MSI 已经上总线、PE B 却没进处理函数，在 Arm 上还要问 DeviceID&#x2F;EventID 命中了哪一项、那项指向哪个 Redistributor。在 RISC-V 上还要问最终写到哪个文件、43 是否在该文件里使能。只看设备有没有把“中断使能”位置一，两边都会少查一段。</p>
+<h2 id="驱动读走了-A，控制器怎样收尾？"><a href="#驱动读走了-A，控制器怎样收尾？" class="headerlink" title="驱动读走了 A，控制器怎样收尾？"></a>驱动读走了 A，控制器怎样收尾？</h2><p>回到电平触发的 UART。接收条件由 UART 硬件决定。读完使 FIFO 低于门限，UART 才会撤下这条请求。新字节到达、同一外设另有原因，都可能让条件继续成立。</p>
+<ul>
+<li><strong>GIC 的 SPI。</strong> 读取 IAR 确认后，40 进入 active，期间还可能再次 pending。驱动处理源后，通过对应的 <code>ICC_EOIR1_EL1</code> 降低运行优先级。合并模式同时解除 active。分离模式还要通过 <code>ICC_DIR_EL1</code> 执行 deactivate。若中断线仍有效，解除 active 后，40 可以再次成为待投递项。前面的物理 <strong>LPI</strong> 没有这套 active 状态，仍需按 CPU 接口协议做优先级收尾，但没有 SPI 那步独立的失活操作。<a target="_blank" rel="noopener" href="https://documentation-service.arm.com/static/67eaa4d098aa3c3b6eea7351">Arm GIC 架构规范，生命周期与 EOI 模式</a></li>
+<li><strong>IMSIC 的 EIID。</strong> S 态处理程序可用一次 <code>csrrw rd, stopei, x0</code> 原子读取并领取顶部标识。返回值的 <code>[26:16]</code> 是 11 位的中断标识字段，本例取出 42。成功领取会清除目标文件中该标识的 pending 位。IMSIC 对它没有与 GIC SPI 对称的 active&#x2F;EOI 步骤。UART 仍由设备驱动服务。<a target="_blank" rel="noopener" href="https://docs.riscv.org/reference/aia/v1.0/IMSIC.html">IMSIC 的 trap 处理与 claim</a></li>
+</ul>
+<p>APLIC 把<strong>电平源转 MSI</strong>还有个值得单独看的细节。它对一次断言转发 MSI 后，会清除源的 pending，从而避免同一根持续拉高的线不断灌入消息。系统应照顾“处理了一个原因，但外设线仍高”的情况。规范给出的第一种办法，是在中断服务结束前检查 APLIC 输入并继续处理仍在的原因。另一种做法是向所属域的 <code>setipnum</code> 写回<strong>原始 source 7</strong>，让当前输入仍为有效电平时重新挂起。可见走到收尾，还可能需要那张 7 ↔ 42 的映射。<a target="_blank" rel="noopener" href="https://docs.riscv.org/reference/aia/_attachments/riscv-interrupts.pdf#page=53">AIA 1.0，第 4.9.2 节</a></p>
+<h2 id="要叫醒另一核，或把一个向量交给虚拟机呢？"><a href="#要叫醒另一核，或把一个向量交给虚拟机呢？" class="headerlink" title="要叫醒另一核，或把一个向量交给虚拟机呢？"></a>要叫醒另一核，或把一个向量交给虚拟机呢？</h2><p><strong>核间通知。</strong> 在本例 Arm 环境，PE A 可经 <code>ICC_SGI1R_EL1</code> 指定目标和一个 SGI 标识，PE B 在 CPU 接口领取。SGI 使用架构预留的 0～15。采用 IMSIC 的 RISC-V 系统可以为 IPI 保留一个本地 EIID。具备相应权限的软件向 B 的目标中断文件写这个 EIID，就走了同一个消息接收入口。S 态实际是否直接发写，要看操作系统和平台提供的发起方式。若 IPI 能到 B、UART 不能到，再沿各自设备路径查，可以少绕一圈。<a target="_blank" rel="noopener" href="https://documentation-service.arm.com/static/5f1068720daa596235e7f6ef">Arm GIC 软件概览</a> · <a href="/2026/11/30/riscv-aia-interrupt-path/">RISC-V AIA 的跨 hart 通知示例</a></p>
+<p><strong>虚拟机。</strong> GICv3 已有虚拟 CPU 接口和 List Registers，可由 hypervisor 描述要投递给客体的虚拟中断。GICv4 增加了在适当配置下向虚拟 PE 直接投递虚拟 LPI 的能力。v4.1 又扩展了虚拟 SGI 等机制。RISC-V 在实现 H 扩展且提供 IMSIC guest interrupt files 的平台上，可以把 MSI 定向到客体对应的文件。两边都要安排设备上下文、投递目标及客体换核时的状态和映射。可直接投递的中断少一次软件转交，并不等于给整块设备自动做好隔离。<a target="_blank" rel="noopener" href="https://documentation-service.arm.com/static/67eaa4d098aa3c3b6eea7351">Arm GIC 虚拟化支持</a> · <a target="_blank" rel="noopener" href="https://docs.riscv.org/reference/aia/v1.0/IOMMU.html">RISC-V guest interrupt file 与 MSI 地址翻译</a></p>
+<h2 id="如果有-128-条队列，需要多少个标识？"><a href="#如果有-128-条队列，需要多少个标识？" class="headerlink" title="如果有 128 条队列，需要多少个标识？"></a>如果有 128 条队列，需要多少个标识？</h2><p>假设四个端口，每个端口有 16 条 RX、16 条 TX 队列，并要求每条队列独占一个向量，共要 <strong>128 个可区分的通知</strong>。这还没算管理事件。每秒包数与向量数是两回事。多次到达可能只留下一个 pending 位，驱动还得读完成队列，才知道实际处理了多少包。</p>
+<table>
+<thead>
+<tr>
+<th>平台条件</th>
+<th>设计阶段值得先算的账</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>GIC 已提供 ITS 和物理 LPI</td>
+<td>DeviceID&#x2F;EventID 翻译把设备编号与 CPU 所见 INTID 分开，调亲和性有相应的集合路由。代价是要配置和维护翻译表、LPI 属性及目标 pending 状态。要查实现提供的 ID 位宽和能分配的 LPI 数，不能拿起始编号 8192 当容量。</td>
+</tr>
+<tr>
+<td>RISC-V 已提供每 hart 的 IMSIC</td>
+<td>按文件分配 EIID，容易把队列的通知和处理它的核放在一起。AIA 允许一个文件实现 63～2047 个有效标识，实际容量查平台。如果目标 S 态文件只有 63 个，128 个独占身份无法全塞给 hart B，还要给 IPI 等用途留位置。可改亲和性、分散队列，或允许多个队列共享通知。</td>
+</tr>
+<tr>
+<td>系统主要是几个有线 UART、GPIO</td>
+<td>先核对片上连线、驱动支持、路由和唤醒要求。普通 GIC SPI 或实现了 direct delivery 的 APLIC 都可以处理这类源。若还要支持多队列 PCIe 设备，应另查芯片提供的 MSI 接收与隔离路径。</td>
+</tr>
+</tbody></table>
+<p>如果 UART 与网卡同时有事，B 会先看到谁？在 GIC 上，SPI 和物理 LPI 的优先级可以分别配置，保留 INTID 40、8192 也能改变两者的先后。在 IMSIC 上，只比较 <strong>B 的同一个 S 态文件</strong>内都已使能、均满足门限的 pending 中断，较小的 EIID 优先。按图中配置，UART 的 42 会排在网卡的 43 前面。若网卡对响应时间更敏感，就应在分配 EIID 时先给它预留较小的号。使用 APLIC direct delivery 时，源的优先级另行配置。这些规则决定控制器提供给处理程序的先后，驱动最终什么时候跑完还得看当时系统的负载。<a target="_blank" rel="noopener" href="https://documentation-service.arm.com/static/67eaa4d098aa3c3b6eea7351">Arm GIC 架构规范</a> · <a target="_blank" rel="noopener" href="https://docs.riscv.org/reference/aia/v1.0/IMSIC.html">IMSIC 的优先级规则</a></p>
+<p>要在两个候选 SoC 间做选择，我会先拿到<strong>这两颗芯片</strong>的控制器版本、ITS 或 IMSIC 容量、设备可用的 MSI 通路，以及目标操作系统的驱动支持。要比较时延，可以固定队列数、亲和性和中断合并策略，分别量空载和拥塞时从设备发出到 handler 开始的时间，报告尾延迟。上面的连线图和容量算例只能告诉我们应当量哪一段。<a target="_blank" rel="noopener" href="https://documentation-service.arm.com/static/67eaa4d098aa3c3b6eea7351">Arm GIC 架构规范</a> · <a target="_blank" rel="noopener" href="https://docs.riscv.org/reference/aia/v1.0/IMSIC.html">RISC-V IMSIC 每个文件的容量约束</a></p>
+</article>
+<div class="article-footer">
+    <section id="license">
+      <div class="header"><span>许可协议</span></div>
+      <div class="body"><p>本文采用 <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">署名-非商业性使用-相同方式共享 4.0 国际</a> 许可协议，转载请注明出处。</p>
+</div>
+    </section>
+    
+
+</div>
+
+<div class="related-wrap" id="read-next"><section class="body"><div class="item" id="prev"><div class="note">较新文章</div><a href="/2026/11/30/arm-gic-interrupt-walkthrough/">UART 收到一个字节后，Arm GIC 怎样通知 CPU？</a></div><div class="item" id="next"><div class="note">较早文章</div><a href="/2026/11/30/cache-admission-sram-observation/">关掉 L1D 和 L2 后，CPU 到底从哪里读到数据？</a></div></section></div>
+
+
+
+
+
+
+<footer class="page-footer footnote"><hr><div class="text"><p>本站由 <a href="/">Luyuan</a> 使用 <a target="_blank" rel="noopener" href="https://github.com/xaoxuu/hexo-theme-stellar/tree/1.33.1">Stellar 1.33.1</a> 主题创建。<br>本博客所有文章除特别声明外，均采用 <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> 许可协议，转载请注明出处。</p>
+</div></footer>
+<div class="main-mask" onclick="sidebar.dismiss()"></div></div><aside class="l_right">
+<div class="widgets">
+
+<widget class="widget-wrapper toc" id="data-toc" collapse="auto"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#UART-%E6%8B%89%E8%B5%B7%E4%B8%AD%E6%96%AD%E7%BA%BF%E6%97%B6%EF%BC%8C%E8%B0%81%E5%86%B3%E5%AE%9A%E6%8A%8A%E5%AE%83%E9%80%81%E7%BB%99-B%EF%BC%9F"><span class="toc-text">UART 拉起中断线时，谁决定把它送给 B？</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BC%9A%E5%8F%91-MSI-%E7%9A%84%E7%BD%91%E5%8D%A1%E6%80%8E%E6%A0%B7%E6%89%BE%E5%88%B0-B%EF%BC%9F"><span class="toc-text">会发 MSI 的网卡怎样找到 B？</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E9%A9%B1%E5%8A%A8%E8%AF%BB%E8%B5%B0%E4%BA%86-A%EF%BC%8C%E6%8E%A7%E5%88%B6%E5%99%A8%E6%80%8E%E6%A0%B7%E6%94%B6%E5%B0%BE%EF%BC%9F"><span class="toc-text">驱动读走了 A，控制器怎样收尾？</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E8%A6%81%E5%8F%AB%E9%86%92%E5%8F%A6%E4%B8%80%E6%A0%B8%EF%BC%8C%E6%88%96%E6%8A%8A%E4%B8%80%E4%B8%AA%E5%90%91%E9%87%8F%E4%BA%A4%E7%BB%99%E8%99%9A%E6%8B%9F%E6%9C%BA%E5%91%A2%EF%BC%9F"><span class="toc-text">要叫醒另一核，或把一个向量交给虚拟机呢？</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%A6%82%E6%9E%9C%E6%9C%89-128-%E6%9D%A1%E9%98%9F%E5%88%97%EF%BC%8C%E9%9C%80%E8%A6%81%E5%A4%9A%E5%B0%91%E4%B8%AA%E6%A0%87%E8%AF%86%EF%BC%9F"><span class="toc-text">如果有 128 条队列，需要多少个标识？</span></a></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
+</div></aside><div class='float-panel'>
+  <button type='button' style='display:none' class='laptop-only rightbar-toggle mobile' onclick='sidebar.rightbar()'>
+    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
+  </button>
+  <button type='button' style='display:none' class='mobile-only leftbar-toggle mobile' onclick='sidebar.leftbar()'>
+    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 11c0-3.771 0-5.657 1.172-6.828C4.343 3 6.229 3 10 3h4c3.771 0 5.657 0 6.828 1.172C22 5.343 22 7.229 22 11v2c0 3.771 0 5.657-1.172 6.828C19.657 21 17.771 21 14 21h-4c-3.771 0-5.657 0-6.828-1.172C2 18.657 2 16.771 2 13z"/><path id="sep" stroke-linecap="round" d="M5.5 10h6m-5 4h4m4.5 7V3"/></g></svg>
+  </button>
+</div>
+</div><div class="scripts">
+
+
+<script type="text/javascript">
+  window.canonical = {"originalHost":null,"officialHosts":["localhost"],"encoded":""};
+  const ctx = {
+    date_suffix: {
+      just: `刚刚`,
+      min: `分钟前`,
+      hour: `小时前`,
+      day: `天前`,
+    },
+    root : `/`,
+    tag_plugins: {
+      chat: Object.assign({"api":"https://siteinfo.listentothewind.cn/api/v1"}),
+    }
+  };
+
+  // required plugins (only load if needs)
+  if (`local_search`) {
+    ctx.search = {};
+    ctx.search.service = `local_search`;
+    if (ctx.search.service == 'local_search') {
+      let service_obj = Object.assign({}, `{"field":"all","path":"/search.json","content":true,"skip_search":null,"sort":"-date"}`);
+      ctx.search[ctx.search.service] = service_obj;
+    }
+  }
+  const def = {
+    avatar: `https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/avatar/round/3442075.svg`,
+    cover: `https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/cover/76b86c0226ffd.svg`,
+    loading: `https://api.iconify.design/eos-icons:three-dots-loading.svg?color=%231cd0fd`,
+  };
+  const deps = {
+    jquery: `/js/vendor/jquery-3.7.1.min.js`,
+    marked: `https://gcore.jsdelivr.net/npm/marked@13.0/lib/marked.umd.min.js`,
+    lazyload: `/%5Bobject%20Object%5D`
+  }
+  
+
+</script>
+
+<script type="text/javascript">
+  
+  function RunItem() {
+    this.list = []; // 存放回调函数
+    this.start = () => {
+      for (var i = 0; i < this.list.length; i++) {
+        this.list[i].run();
+      }
+    };
+    this.push = (fn, name, setRequestAnimationFrame = true) => {
+      let myfn = fn
+      if (setRequestAnimationFrame) {
+        myfn = () => {
+          utils.requestAnimationFrame(fn)
+        }
+      }
+      var f = new Item(myfn, name);
+      this.list.push(f);
+    };
+    this.remove = (name) => {
+      for (let index = 0; index < this.list.length; index++) {
+        const e = this.list[index];
+        if (e.name == name) {
+          this.list.splice(index, 1);
+        }
+      }
+    }
+    // 构造一个可以run的对象
+    function Item(fn, name) {
+      // 函数名称
+      this.name = name || fn.name;
+      // run方法
+      this.run = () => {
+        try {
+          fn()
+        } catch (error) {
+          console.log(error);
+        }
+      };
+    }
+  }
+
+  const utils = {
+    // 懒加载 css https://github.com/filamentgroup/loadCSS
+    css: (href, before, media, attributes) => {
+      var doc = window.document;
+      var ss = doc.createElement("link");
+      var ref;
+      if (before) {
+        ref = before;
+      } else {
+        var refs = (doc.body || doc.getElementsByTagName("head")[0]).childNodes;
+        ref = refs[refs.length - 1];
+      }
+      var sheets = doc.styleSheets;
+      if (attributes) {
+        for (var attributeName in attributes) {
+          if (attributes.hasOwnProperty(attributeName)) {
+            ss.setAttribute(attributeName, attributes[attributeName]);
+          }
+        }
+      }
+      ss.rel = "stylesheet";
+      ss.href = href;
+      ss.media = "only x";
+      function ready(cb) {
+        if (doc.body) {
+          return cb();
+        }
+        setTimeout(function () {
+          ready(cb);
+        });
+      }
+      ready(function () {
+        ref.parentNode.insertBefore(ss, before ? ref : ref.nextSibling);
+      });
+      var onloadcssdefined = function (cb) {
+        var resolvedHref = ss.href;
+        var i = sheets.length;
+        while (i--) {
+          if (sheets[i].href === resolvedHref) {
+            return cb();
+          }
+        }
+        setTimeout(function () {
+          onloadcssdefined(cb);
+        });
+      };
+      function loadCB() {
+        if (ss.addEventListener) {
+          ss.removeEventListener("load", loadCB);
+        }
+        ss.media = media || "all";
+      }
+      if (ss.addEventListener) {
+        ss.addEventListener("load", loadCB);
+      }
+      ss.onloadcssdefined = onloadcssdefined;
+      onloadcssdefined(loadCB);
+      return ss;
+    },
+
+    js: (src, opt) => new Promise((resolve, reject) => {
+      var script = document.createElement('script');
+      if (src.startsWith('/')) {
+        src = ctx.root + src.substring(1);
+      }
+      script.src = src;
+      if (opt) {
+        for (let key of Object.keys(opt)) {
+          script[key] = opt[key]
+        }
+      } else {
+        // 默认异步，如果需要同步，第二个参数传入 {} 即可
+        script.async = true
+      }
+      script.onerror = reject
+      script.onload = script.onreadystatechange = function () {
+        const loadState = this.readyState
+        if (loadState && loadState !== 'loaded' && loadState !== 'complete') return
+        script.onload = script.onreadystatechange = null
+        resolve()
+      }
+      document.head.appendChild(script)
+    }),
+
+    jq: (fn) => {
+      if (typeof jQuery === 'undefined') {
+        utils.js(deps.jquery).then(fn)
+      } else {
+        fn()
+      }
+    },
+
+    onLoading: (el) => {
+      if (el) {
+        $(el).append('<div class="loading-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="2em" height="2em" preserveAspectRatio="xMidYMid meet" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path stroke-dasharray="60" stroke-dashoffset="60" stroke-opacity=".3" d="M12 3C16.9706 3 21 7.02944 21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3Z"><animate fill="freeze" attributeName="stroke-dashoffset" dur="1.3s" values="60;0"/></path><path stroke-dasharray="15" stroke-dashoffset="15" d="M12 3C16.9706 3 21 7.02944 21 12"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.3s" values="15;0"/><animateTransform attributeName="transform" dur="1.5s" repeatCount="indefinite" type="rotate" values="0 12 12;360 12 12"/></path></g></svg></div>');
+      }
+    },
+    onLoadSuccess: (el) => {
+      if (el) {
+        $(el).find('.loading-wrap').remove();
+      }
+    },
+    onLoadFailure: (el) => {
+      if (el) {
+        $(el).find('.loading-wrap svg').remove();
+        $(el).find('.loading-wrap').append('<svg xmlns="http://www.w3.org/2000/svg" width="2em" height="2em" preserveAspectRatio="xMidYMid meet" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path stroke-dasharray="60" stroke-dashoffset="60" d="M12 3L21 20H3L12 3Z"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.5s" values="60;0"/></path><path stroke-dasharray="6" stroke-dashoffset="6" d="M12 10V14"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.6s" dur="0.2s" values="6;0"/></path></g><circle cx="12" cy="17" r="1" fill="currentColor" fill-opacity="0"><animate fill="freeze" attributeName="fill-opacity" begin="0.8s" dur="0.4s" values="0;1"/></circle></svg>');
+        $(el).find('.loading-wrap').addClass('error');
+      }
+    },
+    request: (el, url, callback, onFailure) => {
+      const maxRetry = 3;
+      let retryCount = 0;
+
+      return new Promise((resolve, reject) => {
+        const load = () => {
+          utils.onLoading?.(el);
+
+          let timedOut = false;
+          const timeout = setTimeout(() => {
+            timedOut = true;
+            console.warn('[request] 超时:', url);
+
+            if (++retryCount >= maxRetry) {
+              utils.onLoadFailure?.(el);
+              onFailure?.();
+              reject('请求超时');
+            } else {
+              setTimeout(load, 1000);
+            }
+          }, 5000);
+
+          fetch(url).then(resp => {
+            if (timedOut) return;
+            clearTimeout(timeout);
+
+            if (!resp.ok) throw new Error('响应失败');
+            return resp;
+          }).then(data => {
+            if (timedOut) return;
+            utils.onLoadSuccess?.(el);
+            callback(data);
+            resolve(data);
+          }).catch(err => {
+            clearTimeout(timeout);
+            console.warn('[request] 错误:', err);
+
+            if (++retryCount >= maxRetry) {
+              utils.onLoadFailure?.(el);
+              onFailure?.();
+              reject(err);
+            } else {
+              setTimeout(load, 1000);
+            }
+          });
+        };
+
+        load();
+      });
+    },
+    requestWithoutLoading: (url, options = {}, maxRetry = 2, timeout = 5000) => {
+      return new Promise((resolve, reject) => {
+        let retryCount = 0;
+
+        const tryRequest = () => {
+          let timedOut = false;
+          const timer = setTimeout(() => {
+            timedOut = true;
+            if (++retryCount > maxRetry) reject('timeout');
+            else tryRequest();
+          }, timeout);
+
+          fetch(url, options)
+            .then(resp => {
+              clearTimeout(timer);
+              if (!resp.ok) throw new Error('bad response');
+              resolve(resp);
+            })
+            .catch(err => {
+              clearTimeout(timer);
+              if (++retryCount > maxRetry) reject(err);
+              else setTimeout(tryRequest, 500);
+            });
+        };
+
+        tryRequest();
+      });
+    },
+    /********************** requestAnimationFrame ********************************/
+    // 1、requestAnimationFrame 会把每一帧中的所有 DOM 操作集中起来，在一次重绘或回流中就完成，并且重绘或回流的时间间隔紧紧跟随浏览器的刷新频率，一般来说，这个频率为每秒60帧。
+    // 2、在隐藏或不可见的元素中，requestAnimationFrame 将不会进行重绘或回流，这当然就意味着更少的的 cpu，gpu 和内存使用量。
+    requestAnimationFrame: (fn) => {
+      if (!window.requestAnimationFrame) {
+        window.requestAnimationFrame = window.requestAnimationFrame || window.mozRequestAnimationFrame || window.webkitRequestAnimationFrame;
+      }
+      window.requestAnimationFrame(fn)
+    },
+    dark: {},
+  };
+
+  // utils.dark.mode 当前模式 dark or light
+  // utils.dark.toggle() 暗黑模式触发器
+  // utils.dark.push(callBack[,"callBackName"]) 传入触发器回调函数
+  utils.dark.method = {
+    toggle: new RunItem(),
+  };
+  utils.dark = Object.assign(utils.dark, {
+    push: utils.dark.method.toggle.push,
+  });
+</script>
+<script>
+  const sidebar = {
+    leftbar: () => {
+      if (l_body) {
+        l_body.toggleAttribute('leftbar');
+        l_body.removeAttribute('rightbar');
+      }
+    },
+    rightbar: () => {
+      if (l_body) {
+        l_body.toggleAttribute('rightbar');
+        l_body.removeAttribute('leftbar');
+      }
+    },
+    dismiss: () => {
+      if (l_body) {
+        l_body.removeAttribute('leftbar');
+        l_body.removeAttribute('rightbar');
+      }
+    },
+    toggleTOC: () => {
+      document.querySelector('#data-toc').classList.toggle('collapse');
+    }
+  }
+</script>
+<script type="text/javascript">
+  (() => {
+    const tagSwitchers = document.querySelectorAll('.tag-subtree.parent-tag > a > .tag-switcher-wrapper')
+    for (const tagSwitcher of tagSwitchers) {
+      tagSwitcher.addEventListener('click', (e) => {
+        const parent = e.target.closest('.tag-subtree.parent-tag')
+        parent.classList.toggle('expanded')
+        e.preventDefault()
+      })
+    }
+
+    // Get active tag from query string, then activate it.
+    const urlParams = new URLSearchParams(window.location.search)
+    const activeTag = urlParams.get('tag')
+    if (activeTag) {
+      let tag = document.querySelector(`.tag-subtree[data-tag="${activeTag}"]`)
+      if (tag) {
+        tag.querySelector('a').classList.add('active')
+        
+        while (tag) {
+          tag.classList.add('expanded')
+          tag = tag.parentElement.closest('.tag-subtree.parent-tag')
+        }
+      }
+    }
+  })()
+</script>
+
+<script async src="https://gcore.jsdelivr.net/npm/vanilla-lazyload@19.1/dist/lazyload.min.js"></script>
+<script>
+  // https://www.npmjs.com/package/vanilla-lazyload
+  // Set the options globally
+  // to make LazyLoad self-initialize
+  window.lazyLoadOptions = {
+    elements_selector: ".lazy",
+    callback_loaded: (el) => {
+      el.classList.add('loaded');
+      const wrapper = el.closest('.lazy-box');
+      const icon = wrapper?.querySelector('.lazy-icon');
+      if (icon) icon.remove();
+    }
+  };
+  // Listen to the initialization event
+  // and get the instance of LazyLoad
+  window.addEventListener(
+    "LazyLoad::Initialized",
+    function (event) {
+      window.lazyLoadInstance = event.detail.instance;
+    },
+    false
+  );
+  document.addEventListener('DOMContentLoaded', function () {
+    window.lazyLoadInstance?.update();
+  });
+
+  window.wrapLazyloadImages = (container) => {
+    if (typeof container === 'string') {
+      container = document.querySelector(container);
+    }
+    if (!container) return;
+    
+    const images = container.querySelectorAll('img');
+    images.forEach((img) => {
+      if (img.classList.contains('lazy')) return;
+
+      const src = img.getAttribute('src');
+      if (!src) return;
+
+      const wrapper = document.createElement('div');
+      wrapper.className = 'lazy-box';
+
+      const newImg = img.cloneNode();
+      newImg.removeAttribute('src');
+      newImg.setAttribute('data-src', src);
+      newImg.classList.add('lazy');
+
+      const icon = document.createElement('div');
+      icon.className = 'lazy-icon';
+      if (def.loading) {
+        icon.style.backgroundImage = `url("${def.loading}")`;
+      }
+
+      wrapper.appendChild(newImg);
+      wrapper.appendChild(icon);
+
+      img.replaceWith(wrapper);
+    });
+
+    // 通知 LazyLoad 更新
+    if (window.lazyLoadInstance?.update) {
+      window.lazyLoadInstance.update();
+    }
+  }
+  
+</script>
+
+<!-- required -->
+<script src="/js/main.js?v=1.33.1" defer></script>
+
+<script type="text/javascript">
+  const applyTheme = (theme) => {
+    if (theme === 'auto') {
+      document.documentElement.removeAttribute('data-theme')
+    } else {
+      document.documentElement.setAttribute('data-theme', theme)
+    }
+
+    // applyThemeToGiscus(theme)
+  }
+
+  // FIXME: 这会导致无法使用 preferred_color_scheme 以外的主题
+  const applyThemeToGiscus = (theme) => {
+    // theme = theme === 'auto' ? 'preferred_color_scheme' : theme
+    const cmt = document.getElementById('giscus')
+    if (cmt) {
+      // This works before giscus load.
+      cmt.setAttribute('data-theme', theme)
+    }
+
+    const iframe = document.querySelector('#comments > section.giscus > iframe')
+    if (iframe) {
+      // This works after giscus loaded.
+      const src = iframe.src
+      const newSrc = src.replace(/theme=[\w]+/, `theme=${theme}`)
+      iframe.src = newSrc
+    }
+  }
+
+  const switchTheme = () => {
+    // light -> dark -> auto -> light -> ...
+    const currentTheme = document.documentElement.getAttribute('data-theme')
+    let newTheme;
+    switch (currentTheme) {
+      case 'light':
+        newTheme = 'dark'
+        break
+      case 'dark':
+        newTheme = 'auto'
+        break
+      default:
+        newTheme = 'light'
+    }
+    applyTheme(newTheme)
+    window.localStorage.setItem('Stellar.theme', newTheme)
+    utils.dark.mode = newTheme === 'auto' ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : newTheme;
+    utils.dark.method.toggle.start();
+
+    const messages = {
+      light: `切换到浅色模式`,
+      dark: `切换到深色模式`,
+      auto: `切换到跟随系统配色`,
+    }
+    hud?.toast?.(messages[newTheme])
+  }
+
+  (() => {
+    // Apply user's preferred theme, if any.
+    const theme = window.localStorage.getItem('Stellar.theme')
+    if (theme !== null) {
+      applyTheme(theme)
+    } else {
+      utils.dark.mode = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    utils.dark.method.toggle.start();
+  })()
+</script>
+
+
+<!-- optional -->
+
+
+
+<script defer>
+  window.addEventListener('DOMContentLoaded', (event) => {
+    ctx.services = Object.assign({}, JSON.parse(`{"mdrender":{"js":"/js/services/mdrender.js"},"siteinfo":{"js":"/js/services/siteinfo.js","api":null},"ghinfo":{"js":"/js/services/ghinfo.js"},"rating":{"js":"/js/services/rating.js","api":"https://star-vote.xaox.cc/api/rating"},"vote":{"js":"/js/services/vote.js","api":"https://star-vote.xaox.cc/api/vote"},"sites":{"js":"/js/services/sites.js"},"friends":{"js":"/js/services/friends.js"},"friends_and_posts":{"js":"/js/services/friends_and_posts.js"},"timeline":{"js":"/js/services/timeline.js"},"fcircle":{"js":"/js/services/fcircle.js"},"weibo":{"js":"/js/services/weibo.js"},"memos":{"js":"/js/services/memos.js"},"voice":{"js":"/js/plugins/voice.js"},"video":{"js":"/js/plugins/video.js"},"download-file":{"js":"/js/plugins/download-file.js"},"twikoo":{"js":"/js/services/twikoo_latest_comment.js"},"waline":{"js":"/js/services/waline_latest_comment.js"},"artalk":{"js":"/js/services/artalk_latest_comment.js"},"giscus":{"js":"/js/services/giscus_latest_comment.js"},"contributors":{"edit_this_page":{"_posts/":null,"wiki/stellar/":"https://github.com/xaoxuu/hexo-theme-stellar-docs/blob/main/"},"js":"/js/services/contributors.js"}}`));
+    for (let id of Object.keys(ctx.services)) {
+      const js = ctx.services[id].js;
+      if (id == 'siteinfo') {
+        ctx.cardlinks = document.querySelectorAll('a.link-card[cardlink]');
+        if (ctx.cardlinks?.length > 0) {
+          utils.js(js, { defer: true }).then(function () {
+            setCardLink(ctx.cardlinks);
+          });
+        }
+      } else if (id == 'voice') {
+        ctx.voiceAudios = document.querySelectorAll('.voice>audio');
+        if (ctx.voiceAudios?.length > 0) {
+          utils.js(js, { defer: true }).then(function () {
+            createVoiceDom(ctx.voiceAudios);
+          });
+        }
+      } else if (id == 'video') {
+        ctx.videos = document.querySelectorAll('.video>video');
+        if (ctx.videos?.length > 0) {
+          utils.js(js, { defer: true }).then(function () {
+            videoEvents(ctx.videos);
+          });
+        }
+      } else if (id == 'download-file') {
+        ctx.files = document.querySelectorAll('.file');
+        if (ctx.files?.length > 0) {
+          utils.js(js, { defer: true }).then(function () {
+            downloadFileEvent(ctx.files);
+          });
+        }
+      } else {
+        const els = document.getElementsByClassName(`ds-${id}`);
+        if (els?.length > 0) {
+          utils.jq(() => {
+            if (id == 'timeline' || 'memos' || 'marked') {
+              utils.js(deps.marked).then(function () {
+                utils.js(js, { defer: true });
+              });
+            } else {
+              utils.js(js, { defer: true });
+            }
+          });
+        }
+      }
+    }
+
+    // chat iphone time
+    let phoneTimes = document.querySelectorAll('.chat .status-bar .time');
+
+    if (phoneTimes.length > 0) {
+      NowTime();
+      var date = new Date();
+      var sec = date.getSeconds();
+      var firstAdjustInterval = setInterval(firstAdjustTime, 1000 * (60 - sec));
+    }
+
+    function firstAdjustTime() {
+      NowTime();
+      clearInterval(firstAdjustInterval);
+      setInterval(NowTime, 1000 * 60);
+    }
+
+    function NowTime() {
+      for (let i = 0; i < phoneTimes.length; ++i) {
+        var timeSpan = phoneTimes[i];
+        var date = new Date();
+        var hour = date.getHours();
+        var min = date.getMinutes();
+        timeSpan.innerHTML = check(hour) + ":" + check(min);
+      }
+    };
+
+    function check(val) {
+      if (val < 10) {
+        return ("0" + val);
+      }
+      return (val);
+    }
+
+    // chat quote
+    const chat_quote_obverser = new IntersectionObserver((entries, observer) => {
+      entries.filter((entry) => { return entry.isIntersecting }).sort((a, b) => a.intersectionRect.y !== b.intersectionRect.y ? a.intersectionRect.y - b.intersectionRect.y : a.intersectionRect.x - b.intersectionRect.x).forEach((entry, index) => {
+          observer.unobserve(entry.target);
+          setTimeout(() => {
+            entry.target.classList.add('quote-blink');
+            setTimeout(() => {
+              entry.target.classList.remove('quote-blink');
+            }, 1000);
+          }, Math.max(100, 16) * (index + 1));
+        });
+    });
+
+    var chatQuotes = document.querySelectorAll(".chat .talk .quote");
+    chatQuotes.forEach((quote) => {
+      quote.addEventListener('click', function () {
+        var chatCellDom = document.getElementById("quote-" + quote.getAttribute("quotedCellTag"));
+        if (chatCellDom) {
+          var chatDiv = chatCellDom.parentElement;
+          var mid = chatDiv.clientHeight / 2;
+          var offsetTop = chatCellDom.offsetTop;
+          if (offsetTop > mid - chatCellDom.clientHeight / 2) {
+            chatDiv.scrollTo({
+              top: chatCellDom.offsetTop - mid + chatCellDom.clientHeight / 2,
+              behavior: "smooth"
+            });
+          } else {
+            chatDiv.scrollTo({
+              top: 0,
+              behavior: "smooth"
+            });
+          }
+          chat_quote_obverser.observe(chatCellDom);
+        }
+      });
+    });
+  });
+</script>
+
+<script>
+  window.addEventListener('DOMContentLoaded', (event) => {
+    ctx.search = {
+      path: `/search.json`,
+    }
+    utils.js('/js/search/local-search.js', { defer: true });
+  });
+</script><script>
+  window.FPConfig = {
+    delay: 0,
+    ignoreKeywords: [],
+    maxRPS: 5,
+    hoverDelay: 25
+  };
+</script>
+<script defer src="https://gcore.jsdelivr.net/npm/flying-pages@2/flying-pages.min.js"></script><script>
+  ctx.fancybox = {
+    selector: `.timenode p>img`,
+    css: `https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css`,
+    js: `https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.umd.js`
+  };
+  var selector = '[data-fancybox]:not(.error), .with-fancybox .atk-content img:not([atk-emoticon])';
+  if (ctx.fancybox.selector) {
+    selector += `, ${ctx.fancybox.selector}`
+  }
+  var needFancybox = document.querySelectorAll(selector).length !== 0;
+  if (!needFancybox) {
+    const memos = document.getElementsByClassName('ds-memos');
+    if (memos != undefined && memos.length > 0) {
+      needFancybox = true;
+    }
+    const fancybox = document.getElementsByClassName('with-fancybox');
+    if (fancybox != undefined && fancybox.length > 0) {
+      needFancybox = true;
+    }
+  }
+  if (needFancybox) {
+    utils.css(ctx.fancybox.css);
+    utils.js(ctx.fancybox.js, { defer: true }).then(function () {
+      Fancybox.bind(selector, {
+        hideScrollbar: false,
+        Thumbs: {
+          autoStart: false,
+        },
+        caption: (fancybox, slide) => {
+          return slide.triggerEl.alt || slide.triggerEl.dataset.caption || null
+        }
+      });
+    })
+  }
+</script>
+<script>
+  window.addEventListener('DOMContentLoaded', (event) => {
+    const swiper_api = document.getElementById('swiper-api');
+    if (swiper_api != undefined) {
+      utils.css(`https://unpkg.com/swiper@10.3/swiper-bundle.min.css`);
+      utils.js(`https://unpkg.com/swiper@10.3/swiper-bundle.min.js`, { defer: true }).then(function () {
+        const effect = swiper_api.getAttribute('effect') || '';
+        var swiper = new Swiper('.swiper#swiper-api', {
+          slidesPerView: 'auto',
+          spaceBetween: 8,
+          centeredSlides: true,
+          effect: effect,
+          rewind: true,
+          pagination: {
+            el: '.swiper-pagination',
+            clickable: true,
+          },
+          navigation: {
+            nextEl: '.swiper-button-next',
+            prevEl: '.swiper-button-prev',
+          },
+        });
+      })
+    }
+  });
+</script>
+<script defer type="text/javascript" src="https://unpkg.com/mermaid@11.12.3/dist/mermaid.min.js"></script>
+<script>
+  window.addEventListener('DOMContentLoaded', (event) => {
+    var mermaid_config = {
+      startOnLoad: true,
+      theme:
+        "auto" == "auto" &&
+          window.matchMedia("(prefers-color-scheme: dark)").matches
+          ? "dark"
+          : "default",
+      logLevel: 3,
+      themeVariables: {
+        darkMode: true
+      },
+      flowchart: {
+        useMaxWidth: false,
+        htmlLabels: true,
+        curve: "linear"
+      },
+      gantt: {
+        axisFormat: "%Y/%m/%d"
+      },
+      sequence: {
+        actorMargin: 50
+      }
+    }
+    mermaid.initialize(mermaid_config);
+  });
+</script><script>
+  document.addEventListener('DOMContentLoaded', function () {
+    window.codeElements = document.querySelectorAll('.code');
+    if (window.codeElements.length > 0) {
+      ctx.copycode = {
+        default_text: `Copy`,
+        success_text: `Copied`,
+        toast: `复制成功`,
+      };
+      utils.js('/js/plugins/copycode.js');
+    }
+  });
+</script>
+
+
+<!-- inject -->
+
+
+</div><!-- hexo injector body_end start --><script defer src="/js/engineering.js?v=20261127-1"></script><!-- hexo injector body_end end --></body></html>

@@ -66,7 +66,7 @@
 
 <widget class="widget-wrapper engineering-related">
   <div class="widget-header"><span class="name">最近发布</span></div>
-  <ul><li><a href="/2026/11/30/emmc-cqhci-doorbell-timeout/">加了打印，eMMC 写入怎么又通了？从 CQHCI 门铃追到完成中断</a></li><li><a href="/2026/11/30/spi-flash-read-path/">同一个 SPI 控制器，读 NOR 和 NAND 为什么要走两条路？</a></li><li><a href="/2026/11/30/agent-dma-exception-evidence/">DMA 用例停在 begin：让 AI 帮忙找出下一条证据</a></li><li><a href="/2026/11/30/roce-gpu-data-verification/">显存已经注册，RoCE 为什么还会写错数据？</a></li><li><a href="/2026/11/30/avsbus-status-crc/">AVSBus 读电压成功，驱动为什么还报 CRC 错？</a></li><li><a href="/2026/11/30/cache-admission-sram-observation/">关掉 L1D 和 L2 后，CPU 到底从哪里读到数据？</a></li></ul>
+  <ul><li><a href="/2026/11/30/emmc-cqhci-doorbell-timeout/">加了打印，eMMC 写入怎么又通了？从 CQHCI 门铃追到完成中断</a></li><li><a href="/2026/11/30/spi-flash-read-path/">同一个 SPI 控制器，读 NOR 和 NAND 为什么要走两条路？</a></li><li><a href="/2026/11/30/agent-dma-exception-evidence/">DMA 用例停在 begin：让 AI 帮忙找出下一条证据</a></li><li><a href="/2026/11/30/roce-gpu-data-verification/">显存已经注册，RoCE 为什么还会写错数据？</a></li><li><a href="/2026/11/30/avsbus-status-crc/">AVSBus 读电压成功，驱动为什么还报 CRC 错？</a></li><li><a href="/2026/11/30/arm-gic-interrupt-walkthrough/">UART 收到一个字节后，Arm GIC 怎样通知 CPU？</a></li></ul>
 </widget>
 <widget class="widget-wrapper engineering-utilities"><a href="/engineering/">工程记录</a><a href="/archives/">归档</a><a href="/tags/">标签</a></widget>
 </div>
@@ -99,6 +99,33 @@
   <section class="list-intro"><span class="eyebrow">标签</span><h1>tutorial</h1><p>在这里继续寻找相关的文章与实践记录。</p></section>
 
 <div class="post-list post engineering-post-list">
+  
+    <a class="post-card post" href="/2026/11/27/pcie-data-link-replay-flow-control/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
+  <h2 class="post-title">Data Link：ACK、重放与逐跳流控</h2>
+  <p class="engineering-excerpt">区分链路 ACK 与业务 Completion，解释重放、LCRC 和逐跳 Credit。</p>
+  <div class="entry-meta"><span>2026-11-27</span></div>
+</article>
+</a>
+  
+    <a class="post-card post" href="/2026/11/27/pcie-iommu-ats-pasid-pri/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
+  <h2 class="post-title">IOMMU、ATS、PASID 与 PRI：设备怎样访问进程地址空间</h2>
+  <p class="engineering-excerpt">从普通 DMA 的 IOVA 开始，解释翻译缓存、进程身份、缺页请求及失效通知。</p>
+  <div class="entry-meta"><span>2026-11-27</span></div>
+</article>
+</a>
+  
+    <a class="post-card post" href="/2026/11/27/pcie-link-lane-ltssm/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
+  <h2 class="post-title">Link、Lane 与 LTSSM：PCIe 链路怎样建立</h2>
+  <p class="engineering-excerpt">从时钟与复位走到 L0，串起速率、宽度协商、均衡和控制器观察点。</p>
+  <div class="entry-meta"><span>2026-11-27</span></div>
+</article>
+</a>
   
     <a class="post-card post" href="/2026/11/27/pcie-memory-tlp-completion/">
 <article class="md-text engineering-entry">
@@ -163,37 +190,10 @@
 </article>
 </a>
   
-    <a class="post-card post" href="/2026/11/27/pcie-linux-function-driver/">
-<article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
-  <h2 class="post-title">Linux PCI 功能驱动：probe、MMIO 与生命周期</h2>
-  <p class="engineering-excerpt">把 enable、region claim、BAR mapping、BME、DMA、IRQ 和 remove 连成驱动主线。</p>
-  <div class="entry-meta"><span>2026-11-27</span></div>
-</article>
-</a>
-  
-    <a class="post-card post" href="/2026/11/27/pcie-linux-host-controller/">
-<article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
-  <h2 class="post-title">Linux Host、EPC 与 EPF：控制器驱动的职责边界</h2>
-  <p class="engineering-excerpt">从 Linux 的通用主桥和测试 EPF 入手，沿一笔 BAR 命令和返回中断，看清两侧四类驱动的分工。</p>
-  <div class="entry-meta"><span>2026-11-27</span></div>
-</article>
-</a>
-  
-    <a class="post-card post" href="/2026/11/27/pcie-reset-recovery/">
-<article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
-  <h2 class="post-title">Link Down、Hot Reset 与 FLR：恢复时该重建什么</h2>
-  <p class="engineering-excerpt">按复位作用域区分状态保留和恢复责任，解释为何不能对所有故障执行同一套初始化。</p>
-  <div class="entry-meta"><span>2026-11-27</span></div>
-</article>
-</a>
-  
 </div>
 
   <div class='paginator-wrap dis-select'>
-  <a class="extend prev" rel="prev" href="/tags/tutorial/"></a><a class="page-number" href="/tags/tutorial/">1</a><span class="page-number current">2</span><a class="page-number" href="/tags/tutorial/page/3/">3</a><a class="page-number" href="/tags/tutorial/page/4/">4</a><a class="page-number" href="/tags/tutorial/page/5/">5</a><a class="extend next" rel="next" href="/tags/tutorial/page/3/"></a>
+  <a class="extend prev" rel="prev" href="/tags/tutorial/"></a><a class="page-number" href="/tags/tutorial/">1</a><span class="page-number current">2</span><a class="page-number" href="/tags/tutorial/page/3/">3</a><a class="page-number" href="/tags/tutorial/page/4/">4</a><span class="space">&hellip;</span><a class="page-number" href="/tags/tutorial/page/6/">6</a><a class="extend next" rel="next" href="/tags/tutorial/page/3/"></a>
   </div>
 
 

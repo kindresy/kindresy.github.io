@@ -66,7 +66,7 @@
 
 <widget class="widget-wrapper engineering-related">
   <div class="widget-header"><span class="name">最近发布</span></div>
-  <ul><li><a href="/2026/11/30/emmc-cqhci-doorbell-timeout/">加了打印，eMMC 写入怎么又通了？从 CQHCI 门铃追到完成中断</a></li><li><a href="/2026/11/30/spi-flash-read-path/">同一个 SPI 控制器，读 NOR 和 NAND 为什么要走两条路？</a></li><li><a href="/2026/11/30/agent-dma-exception-evidence/">DMA 用例停在 begin：让 AI 帮忙找出下一条证据</a></li><li><a href="/2026/11/30/roce-gpu-data-verification/">显存已经注册，RoCE 为什么还会写错数据？</a></li><li><a href="/2026/11/30/avsbus-status-crc/">AVSBus 读电压成功，驱动为什么还报 CRC 错？</a></li><li><a href="/2026/11/30/cache-admission-sram-observation/">关掉 L1D 和 L2 后，CPU 到底从哪里读到数据？</a></li></ul>
+  <ul><li><a href="/2026/11/30/emmc-cqhci-doorbell-timeout/">加了打印，eMMC 写入怎么又通了？从 CQHCI 门铃追到完成中断</a></li><li><a href="/2026/11/30/spi-flash-read-path/">同一个 SPI 控制器，读 NOR 和 NAND 为什么要走两条路？</a></li><li><a href="/2026/11/30/agent-dma-exception-evidence/">DMA 用例停在 begin：让 AI 帮忙找出下一条证据</a></li><li><a href="/2026/11/30/roce-gpu-data-verification/">显存已经注册，RoCE 为什么还会写错数据？</a></li><li><a href="/2026/11/30/avsbus-status-crc/">AVSBus 读电压成功，驱动为什么还报 CRC 错？</a></li><li><a href="/2026/11/30/arm-gic-interrupt-walkthrough/">UART 收到一个字节后，Arm GIC 怎样通知 CPU？</a></li></ul>
 </widget>
 <widget class="widget-wrapper engineering-utilities"><a href="/engineering/">工程记录</a><a href="/archives/">归档</a><a href="/tags/">标签</a></widget>
 </div>
@@ -99,6 +99,37 @@
   <section class="list-intro"><span class="eyebrow">分类</span><h1>嵌入式开发</h1><p>在这里继续寻找相关的文章与实践记录。</p></section>
 
 <div class="post-list post engineering-post-list">
+  
+    <a class="post-card post" href="/2026/03/06/pcie/pcie_ep_demo/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">源码分析</span><span>PCIe</span></div>
+  <h2 class="post-title">PCIe 加速卡驱动：结构与工作流程</h2>
+  <p class="engineering-excerpt">这是一个 Linux 内核 PCIe 设备驱动程序，用于与 Edge SoC 硬件（如 AI 加速卡&amp;#x2F;边缘计算设备）进行通信。下面记录工程的组成和接口。
+项目概述这是一个 Linux 内核模块 (LKM) 驱动程序，版本为 x6…</p>
+  <div class="entry-meta"><span>2026-03-06</span></div>
+</article>
+</a>
+  
+    <a class="post-card post" href="/2026/03/06/low-speed/i2c_controller/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">教程</span><span>I2C</span></div>
+  <h2 class="post-title">DW APB I2C Controller</h2>
+  <p class="engineering-excerpt">简介本文主要是针对新思的I2C控制器的学习，翻译。
+本文涉及：chapter1，2，3。主要包括协议部分，操作模式以及编程方式，特性介绍，Timing参数以及计算方式，clocks&amp;amp;resets，DMA接口，控制器主要信号介绍。
+…</p>
+  <div class="entry-meta"><span>2026-03-06</span></div>
+</article>
+</a>
+  
+    <a class="post-card post" href="/2026/03/04/low-speed/i2c/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">教程</span><span>I2C</span></div>
+  <h2 class="post-title">i2c_introduction</h2>
+  <p class="engineering-excerpt">参考文档官方标准文档NXP（原飞利浦半导体）官方规范​I2C-bus specification and user manualUM10204 Rev. 7.0 — 这是最权威的官方技术手册
+NXP I2C 资源中心​I2C-bus官方主…</p>
+  <div class="entry-meta"><span>2026-03-04</span></div>
+</article>
+</a>
   
     <a class="post-card post" href="/2026/03/03/pcie/pcie_introduction/">
 <article class="md-text engineering-entry">

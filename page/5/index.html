@@ -66,7 +66,7 @@
 
 <widget class="widget-wrapper engineering-related">
   <div class="widget-header"><span class="name">最近发布</span></div>
-  <ul><li><a href="/2026/11/30/emmc-cqhci-doorbell-timeout/">加了打印，eMMC 写入怎么又通了？从 CQHCI 门铃追到完成中断</a></li><li><a href="/2026/11/30/spi-flash-read-path/">同一个 SPI 控制器，读 NOR 和 NAND 为什么要走两条路？</a></li><li><a href="/2026/11/30/agent-dma-exception-evidence/">DMA 用例停在 begin：让 AI 帮忙找出下一条证据</a></li><li><a href="/2026/11/30/roce-gpu-data-verification/">显存已经注册，RoCE 为什么还会写错数据？</a></li><li><a href="/2026/11/30/avsbus-status-crc/">AVSBus 读电压成功，驱动为什么还报 CRC 错？</a></li><li><a href="/2026/11/30/cache-admission-sram-observation/">关掉 L1D 和 L2 后，CPU 到底从哪里读到数据？</a></li></ul>
+  <ul><li><a href="/2026/11/30/emmc-cqhci-doorbell-timeout/">加了打印，eMMC 写入怎么又通了？从 CQHCI 门铃追到完成中断</a></li><li><a href="/2026/11/30/spi-flash-read-path/">同一个 SPI 控制器，读 NOR 和 NAND 为什么要走两条路？</a></li><li><a href="/2026/11/30/agent-dma-exception-evidence/">DMA 用例停在 begin：让 AI 帮忙找出下一条证据</a></li><li><a href="/2026/11/30/roce-gpu-data-verification/">显存已经注册，RoCE 为什么还会写错数据？</a></li><li><a href="/2026/11/30/avsbus-status-crc/">AVSBus 读电压成功，驱动为什么还报 CRC 错？</a></li><li><a href="/2026/11/30/arm-gic-interrupt-walkthrough/">UART 收到一个字节后，Arm GIC 怎样通知 CPU？</a></li></ul>
 </widget>
 <widget class="widget-wrapper engineering-utilities"><a href="/engineering/">工程记录</a><a href="/archives/">归档</a><a href="/tags/">标签</a></widget>
 </div>
@@ -95,6 +95,33 @@
 
 
 <div class="post-list post engineering-post-list">
+  
+    <a class="post-card post" href="/2026/11/27/pcie-dynamic-power-allocation/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
+  <h2 class="post-title">DPA：设备保持 D0 时怎样调整功耗预算</h2>
+  <p class="engineering-excerpt">用四档功耗预算解释 D0 内的动态功率分配，区分主机写入的目标和设备兑现的瓦数。</p>
+  <div class="entry-meta"><span>2026-11-27</span></div>
+</article>
+</a>
+  
+    <a class="post-card post" href="/2026/11/27/pcie-endpoint-transaction-walkthrough/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
+  <h2 class="post-title">一块 Endpoint 的完整旅程：从上电到 DMA 与 MSI-X</h2>
+  <p class="engineering-excerpt">用固定的 BDF、BAR 和地址走完枚举、doorbell、DMA Read/Write 和中断，逐层追踪真实事务形式。</p>
+  <div class="entry-meta"><span>2026-11-27</span></div>
+</article>
+</a>
+  
+    <a class="post-card post" href="/2026/11/27/pcie-error-model-aer/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
+  <h2 class="post-title">PCIe 错误与 AER：从事务失败到系统恢复</h2>
+  <p class="engineering-excerpt">区分链路、事务和设备错误，沿 Completion Status、Header Log 与恢复入口查找原因。</p>
+  <div class="entry-meta"><span>2026-11-27</span></div>
+</article>
+</a>
   
     <a class="post-card post" href="/2026/11/27/pcie-expansion-option-rom/">
 <article class="md-text engineering-entry">
@@ -156,33 +183,6 @@
   <h2 class="post-title">I3C 回归里程碑：7 项管理查询通过，连续分包仍停在第二包 NACK</h2>
   <p class="engineering-excerpt">从 open 枚举基线追溯、MCTP 模式切换和 AF_MCTP 类型字节修正，到 7 项只读查询、69 字节边界与连续分包实验，记录 2026-11-26 的调试过程和未解决问题。</p>
   <div class="entry-meta"><span>2026-11-26</span><span class="evidence-badge">基础查询通过 · 分包待回归</span></div>
-</article>
-</a>
-  
-    <a class="post-card post" href="/2026/11/25/axidma-basics/">
-<article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">教程</span><span>DMA</span></div>
-  <h2 class="post-title">AXIDMA：从参数配置到数据校验</h2>
-  <p class="engineering-excerpt">从一笔 SRAM 搬运出发，理解 AXIDMA 参数、AXI 总线、单块与 LLI、外设握手、缓存同步和测试定位。</p>
-  <div class="entry-meta"><span>2026-11-25</span></div>
-</article>
-</a>
-  
-    <a class="post-card post" href="/2026/11/25/i3c-controller-guide/">
-<article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">教程</span><span>I3C</span></div>
-  <h2 class="post-title">两根线，一笔事务：I3C 控制器学习手记</h2>
-  <p class="engineering-excerpt">从测试用例和一笔收发事务出发，理解 I3C Target 的队列、寄存器、完成条件和恢复流程。</p>
-  <div class="entry-meta"><span>2026-11-25</span></div>
-</article>
-</a>
-  
-    <a class="post-card post" href="/2026/11/25/i3c-target-study/">
-<article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">教程</span><span>I3C</span></div>
-  <h2 class="post-title">DWC MIPI I3C Target 开发学习文档</h2>
-  <p class="engineering-excerpt">对照 DWC Databook 学习 Target 的初始化、收发、中断、IBI、Hot-Join 和错误恢复。</p>
-  <div class="entry-meta"><span>2026-11-25</span></div>
 </article>
 </a>
   
