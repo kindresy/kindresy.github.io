@@ -66,7 +66,7 @@
 
 <widget class="widget-wrapper engineering-related">
   <div class="widget-header"><span class="name">GPU 通信 · 继续阅读</span></div>
-  <ul><li><a href="/2026/11/30/roce-gpu-data-verification/">显存已经注册，RoCE 为什么还会写错数据？</a></li></ul>
+  <ul><li><a href="/2026/11/30/roce-gpu-data-verification/">显存已经注册，RoCE 为什么还会写错数据？</a></li><li><a href="/2026/12/01/cpu-gpu-clock-correlation/">CPU 用纳秒，GPU 用 tick，怎样把两段日志对到一起？</a></li></ul>
 </widget>
 <widget class="widget-wrapper engineering-utilities"><a href="/engineering/">工程记录</a><a href="/archives/">归档</a><a href="/tags/">标签</a></widget>
 </div>
@@ -98,15 +98,17 @@
 
   
 <section class="topic-intro">
-  <span class="eyebrow">专题阅读 · 1 篇</span>
+  <span class="eyebrow">专题阅读 · 2 篇</span>
   <h1>GPU 通信</h1>
-  <p>核对网卡与显存之间的数据，记录多设备通信调试。</p>
+  <p>核对网卡写进显存的数据，也读懂 GPU 日志里的时间戳。</p>
   
     <details class="reading-route" open>
       <summary>建议从这里开始</summary>
       <ol>
         
           <li><a href="/2026/11/30/roce-gpu-data-verification/">显存已经注册，RoCE 为什么还会写错数据？</a><span class="route-type">阅读笔记</span></li>
+        
+          <li><a href="/2026/12/01/cpu-gpu-clock-correlation/">CPU 用纳秒，GPU 用 tick，怎样把两段日志对到一起？</a><span class="route-type">教程</span></li>
         
       </ol>
     </details>
@@ -116,6 +118,15 @@
   <div class="section-heading"><h2>全部文章</h2><a href="/categories/">返回专题</a></div>
 
 <div class="post-list post engineering-post-list">
+  
+    <a class="post-card post" href="/2026/12/01/cpu-gpu-clock-correlation/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">教程</span><span>GPU 通信</span></div>
+  <h2 class="post-title">CPU 用纳秒，GPU 用 tick，怎样把两段日志对到一起？</h2>
+  <p class="engineering-excerpt">从两次 CPU 读时钟夹住一次 GPU 计数器读取开始，手算任务提交到设备开始执行的间隔，并给这笔估计标出误差来源。</p>
+  <div class="entry-meta"><span>2026-12-01</span></div>
+</article>
+</a>
   
     <a class="post-card post" href="/2026/11/30/roce-gpu-data-verification/">
 <article class="md-text engineering-entry">

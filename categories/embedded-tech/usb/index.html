@@ -66,7 +66,7 @@
 
 <widget class="widget-wrapper engineering-related">
   <div class="widget-header"><span class="name">USB · 继续阅读</span></div>
-  <ul><li><a href="/2026/11/30/usb-download-bl2-handoff/">USB 已经传完 FIP，BL2 还在等谁？</a></li><li><a href="/2026/11/30/usb-tx-pending-lifetime/">USB 发送已经完成，谁来回收最后一个请求？</a></li></ul>
+  <ul><li><a href="/2026/11/30/usb-download-bl2-handoff/">USB 已经传完 FIP，BL2 还在等谁？</a></li><li><a href="/2026/12/01/usb-unplug-download-progress/">USB 线拔了，镜像下载的进度为什么还在涨？</a></li><li><a href="/2026/11/30/usb-tx-pending-lifetime/">USB 发送已经完成，谁来回收最后一个请求？</a></li></ul>
 </widget>
 <widget class="widget-wrapper engineering-utilities"><a href="/engineering/">工程记录</a><a href="/archives/">归档</a><a href="/tags/">标签</a></widget>
 </div>
@@ -98,7 +98,7 @@
 
   
 <section class="topic-intro">
-  <span class="eyebrow">专题阅读 · 2 篇</span>
+  <span class="eyebrow">专题阅读 · 3 篇</span>
   <h1>USB</h1>
   <p>从主机的下载进度追到板端交接，再看驱动怎样收尾。</p>
   
@@ -107,6 +107,8 @@
       <ol>
         
           <li><a href="/2026/11/30/usb-download-bl2-handoff/">USB 已经传完 FIP，BL2 还在等谁？</a><span class="route-type">工程里程碑</span></li>
+        
+          <li><a href="/2026/12/01/usb-unplug-download-progress/">USB 线拔了，镜像下载的进度为什么还在涨？</a><span class="route-type">源码分析</span></li>
         
           <li><a href="/2026/11/30/usb-tx-pending-lifetime/">USB 发送已经完成，谁来回收最后一个请求？</a><span class="route-type">源码分析</span></li>
         
@@ -118,6 +120,15 @@
   <div class="section-heading"><h2>全部文章</h2><a href="/categories/">返回专题</a></div>
 
 <div class="post-list post engineering-post-list">
+  
+    <a class="post-card post" href="/2026/12/01/usb-unplug-download-progress/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">源码分析</span><span>USB</span></div>
+  <h2 class="post-title">USB 线拔了，镜像下载的进度为什么还在涨？</h2>
+  <p class="engineering-excerpt">顺着下载工具里的一行 OK 往回查，看分块计数、固定长度的应答和 USB 接收队列怎样凑出一次假成功。</p>
+  <div class="entry-meta"><span>2026-12-01</span></div>
+</article>
+</a>
   
     <a class="post-card post" href="/2026/11/30/usb-download-bl2-handoff/">
 <article class="md-text engineering-entry">

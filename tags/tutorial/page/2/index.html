@@ -66,7 +66,7 @@
 
 <widget class="widget-wrapper engineering-related">
   <div class="widget-header"><span class="name">最近发布</span></div>
-  <ul><li><a href="/2026/11/30/mctp-i3c-two-fragment-rx-recovery/">一条 65 字节 MCTP 消息，从尾片地址 NACK 到 Target 重组成功</a></li><li><a href="/2026/11/30/linux-riscv-aplic-imsic-uart-interrupt/">串口收到一个 A，Linux 怎么知道？</a></li><li><a href="/2026/11/30/zephyr-riscv-uart-interrupt-stack/">Zephyr 已经收到了 A，为什么按回车才回复？</a></li><li><a href="/2026/11/30/emmc-cqhci-doorbell-timeout/">加了打印，eMMC 写入怎么又通了？从 CQHCI 门铃追到完成中断</a></li><li><a href="/2026/11/30/spi-flash-read-path/">同一个 SPI 控制器，读 NOR 和 NAND 为什么要走两条路？</a></li><li><a href="/2026/11/30/agent-dma-exception-evidence/">DMA 用例停在 begin：让 AI 帮忙找出下一条证据</a></li></ul>
+  <ul><li><a href="/2026/12/01/hevc-output-buffer-return/">H.265 解码器为什么对同一帧连打两条归还告警？</a></li><li><a href="/2026/12/01/local-manual-knowledge-base/">手册进了知识库，还能顺着回答找回原图吗？</a></li><li><a href="/2026/12/01/cpu-gpu-clock-correlation/">CPU 用纳秒，GPU 用 tick，怎样把两段日志对到一起？</a></li><li><a href="/2026/12/01/usb-unplug-download-progress/">USB 线拔了，镜像下载的进度为什么还在涨？</a></li><li><a href="/2026/12/01/decodehub-spi-waveform-to-event/">逻辑分析仪凭什么把这八个沿读成 0x5A？</a></li><li><a href="/2026/11/30/mctp-i3c-two-fragment-rx-recovery/">一条 65 字节 MCTP 消息，从尾片地址 NACK 到 Target 重组成功</a></li></ul>
 </widget>
 <widget class="widget-wrapper engineering-utilities"><a href="/engineering/">工程记录</a><a href="/archives/">归档</a><a href="/tags/">标签</a></widget>
 </div>
@@ -100,6 +100,69 @@
 
 <div class="post-list post engineering-post-list">
   
+    <a class="post-card post" href="/2026/11/27/mctp-pldm-network-ids-packet-path/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">教程</span><span>MCTP 与 PLDM</span></div>
+  <h2 class="post-title">I3C 上为什么会有网口：沿一笔 GetTID 理解 MCTP、PLDM 和五种 ID</h2>
+  <p class="engineering-excerpt">从 network ID、EID、PID、DA、TID 的来源讲起，沿一笔 PLDM GetTID 拆解 Host 与 Target 的路由、封装、PEC、IBI 和响应解析，附可切换路径的完整总图。</p>
+  <div class="entry-meta"><span>2026-11-27</span></div>
+</article>
+</a>
+  
+    <a class="post-card post" href="/2026/11/27/pcie-dma-linux-api/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
+  <h2 class="post-title">PCIe DMA 与 Linux DMA API：引擎、地址和缓存</h2>
+  <p class="engineering-excerpt">区分搬运引擎、总线主设备与 DMA API，解释 coherent、streaming、IOMMU 和数据所有权。</p>
+  <div class="entry-meta"><span>2026-11-27</span></div>
+</article>
+</a>
+  
+    <a class="post-card post" href="/2026/11/27/pcie-intx-msi-msix/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
+  <h2 class="post-title">INTx、MSI 与 MSI-X：中断怎样沿 PCIe 到达 CPU</h2>
+  <p class="engineering-excerpt">从传统 IRQ 直觉出发，解释消息中断、Capability、Table、Mask 和 Linux 投递路径。</p>
+  <div class="entry-meta"><span>2026-11-27</span></div>
+</article>
+</a>
+  
+    <a class="post-card post" href="/2026/11/27/pcie-linux-function-driver/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
+  <h2 class="post-title">Linux PCI 功能驱动：probe、MMIO 与生命周期</h2>
+  <p class="engineering-excerpt">把 enable、region claim、BAR mapping、BME、DMA、IRQ 和 remove 连成驱动主线。</p>
+  <div class="entry-meta"><span>2026-11-27</span></div>
+</article>
+</a>
+  
+    <a class="post-card post" href="/2026/11/27/pcie-linux-host-controller/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
+  <h2 class="post-title">Linux Host、EPC 与 EPF：控制器驱动的职责边界</h2>
+  <p class="engineering-excerpt">从 Linux 的通用主桥和测试 EPF 入手，沿一笔 BAR 命令和返回中断，看清两侧四类驱动的分工。</p>
+  <div class="entry-meta"><span>2026-11-27</span></div>
+</article>
+</a>
+  
+    <a class="post-card post" href="/2026/11/27/pcie-reset-recovery/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
+  <h2 class="post-title">Link Down、Hot Reset 与 FLR：恢复时该重建什么</h2>
+  <p class="engineering-excerpt">按复位作用域区分状态保留和恢复责任，解释为何不能对所有故障执行同一套初始化。</p>
+  <div class="entry-meta"><span>2026-11-27</span></div>
+</article>
+</a>
+  
+    <a class="post-card post" href="/2026/11/27/pcie-ari-sriov/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
+  <h2 class="post-title">ARI 与 SR-IOV：从多 Function 到 PF、VF</h2>
+  <p class="engineering-excerpt">理解扩展 Function 编号、VF 资源分配与隔离，区分标准机制和平台启用条件。</p>
+  <div class="entry-meta"><span>2026-11-27</span></div>
+</article>
+</a>
+  
     <a class="post-card post" href="/2026/11/27/pcie-data-link-replay-flow-control/">
 <article class="md-text engineering-entry">
   <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
@@ -123,69 +186,6 @@
   <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
   <h2 class="post-title">Link、Lane 与 LTSSM：PCIe 链路怎样建立</h2>
   <p class="engineering-excerpt">从时钟与复位走到 L0，串起速率、宽度协商、均衡和控制器观察点。</p>
-  <div class="entry-meta"><span>2026-11-27</span></div>
-</article>
-</a>
-  
-    <a class="post-card post" href="/2026/11/27/pcie-memory-tlp-completion/">
-<article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
-  <h2 class="post-title">Memory TLP 与 Completion：PCIe 怎样完成一次读写</h2>
-  <p class="engineering-excerpt">从 Posted Write 和 Non-Posted Read 出发，解释请求头、Byte Enable、Tag 与分段返回。</p>
-  <div class="entry-meta"><span>2026-11-27</span></div>
-</article>
-</a>
-  
-    <a class="post-card post" href="/2026/11/27/pcie-message-atomic-prefix/">
-<article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
-  <h2 class="post-title">Message、AtomicOp 与 TLP Prefix：数据读写之外的 PCIe</h2>
-  <p class="engineering-excerpt">理解事件消息、原子事务及附加上下文，并核对路径和具体 IP 的支持条件。</p>
-  <div class="entry-meta"><span>2026-11-27</span></div>
-</article>
-</a>
-  
-    <a class="post-card post" href="/2026/11/27/pcie-mps-mrrs-ordering/">
-<article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
-  <h2 class="post-title">MPS、MRRS 与 Ordering：包长和顺序怎样影响性能</h2>
-  <p class="engineering-excerpt">把单包负载、读请求长度、Completion 边界、流控和事务顺序放在同一次传输中理解。</p>
-  <div class="entry-meta"><span>2026-11-27</span></div>
-</article>
-</a>
-  
-    <a class="post-card post" href="/2026/11/27/pcie-ntb-multi-host/">
-<article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
-  <h2 class="post-title">NTB 与多 Host：两棵 PCIe 树怎样通信</h2>
-  <p class="engineering-excerpt">通过窗口、地址翻译、doorbell 和 scratchpad，理解独立枚举域之间的数据交换。</p>
-  <div class="entry-meta"><span>2026-11-27</span></div>
-</article>
-</a>
-  
-    <a class="post-card post" href="/2026/11/27/pcie-tc-vc-qos-ptm-acs/">
-<article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
-  <h2 class="post-title">TC、VC、PTM 与 ACS：分类、时钟和隔离各管什么</h2>
-  <p class="engineering-excerpt">把服务标签、缓冲资源、时间测量与访问控制拆开，核对 Capability 和实际构建配置。</p>
-  <div class="entry-meta"><span>2026-11-27</span></div>
-</article>
-</a>
-  
-    <a class="post-card post" href="/2026/11/27/pcie-dma-linux-api/">
-<article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
-  <h2 class="post-title">PCIe DMA 与 Linux DMA API：引擎、地址和缓存</h2>
-  <p class="engineering-excerpt">区分搬运引擎、总线主设备与 DMA API，解释 coherent、streaming、IOMMU 和数据所有权。</p>
-  <div class="entry-meta"><span>2026-11-27</span></div>
-</article>
-</a>
-  
-    <a class="post-card post" href="/2026/11/27/pcie-intx-msi-msix/">
-<article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
-  <h2 class="post-title">INTx、MSI 与 MSI-X：中断怎样沿 PCIe 到达 CPU</h2>
-  <p class="engineering-excerpt">从传统 IRQ 直觉出发，解释消息中断、Capability、Table、Mask 和 Linux 投递路径。</p>
   <div class="entry-meta"><span>2026-11-27</span></div>
 </article>
 </a>

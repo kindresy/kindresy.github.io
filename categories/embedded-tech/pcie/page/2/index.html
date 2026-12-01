@@ -139,56 +139,56 @@
 
 <div class="post-list post engineering-post-list">
   
-    <a class="post-card post" href="/2026/11/27/pcie-dma-linux-api/">
+    <a class="post-card post" href="/2026/11/27/pcie-link-lane-ltssm/">
 <article class="md-text engineering-entry">
   <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
-  <h2 class="post-title">PCIe DMA 与 Linux DMA API：引擎、地址和缓存</h2>
-  <p class="engineering-excerpt">区分搬运引擎、总线主设备与 DMA API，解释 coherent、streaming、IOMMU 和数据所有权。</p>
+  <h2 class="post-title">Link、Lane 与 LTSSM：PCIe 链路怎样建立</h2>
+  <p class="engineering-excerpt">从时钟与复位走到 L0，串起速率、宽度协商、均衡和控制器观察点。</p>
   <div class="entry-meta"><span>2026-11-27</span></div>
 </article>
 </a>
   
-    <a class="post-card post" href="/2026/11/27/pcie-intx-msi-msix/">
+    <a class="post-card post" href="/2026/11/27/pcie-memory-tlp-completion/">
 <article class="md-text engineering-entry">
   <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
-  <h2 class="post-title">INTx、MSI 与 MSI-X：中断怎样沿 PCIe 到达 CPU</h2>
-  <p class="engineering-excerpt">从传统 IRQ 直觉出发，解释消息中断、Capability、Table、Mask 和 Linux 投递路径。</p>
+  <h2 class="post-title">Memory TLP 与 Completion：PCIe 怎样完成一次读写</h2>
+  <p class="engineering-excerpt">从 Posted Write 和 Non-Posted Read 出发，解释请求头、Byte Enable、Tag 与分段返回。</p>
   <div class="entry-meta"><span>2026-11-27</span></div>
 </article>
 </a>
   
-    <a class="post-card post" href="/2026/11/27/pcie-linux-function-driver/">
+    <a class="post-card post" href="/2026/11/27/pcie-message-atomic-prefix/">
 <article class="md-text engineering-entry">
   <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
-  <h2 class="post-title">Linux PCI 功能驱动：probe、MMIO 与生命周期</h2>
-  <p class="engineering-excerpt">把 enable、region claim、BAR mapping、BME、DMA、IRQ 和 remove 连成驱动主线。</p>
+  <h2 class="post-title">Message、AtomicOp 与 TLP Prefix：数据读写之外的 PCIe</h2>
+  <p class="engineering-excerpt">理解事件消息、原子事务及附加上下文，并核对路径和具体 IP 的支持条件。</p>
   <div class="entry-meta"><span>2026-11-27</span></div>
 </article>
 </a>
   
-    <a class="post-card post" href="/2026/11/27/pcie-linux-host-controller/">
+    <a class="post-card post" href="/2026/11/27/pcie-mps-mrrs-ordering/">
 <article class="md-text engineering-entry">
   <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
-  <h2 class="post-title">Linux Host、EPC 与 EPF：控制器驱动的职责边界</h2>
-  <p class="engineering-excerpt">从 Linux 的通用主桥和测试 EPF 入手，沿一笔 BAR 命令和返回中断，看清两侧四类驱动的分工。</p>
+  <h2 class="post-title">MPS、MRRS 与 Ordering：包长和顺序怎样影响性能</h2>
+  <p class="engineering-excerpt">把单包负载、读请求长度、Completion 边界、流控和事务顺序放在同一次传输中理解。</p>
   <div class="entry-meta"><span>2026-11-27</span></div>
 </article>
 </a>
   
-    <a class="post-card post" href="/2026/11/27/pcie-cadence-register-programming/">
+    <a class="post-card post" href="/2026/11/27/pcie-ntb-multi-host/">
 <article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">源码分析</span><span>PCIe</span></div>
-  <h2 class="post-title">读 Linux Cadence Endpoint 驱动：BAR、出站窗口和一笔 MSI</h2>
-  <p class="engineering-excerpt">从测试 Function 的 BAR 后端出发，沿 Endpoint Framework 追踪控制器如何接住主机写、访问主机内存和发出 MSI。</p>
+  <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
+  <h2 class="post-title">NTB 与多 Host：两棵 PCIe 树怎样通信</h2>
+  <p class="engineering-excerpt">通过窗口、地址翻译、doorbell 和 scratchpad，理解独立枚举域之间的数据交换。</p>
   <div class="entry-meta"><span>2026-11-27</span></div>
 </article>
 </a>
   
-    <a class="post-card post" href="/2026/11/27/pcie-reset-recovery/">
+    <a class="post-card post" href="/2026/11/27/pcie-tc-vc-qos-ptm-acs/">
 <article class="md-text engineering-entry">
   <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
-  <h2 class="post-title">Link Down、Hot Reset 与 FLR：恢复时该重建什么</h2>
-  <p class="engineering-excerpt">按复位作用域区分状态保留和恢复责任，解释为何不能对所有故障执行同一套初始化。</p>
+  <h2 class="post-title">TC、VC、PTM 与 ACS：分类、时钟和隔离各管什么</h2>
+  <p class="engineering-excerpt">把服务标签、缓冲资源、时间测量与访问控制拆开，核对 Capability 和实际构建配置。</p>
   <div class="entry-meta"><span>2026-11-27</span></div>
 </article>
 </a>

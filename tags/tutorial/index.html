@@ -66,7 +66,7 @@
 
 <widget class="widget-wrapper engineering-related">
   <div class="widget-header"><span class="name">最近发布</span></div>
-  <ul><li><a href="/2026/11/30/mctp-i3c-two-fragment-rx-recovery/">一条 65 字节 MCTP 消息，从尾片地址 NACK 到 Target 重组成功</a></li><li><a href="/2026/11/30/linux-riscv-aplic-imsic-uart-interrupt/">串口收到一个 A，Linux 怎么知道？</a></li><li><a href="/2026/11/30/zephyr-riscv-uart-interrupt-stack/">Zephyr 已经收到了 A，为什么按回车才回复？</a></li><li><a href="/2026/11/30/emmc-cqhci-doorbell-timeout/">加了打印，eMMC 写入怎么又通了？从 CQHCI 门铃追到完成中断</a></li><li><a href="/2026/11/30/spi-flash-read-path/">同一个 SPI 控制器，读 NOR 和 NAND 为什么要走两条路？</a></li><li><a href="/2026/11/30/agent-dma-exception-evidence/">DMA 用例停在 begin：让 AI 帮忙找出下一条证据</a></li></ul>
+  <ul><li><a href="/2026/12/01/hevc-output-buffer-return/">H.265 解码器为什么对同一帧连打两条归还告警？</a></li><li><a href="/2026/12/01/local-manual-knowledge-base/">手册进了知识库，还能顺着回答找回原图吗？</a></li><li><a href="/2026/12/01/cpu-gpu-clock-correlation/">CPU 用纳秒，GPU 用 tick，怎样把两段日志对到一起？</a></li><li><a href="/2026/12/01/usb-unplug-download-progress/">USB 线拔了，镜像下载的进度为什么还在涨？</a></li><li><a href="/2026/12/01/decodehub-spi-waveform-to-event/">逻辑分析仪凭什么把这八个沿读成 0x5A？</a></li><li><a href="/2026/11/30/mctp-i3c-two-fragment-rx-recovery/">一条 65 字节 MCTP 消息，从尾片地址 NACK 到 Target 重组成功</a></li></ul>
 </widget>
 <widget class="widget-wrapper engineering-utilities"><a href="/engineering/">工程记录</a><a href="/archives/">归档</a><a href="/tags/">标签</a></widget>
 </div>
@@ -99,6 +99,24 @@
   <section class="list-intro"><span class="eyebrow">标签</span><h1>tutorial</h1><p>在这里继续寻找相关的文章与实践记录。</p></section>
 
 <div class="post-list post engineering-post-list">
+  
+    <a class="post-card post" href="/2026/12/01/local-manual-knowledge-base/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">教程</span><span>工程实践</span></div>
+  <h2 class="post-title">手册进了知识库，还能顺着回答找回原图吗？</h2>
+  <p class="engineering-excerpt">用一页带接线示意的自制手册，在 kb-agent 里实测重复导入、丢图、引用回退，以及人工修订如何进入正式笔记。</p>
+  <div class="entry-meta"><span>2026-12-01</span></div>
+</article>
+</a>
+  
+    <a class="post-card post" href="/2026/12/01/cpu-gpu-clock-correlation/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">教程</span><span>GPU 通信</span></div>
+  <h2 class="post-title">CPU 用纳秒，GPU 用 tick，怎样把两段日志对到一起？</h2>
+  <p class="engineering-excerpt">从两次 CPU 读时钟夹住一次 GPU 计数器读取开始，手算任务提交到设备开始执行的间隔，并给这笔估计标出误差来源。</p>
+  <div class="entry-meta"><span>2026-12-01</span></div>
+</article>
+</a>
   
     <a class="post-card post" href="/2026/11/30/spi-flash-read-path/">
 <article class="md-text engineering-entry">
@@ -168,24 +186,6 @@
   <div class="entry-kicker"><span class="article-type">教程</span><span>MCTP 与 PLDM</span></div>
   <h2 class="post-title">从两端直连到多级桥接：六张图读懂 MCTP / PLDM 网络拓扑</h2>
   <p class="engineering-excerpt">用六幅拓扑图，从单 Host 单 Target、同总线多设备，逐步扩展到多接口、MCTP bridge、多级跨介质转发和独立 network，解释 EID、下一跳、地址池与 PLDM 终端的关系。</p>
-  <div class="entry-meta"><span>2026-11-27</span></div>
-</article>
-</a>
-  
-    <a class="post-card post" href="/2026/11/27/mctp-pldm-network-ids-packet-path/">
-<article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">教程</span><span>MCTP 与 PLDM</span></div>
-  <h2 class="post-title">I3C 上为什么会有网口：沿一笔 GetTID 理解 MCTP、PLDM 和五种 ID</h2>
-  <p class="engineering-excerpt">从 network ID、EID、PID、DA、TID 的来源讲起，沿一笔 PLDM GetTID 拆解 Host 与 Target 的路由、封装、PEC、IBI 和响应解析，附可切换路径的完整总图。</p>
-  <div class="entry-meta"><span>2026-11-27</span></div>
-</article>
-</a>
-  
-    <a class="post-card post" href="/2026/11/27/pcie-ari-sriov/">
-<article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
-  <h2 class="post-title">ARI 与 SR-IOV：从多 Function 到 PF、VF</h2>
-  <p class="engineering-excerpt">理解扩展 Function 编号、VF 资源分配与隔离，区分标准机制和平台启用条件。</p>
   <div class="entry-meta"><span>2026-11-27</span></div>
 </article>
 </a>

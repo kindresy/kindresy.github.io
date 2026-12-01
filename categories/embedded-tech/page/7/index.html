@@ -66,7 +66,7 @@
 
 <widget class="widget-wrapper engineering-related">
   <div class="widget-header"><span class="name">最近发布</span></div>
-  <ul><li><a href="/2026/11/30/mctp-i3c-two-fragment-rx-recovery/">一条 65 字节 MCTP 消息，从尾片地址 NACK 到 Target 重组成功</a></li><li><a href="/2026/11/30/linux-riscv-aplic-imsic-uart-interrupt/">串口收到一个 A，Linux 怎么知道？</a></li><li><a href="/2026/11/30/zephyr-riscv-uart-interrupt-stack/">Zephyr 已经收到了 A，为什么按回车才回复？</a></li><li><a href="/2026/11/30/emmc-cqhci-doorbell-timeout/">加了打印，eMMC 写入怎么又通了？从 CQHCI 门铃追到完成中断</a></li><li><a href="/2026/11/30/spi-flash-read-path/">同一个 SPI 控制器，读 NOR 和 NAND 为什么要走两条路？</a></li><li><a href="/2026/11/30/agent-dma-exception-evidence/">DMA 用例停在 begin：让 AI 帮忙找出下一条证据</a></li></ul>
+  <ul><li><a href="/2026/12/01/hevc-output-buffer-return/">H.265 解码器为什么对同一帧连打两条归还告警？</a></li><li><a href="/2026/12/01/local-manual-knowledge-base/">手册进了知识库，还能顺着回答找回原图吗？</a></li><li><a href="/2026/12/01/cpu-gpu-clock-correlation/">CPU 用纳秒，GPU 用 tick，怎样把两段日志对到一起？</a></li><li><a href="/2026/12/01/usb-unplug-download-progress/">USB 线拔了，镜像下载的进度为什么还在涨？</a></li><li><a href="/2026/12/01/decodehub-spi-waveform-to-event/">逻辑分析仪凭什么把这八个沿读成 0x5A？</a></li><li><a href="/2026/11/30/mctp-i3c-two-fragment-rx-recovery/">一条 65 字节 MCTP 消息，从尾片地址 NACK 到 Target 重组成功</a></li></ul>
 </widget>
 <widget class="widget-wrapper engineering-utilities"><a href="/engineering/">工程记录</a><a href="/archives/">归档</a><a href="/tags/">标签</a></widget>
 </div>
@@ -99,6 +99,43 @@
   <section class="list-intro"><span class="eyebrow">分类</span><h1>嵌入式开发</h1><p>在这里继续寻找相关的文章与实践记录。</p></section>
 
 <div class="post-list post engineering-post-list">
+  
+    <a class="post-card post" href="/2026/11/25/i3c-basic-spec/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">教程</span><span>I3C</span></div>
+  <h2 class="post-title">MIPI I3C Basic v1.1.1 组内分享</h2>
+  <p class="engineering-excerpt">从 SDR、动态地址和 CCC 开始，梳理 I3C 协议，并记录 AST2600 QEMU 与 Linux 驱动调试过程。</p>
+  <div class="entry-meta"><span>2026-11-25</span></div>
+</article>
+</a>
+  
+    <a class="post-card post" href="/2026/11/25/mctp-pldm-i3c-milestone-20261125/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">工程里程碑</span><span>MCTP 与 PLDM</span></div>
+  <h2 class="post-title">MCTP/PLDM over I3C 移植里程碑：HOST 已就绪，首包停在地址 NACK</h2>
+  <p class="engineering-excerpt">记录裸机端点独立移植包、i.MX93 slim 内核回移、上板部署和首笔 Get Endpoint ID 失败的全过程。当前枚举与驱动绑定通过，MCTP/PLDM 端到端尚未打通。</p>
+  <div class="entry-meta"><span>2026-11-25</span><span class="evidence-badge">阶段记录 · 首包地址 NACK</span></div>
+</article>
+</a>
+  
+    <a class="post-card post" href="/2026/03/25/pcie/pcie_software1/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
+  <h2 class="post-title">从枚举到交互：SoC PCIe RC 与 EP 的完整软件实战流程</h2>
+  <p class="engineering-excerpt">主机是一台 x86 服务器，插槽里有一张 AI 加速卡。卡上的 SoC 作为 Endpoint，既要向主机提供寄存器和队列，也要主动读写主机内存。一次完整启动里，能在 lspci 看到它、能读到设备版本号、能收到第一笔 DMA 完成通知，…</p>
+  <div class="entry-meta"><span>2026-03-25</span></div>
+</article>
+</a>
+  
+    <a class="post-card post" href="/2026/03/23/pcie/pcie_fw/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">源码分析</span><span>PCIe</span></div>
+  <h2 class="post-title">PCIe Endpoint 固件初始化实例</h2>
+  <p class="engineering-excerpt">pcie fw程序demo项目头文件名已脱敏，下面的 Current Proj_mcu.h 是占位名称，编译时需使用实际工程头文件。
+1234567891011121314151617181920212223242526272829303…</p>
+  <div class="entry-meta"><span>2026-03-23</span></div>
+</article>
+</a>
   
     <a class="post-card post" href="/2026/03/19/dma/linux_dma/">
 <article class="md-text engineering-entry">
@@ -161,28 +198,10 @@ NXP I2C 资源中心​I2C-bus官方主…</p>
 </article>
 </a>
   
-    <a class="post-card post" href="/2026/03/03/pcie/pcie_introduction/">
-<article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
-  <h2 class="post-title">PCIe 入门：拓扑、角色与三层协议</h2>
-  <p class="engineering-excerpt">从 PCI 的软件模型出发，理解 RC、Root Port、Endpoint、Switch，以及 Link、Lane 和三层协议。</p>
-  <div class="entry-meta"><span>2026-03-03</span></div>
-</article>
-</a>
-  
-    <a class="post-card post" href="/2026/03/02/mmc/sd_introduction/">
-<article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">教程</span><span>SD</span></div>
-  <h2 class="post-title">sd_introduction</h2>
-  <p class="engineering-excerpt">写在前面学习SD&amp;#x2F;SDIO&amp;#x2F;EMMC的第一步，首先是搞清楚他们之间的区别，摸清不同的技术路线之间的差异  SDIO 设备(WIFI, BT, GPS等)，SDCard和eMMc都挂在SDHCI控制器下, 三者都“共用同…</p>
-  <div class="entry-meta"><span>2026-03-02</span></div>
-</article>
-</a>
-  
 </div>
 
   <div class='paginator-wrap dis-select'>
-  <a class="extend prev" rel="prev" href="/categories/embedded-tech/page/6/"></a><a class="page-number" href="/categories/embedded-tech/">1</a><span class="space">&hellip;</span><a class="page-number" href="/categories/embedded-tech/page/5/">5</a><a class="page-number" href="/categories/embedded-tech/page/6/">6</a><span class="page-number current">7</span><span class="extend next" rel="next"></span>
+  <a class="extend prev" rel="prev" href="/categories/embedded-tech/page/6/"></a><a class="page-number" href="/categories/embedded-tech/">1</a><span class="space">&hellip;</span><a class="page-number" href="/categories/embedded-tech/page/5/">5</a><a class="page-number" href="/categories/embedded-tech/page/6/">6</a><span class="page-number current">7</span><a class="page-number" href="/categories/embedded-tech/page/8/">8</a><a class="extend next" rel="next" href="/categories/embedded-tech/page/8/"></a>
   </div>
 
 

@@ -66,7 +66,7 @@
 
 <widget class="widget-wrapper engineering-related">
   <div class="widget-header"><span class="name">最近发布</span></div>
-  <ul><li><a href="/2026/11/30/mctp-i3c-two-fragment-rx-recovery/">一条 65 字节 MCTP 消息，从尾片地址 NACK 到 Target 重组成功</a></li><li><a href="/2026/11/30/linux-riscv-aplic-imsic-uart-interrupt/">串口收到一个 A，Linux 怎么知道？</a></li><li><a href="/2026/11/30/zephyr-riscv-uart-interrupt-stack/">Zephyr 已经收到了 A，为什么按回车才回复？</a></li><li><a href="/2026/11/30/emmc-cqhci-doorbell-timeout/">加了打印，eMMC 写入怎么又通了？从 CQHCI 门铃追到完成中断</a></li><li><a href="/2026/11/30/spi-flash-read-path/">同一个 SPI 控制器，读 NOR 和 NAND 为什么要走两条路？</a></li><li><a href="/2026/11/30/agent-dma-exception-evidence/">DMA 用例停在 begin：让 AI 帮忙找出下一条证据</a></li></ul>
+  <ul><li><a href="/2026/12/01/hevc-output-buffer-return/">H.265 解码器为什么对同一帧连打两条归还告警？</a></li><li><a href="/2026/12/01/local-manual-knowledge-base/">手册进了知识库，还能顺着回答找回原图吗？</a></li><li><a href="/2026/12/01/cpu-gpu-clock-correlation/">CPU 用纳秒，GPU 用 tick，怎样把两段日志对到一起？</a></li><li><a href="/2026/12/01/usb-unplug-download-progress/">USB 线拔了，镜像下载的进度为什么还在涨？</a></li><li><a href="/2026/12/01/decodehub-spi-waveform-to-event/">逻辑分析仪凭什么把这八个沿读成 0x5A？</a></li><li><a href="/2026/11/30/mctp-i3c-two-fragment-rx-recovery/">一条 65 字节 MCTP 消息，从尾片地址 NACK 到 Target 重组成功</a></li></ul>
 </widget>
 <widget class="widget-wrapper engineering-utilities"><a href="/engineering/">工程记录</a><a href="/archives/">归档</a><a href="/tags/">标签</a></widget>
 </div>
@@ -95,6 +95,51 @@
 
 
 <div class="post-list post engineering-post-list">
+  
+    <a class="post-card post" href="/2026/11/27/pcie-error-model-aer/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
+  <h2 class="post-title">PCIe 错误与 AER：从事务失败到系统恢复</h2>
+  <p class="engineering-excerpt">区分链路、事务和设备错误，沿 Completion Status、Header Log 与恢复入口查找原因。</p>
+  <div class="entry-meta"><span>2026-11-27</span></div>
+</article>
+</a>
+  
+    <a class="post-card post" href="/2026/11/27/pcie-expansion-option-rom/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
+  <h2 class="post-title">Expansion ROM：驱动加载前，设备如何参与启动</h2>
+  <p class="engineering-excerpt">解释 ROM BAR、临时地址窗口、镜像读取与信任校验，区分标准机制和控制器实现。</p>
+  <div class="entry-meta"><span>2026-11-27</span></div>
+</article>
+</a>
+  
+    <a class="post-card post" href="/2026/11/27/pcie-hotplug-removal/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
+  <h2 class="post-title">PCIe 热插拔：有序移除与意外掉卡</h2>
+  <p class="engineering-excerpt">沿停止 I/O、断电、链路变化和恢复说明热插拔，区分正常操作与异步移除。</p>
+  <div class="entry-meta"><span>2026-11-27</span></div>
+</article>
+</a>
+  
+    <a class="post-card post" href="/2026/11/27/pcie-linux-pci-core/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
+  <h2 class="post-title">Linux PCI Core：从枚举到驱动绑定</h2>
+  <p class="engineering-excerpt">沿 pci_host_bridge、pci_bus 和 pci_dev 理解配置访问、资源分配与 driver binding。</p>
+  <div class="entry-meta"><span>2026-11-27</span></div>
+</article>
+</a>
+  
+    <a class="post-card post" href="/2026/11/27/pcie-ltr-obff/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
+  <h2 class="post-title">LTR 与 OBFF：设备和平台怎样协商省电时机</h2>
+  <p class="engineering-excerpt">解释可容忍延迟和集中访问提示，理解整条路径上的支持条件与策略边界。</p>
+  <div class="entry-meta"><span>2026-11-27</span></div>
+</article>
+</a>
   
     <a class="post-card post" href="/2026/11/27/pcie-power-aspm-pme/">
 <article class="md-text engineering-entry">
@@ -141,55 +186,10 @@
 </article>
 </a>
   
-    <a class="post-card post" href="/2026/11/25/i3c-target-study/">
-<article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">教程</span><span>I3C</span></div>
-  <h2 class="post-title">DWC MIPI I3C Target 开发学习文档</h2>
-  <p class="engineering-excerpt">对照 DWC Databook 学习 Target 的初始化、收发、中断、IBI、Hot-Join 和错误恢复。</p>
-  <div class="entry-meta"><span>2026-11-25</span></div>
-</article>
-</a>
-  
-    <a class="post-card post" href="/2026/11/25/i3c-linux-driver/">
-<article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">教程</span><span>I3C</span></div>
-  <h2 class="post-title">Linux I3C 驱动视角学习笔记</h2>
-  <p class="engineering-excerpt">把 I3C 协议动作对应到 Linux core、controller driver 和 device driver，梳理设备模型与常用 API。</p>
-  <div class="entry-meta"><span>2026-11-25</span></div>
-</article>
-</a>
-  
-    <a class="post-card post" href="/2026/11/25/i3c-basic-spec/">
-<article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">教程</span><span>I3C</span></div>
-  <h2 class="post-title">MIPI I3C Basic v1.1.1 组内分享</h2>
-  <p class="engineering-excerpt">从 SDR、动态地址和 CCC 开始，梳理 I3C 协议，并记录 AST2600 QEMU 与 Linux 驱动调试过程。</p>
-  <div class="entry-meta"><span>2026-11-25</span></div>
-</article>
-</a>
-  
-    <a class="post-card post" href="/2026/11/25/mctp-pldm-i3c-milestone-20261125/">
-<article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">工程里程碑</span><span>MCTP 与 PLDM</span></div>
-  <h2 class="post-title">MCTP/PLDM over I3C 移植里程碑：HOST 已就绪，首包停在地址 NACK</h2>
-  <p class="engineering-excerpt">记录裸机端点独立移植包、i.MX93 slim 内核回移、上板部署和首笔 Get Endpoint ID 失败的全过程。当前枚举与驱动绑定通过，MCTP/PLDM 端到端尚未打通。</p>
-  <div class="entry-meta"><span>2026-11-25</span><span class="evidence-badge">阶段记录 · 首包地址 NACK</span></div>
-</article>
-</a>
-  
-    <a class="post-card post" href="/2026/03/25/pcie/pcie_software1/">
-<article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
-  <h2 class="post-title">从枚举到交互：SoC PCIe RC 与 EP 的完整软件实战流程</h2>
-  <p class="engineering-excerpt">主机是一台 x86 服务器，插槽里有一张 AI 加速卡。卡上的 SoC 作为 Endpoint，既要向主机提供寄存器和队列，也要主动读写主机内存。一次完整启动里，能在 lspci 看到它、能读到设备版本号、能收到第一笔 DMA 完成通知，…</p>
-  <div class="entry-meta"><span>2026-03-25</span></div>
-</article>
-</a>
-  
 </div>
 
   <div class='paginator-wrap dis-select'>
-  <a class="extend prev" rel="prev" href="/page/5/"></a><a class="page-number" href="/">1</a><span class="space">&hellip;</span><a class="page-number" href="/page/4/">4</a><a class="page-number" href="/page/5/">5</a><span class="page-number current">6</span><a class="page-number" href="/page/7/">7</a><a class="page-number" href="/page/8/">8</a><a class="extend next" rel="next" href="/page/7/"></a>
+  <a class="extend prev" rel="prev" href="/page/5/"></a><a class="page-number" href="/">1</a><span class="space">&hellip;</span><a class="page-number" href="/page/4/">4</a><a class="page-number" href="/page/5/">5</a><span class="page-number current">6</span><a class="page-number" href="/page/7/">7</a><a class="page-number" href="/page/8/">8</a><a class="page-number" href="/page/9/">9</a><a class="extend next" rel="next" href="/page/7/"></a>
   </div>
 
 
