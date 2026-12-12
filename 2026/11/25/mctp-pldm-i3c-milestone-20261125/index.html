@@ -42,7 +42,7 @@
   
   
   
-  <meta name="keywords" content="baremetal,debugging,milestone,linux,i3c,mctp,pldm,bringup">
+  <meta name="keywords" content="baremetal,debugging,milestone,linux,mctp,pldm,i3c,bringup">
 
   <!-- feed -->
   
@@ -56,7 +56,7 @@
 
   
 
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Luyuan","sameAs":[]},"dateCreated":"2026-11-25T00:00:00+08:00","dateModified":"2026-11-27T14:04:58+08:00","datePublished":"2026-11-25T00:00:00+08:00","description":"今天把 MCTP&#x2F;PLDM 接到了一条已有回归基础的 I3C 链路上。i.MX93 已经启动新内核，能创建 AF_MCTP socket；Target 枚举成功，绑定了 mctp-i3c，mctpi3c0 也出来了。但第一条 Get Endpoint ID 没有拿到响应：HOST 向动态地址 0x44 发起 Private Write，在地址阶段遇到了 NACK。\n截至 2026-11-25 本轮记录结束，MCTP&#x2F;PLDM over I3C 尚未 bring-up 成功。 已完成的部署、离线测试和枚举各有证据；PEC、响应 IBI、Private Read、PLDM Base 以及真实传感器业务，还没有得到这套双端组合的联通结果。","headline":"MCTP/PLDM over I3C 移植里程碑：HOST 已就绪，首包停在地址 NACK","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.coffepattern.top/2026/11/25/mctp-pldm-i3c-milestone-20261125/"},"publisher":{"@type":"Organization","name":"Luyuan","sameAs":[]},"url":"https://www.coffepattern.top/2026/11/25/mctp-pldm-i3c-milestone-20261125/","keywords":"baremetal, debugging, milestone, linux, i3c, mctp, pldm, bringup","image":[]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Luyuan","sameAs":[]},"dateCreated":"2026-11-25T00:00:00+08:00","dateModified":"2026-11-27T14:04:58+08:00","datePublished":"2026-11-25T00:00:00+08:00","description":"今天把 MCTP&#x2F;PLDM 接到了一条已有回归基础的 I3C 链路上。i.MX93 已经启动新内核，能创建 AF_MCTP socket；Target 枚举成功，绑定了 mctp-i3c，mctpi3c0 也出来了。但第一条 Get Endpoint ID 没有拿到响应：HOST 向动态地址 0x44 发起 Private Write，在地址阶段遇到了 NACK。\n截至 2026-11-25 本轮记录结束，MCTP&#x2F;PLDM over I3C 尚未 bring-up 成功。 已完成的部署、离线测试和枚举各有证据；PEC、响应 IBI、Private Read、PLDM Base 以及真实传感器业务，还没有得到这套双端组合的联通结果。","headline":"MCTP/PLDM over I3C 移植里程碑：HOST 已就绪，首包停在地址 NACK","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.coffepattern.top/2026/11/25/mctp-pldm-i3c-milestone-20261125/"},"publisher":{"@type":"Organization","name":"Luyuan","sameAs":[]},"url":"https://www.coffepattern.top/2026/11/25/mctp-pldm-i3c-milestone-20261125/","keywords":"baremetal, debugging, milestone, linux, mctp, pldm, i3c, bringup","image":[]}</script>
   
 <!-- hexo injector head_end start --><link rel="stylesheet" href="/css/engineering.css?v=20261127-2"><!-- hexo injector head_end end --></head>
 <body>
@@ -93,6 +93,16 @@
       <li><a href="/2026/11/30/mctp-i3c-two-fragment-rx-recovery/">一条 65 字节 MCTP 消息，从尾片地址 NACK 到 Target 重组成功</a></li>
     
       <li><a href="/2026/11/27/mctp-pldm-porting-acceptance-testcases/">MCTP/PLDM 移植验收：Host 与 Target 的七项功能测试</a></li>
+    
+      <li><a href="/2026/12/12/pre-silicon-management-testcases/">cur-proj 硅前系统验证需求与用例 · MCTP / PLDM</a></li>
+    
+      <li><a href="/2026/12/12/accelerator-card-management-wiring/">cur-proj 算力卡与服务器 BMC 的带外管理硬件设计</a></li>
+    
+      <li><a href="/2026/12/12/mcu-spi-management-milestones/">MCU 模拟端与 SPI 管理适配 · 开发里程碑</a></li>
+    
+      <li><a href="/2026/12/12/imx93-dual-binding-management-stack/">i.MX93—cur-proj 双端 MCTP/PLDM 软件架构与实现说明</a></li>
+    
+      <li><a href="/2026/12/12/mcu-spi-management-development-brief/">内部 AI 开发提示词 · MCU 模拟端与 SPI 管理适配</a></li>
     
   </ol>
 </widget>
@@ -1221,7 +1231,7 @@ sequenceDiagram
 
 </div>
 
-<div class="related-wrap" id="read-next"><section class="body"><div class="item" id="prev"><div class="note">较新文章</div><a href="/2026/11/25/i3c-basic-spec/">MIPI I3C Basic v1.1.1 组内分享</a></div><div class="item" id="next"><div class="note">较早文章</div><a href="/2026/03/25/pcie/pcie_software1/">从枚举到交互：SoC PCIe RC 与 EP 的完整软件实战流程</a></div></section></div>
+<div class="related-wrap" id="read-next"><section class="body"><div class="item" id="prev"><div class="note">较新文章</div><a href="/2026/11/25/axidma-basics/">AXIDMA：从参数配置到数据校验</a></div><div class="item" id="next"><div class="note">较早文章</div><a href="/2026/11/25/i3c-controller-guide/">两根线，一笔事务：I3C 控制器学习手记</a></div></section></div>
 
 
 

@@ -42,7 +42,7 @@
   
   
   
-  <meta name="keywords" content="baremetal,debugging,milestone,linux,i3c,mctp,pldm,bringup">
+  <meta name="keywords" content="baremetal,debugging,milestone,linux,mctp,pldm,i3c,bringup">
 
   <!-- feed -->
   
@@ -56,7 +56,7 @@
 
   
 
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Luyuan","sameAs":[]},"dateCreated":"2026-11-26T19:00:00+08:00","dateModified":"2026-11-27T14:04:58+08:00","datePublished":"2026-11-26T19:00:00+08:00","description":"2026 年 11 月 26 日，MCTP&#x2F;PLDM over I3C 的基础查询终于有了端到端结果：3 项 MCTP Control、4 项 PLDM Base，共 7 项只读查询全部通过。 Host 能读到 Target 的 EID、TID、协议版本和命令位图，响应版本列表的 CRC32 也通过了校验。\n接着往包长边界走，新的问题出现了。Host 连续发送一条拆成两包的消息时，第一包 69 字节发送成功，第二包 6 字节在 0x44/W 地址阶段收到 NACK。两包之间留约 1 秒，Host 驱动又都报告发送成功；重新枚举后去掉间隔，第二包 NACK 再次出现。\n今天可以把“单包管理查询打通”记为一个里程碑。连续分包、Target 重组和满包响应还没有完成验收，接下来要盯的是第一包结束后，Target 怎样准备好接下一包。","headline":"I3C 回归里程碑：7 项管理查询通过，连续分包仍停在第二包 NACK","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.coffepattern.top/2026/11/26/i3c-mctp-regression-milestone-20261126/"},"publisher":{"@type":"Organization","name":"Luyuan","sameAs":[]},"url":"https://www.coffepattern.top/2026/11/26/i3c-mctp-regression-milestone-20261126/","keywords":"baremetal, debugging, milestone, linux, i3c, mctp, pldm, bringup","image":[]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Luyuan","sameAs":[]},"dateCreated":"2026-11-26T19:00:00+08:00","dateModified":"2026-11-27T14:04:58+08:00","datePublished":"2026-11-26T19:00:00+08:00","description":"2026 年 11 月 26 日，MCTP&#x2F;PLDM over I3C 的基础查询终于有了端到端结果：3 项 MCTP Control、4 项 PLDM Base，共 7 项只读查询全部通过。 Host 能读到 Target 的 EID、TID、协议版本和命令位图，响应版本列表的 CRC32 也通过了校验。\n接着往包长边界走，新的问题出现了。Host 连续发送一条拆成两包的消息时，第一包 69 字节发送成功，第二包 6 字节在 0x44/W 地址阶段收到 NACK。两包之间留约 1 秒，Host 驱动又都报告发送成功；重新枚举后去掉间隔，第二包 NACK 再次出现。\n今天可以把“单包管理查询打通”记为一个里程碑。连续分包、Target 重组和满包响应还没有完成验收，接下来要盯的是第一包结束后，Target 怎样准备好接下一包。","headline":"I3C 回归里程碑：7 项管理查询通过，连续分包仍停在第二包 NACK","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.coffepattern.top/2026/11/26/i3c-mctp-regression-milestone-20261126/"},"publisher":{"@type":"Organization","name":"Luyuan","sameAs":[]},"url":"https://www.coffepattern.top/2026/11/26/i3c-mctp-regression-milestone-20261126/","keywords":"baremetal, debugging, milestone, linux, mctp, pldm, i3c, bringup","image":[]}</script>
   
 <!-- hexo injector head_end start --><link rel="stylesheet" href="/css/engineering.css?v=20261127-2"><!-- hexo injector head_end end --></head>
 <body>
@@ -93,6 +93,16 @@
       <li><a href="/2026/11/30/mctp-i3c-two-fragment-rx-recovery/">一条 65 字节 MCTP 消息，从尾片地址 NACK 到 Target 重组成功</a></li>
     
       <li><a href="/2026/11/27/mctp-pldm-porting-acceptance-testcases/">MCTP/PLDM 移植验收：Host 与 Target 的七项功能测试</a></li>
+    
+      <li><a href="/2026/12/12/pre-silicon-management-testcases/">cur-proj 硅前系统验证需求与用例 · MCTP / PLDM</a></li>
+    
+      <li><a href="/2026/12/12/accelerator-card-management-wiring/">cur-proj 算力卡与服务器 BMC 的带外管理硬件设计</a></li>
+    
+      <li><a href="/2026/12/12/mcu-spi-management-milestones/">MCU 模拟端与 SPI 管理适配 · 开发里程碑</a></li>
+    
+      <li><a href="/2026/12/12/imx93-dual-binding-management-stack/">i.MX93—cur-proj 双端 MCTP/PLDM 软件架构与实现说明</a></li>
+    
+      <li><a href="/2026/12/12/mcu-spi-management-development-brief/">内部 AI 开发提示词 · MCU 模拟端与 SPI 管理适配</a></li>
     
   </ol>
 </widget>

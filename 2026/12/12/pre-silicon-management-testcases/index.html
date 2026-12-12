@@ -1,0 +1,1394 @@
+
+<!DOCTYPE html><html lang="zh-CN">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="hexo-theme" content="https://github.com/xaoxuu/hexo-theme-stellar/tree/1.33.1" theme-name="Stellar" theme-version="1.33.1">
+  
+  
+  <meta name="generator" content="Hexo 8.1.1">
+  <meta http-equiv='x-dns-prefetch-control' content='on' />
+  
+  <meta name="renderer" content="webkit">
+  <meta name="force-rendering" content="webkit">
+  <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
+  <meta name="HandheldFriendly" content="True" >
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000">
+  <meta name="theme-color" content="#f9fafb">
+  <title>cur-proj 硅前系统验证需求与用例 · MCTP / PLDM - 庐山东林的晚钟</title>
+
+  
+    <meta name="description" content="验证目标　从服务器 BMC 发起一笔真实的管理操作，证明它到达了正确的算力卡资源，cur-proj 看到的请求、产生的副作用、返回给请求方的结果三者一致。再在仲裁、背压、重启或链路中断时，证明系统仍能给出可信的结果并恢复服务。 两种装配要看到不同的证据。 R_LINK 贴装时，cur-proj 直接承担 MCTP 端点责任，重点看它能否同时服务 BMC 与板载 MCU。R_LINK 不贴装时，BM">
+<meta property="og:type" content="article">
+<meta property="og:title" content="cur-proj 硅前系统验证需求与用例 · MCTP &#x2F; PLDM">
+<meta property="og:url" content="https://www.coffepattern.top/2026/12/12/pre-silicon-management-testcases/">
+<meta property="og:site_name" content="庐山东林的晚钟">
+<meta property="og:description" content="验证目标　从服务器 BMC 发起一笔真实的管理操作，证明它到达了正确的算力卡资源，cur-proj 看到的请求、产生的副作用、返回给请求方的结果三者一致。再在仲裁、背压、重启或链路中断时，证明系统仍能给出可信的结果并恢复服务。 两种装配要看到不同的证据。 R_LINK 贴装时，cur-proj 直接承担 MCTP 端点责任，重点看它能否同时服务 BMC 与板载 MCU。R_LINK 不贴装时，BM">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-12T04:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-12T06:04:26.635Z">
+<meta property="article:author" content="Luyuan">
+<meta property="article:tag" content="mctp">
+<meta property="article:tag" content="pldm">
+<meta property="article:tag" content="smbus">
+<meta property="article:tag" content="tutorial">
+<meta name="twitter:card" content="summary">
+  
+  
+  
+  <meta name="keywords" content="tutorial,smbus,mctp,pldm">
+
+  <!-- feed -->
+  
+
+  <link rel="stylesheet" href="/css/main.css?v=1.33.1">
+
+
+  
+    <link rel="shortcut icon" href="/images/evening-bell.svg">
+  
+
+  
+
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Luyuan","sameAs":[]},"dateCreated":"2026-12-12T12:00:00+08:00","dateModified":"2026-12-12T14:04:26+08:00","datePublished":"2026-12-12T12:00:00+08:00","description":"","headline":"cur-proj 硅前系统验证需求与用例 · MCTP / PLDM","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.coffepattern.top/2026/12/12/pre-silicon-management-testcases/"},"publisher":{"@type":"Organization","name":"Luyuan","sameAs":[]},"url":"https://www.coffepattern.top/2026/12/12/pre-silicon-management-testcases/","keywords":"tutorial, smbus, mctp, pldm","image":[]}</script>
+  
+<!-- hexo injector head_end start --><link rel="stylesheet" href="/css/engineering.css?v=20261127-2"><!-- hexo injector head_end end --></head>
+<body>
+
+<div class="l_body content" id="start" layout="post" type="tech" ><aside class="l_left"><div class="sidebg"></div><div class="leftbar-container">
+
+
+<header class="header"><div class="logo-wrap"><a class="avatar" href="/about/"><div class="bg" style="opacity:0;background-image:url(https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/avatar/round/rainbow64@3x.webp);"></div><img no-lazy class="avatar" src="/images/water_lihu.png" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></a><a class="title" href="/"><div class="main">庐山东林的晚钟</div><div class="sub cap">协议、驱动与调试现场</div></a></div></header>
+
+<div class="nav-area">
+
+<nav class="menu dis-select"></nav>
+</div>
+<div class="widgets">
+<div class="search-wrapper" id="search-wrapper"><form class="search-form"><a class="search-button" onclick="document.getElementById(&quot;search-input&quot;).focus();"><svg t="1705074644177" viewBox="0 0 1025 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1560" width="200" height="200"><path d="M1008.839137 935.96571L792.364903 719.491476a56.783488 56.783488 0 0 0-80.152866 0 358.53545 358.53545 0 1 1 100.857314-335.166073 362.840335 362.840335 0 0 1-3.689902 170.145468 51.248635 51.248635 0 1 0 99.217358 26.444296 462.057693 462.057693 0 1 0-158.255785 242.303546l185.930047 185.725053a51.248635 51.248635 0 0 0 72.568068 0 51.248635 51.248635 0 0 0 0-72.978056z" p-id="1561"></path><path d="M616.479587 615.969233a50.428657 50.428657 0 0 0-61.498362-5.534852 174.655348 174.655348 0 0 1-177.525271 3.484907 49.403684 49.403684 0 0 0-58.833433 6.76482l-3.074918 2.869923a49.403684 49.403684 0 0 0 8.609771 78.10292 277.767601 277.767601 0 0 0 286.992355-5.739847 49.403684 49.403684 0 0 0 8.404776-76.667958z" p-id="1562"></path></svg></a><input type="text" class="search-input" id="search-input" placeholder="站内搜索"></form><div id="search-result"></div><div class="search-no-result">没有找到内容！</div></div>
+
+
+<widget class="widget-wrapper engineering-related">
+  <div class="widget-header"><span class="name">MCTP 与 PLDM · 阅读顺序</span></div>
+  <ol>
+    
+      <li><a href="/2026/11/27/mctp-pldm-network-ids-packet-path/">I3C 上为什么会有网口：沿一笔 GetTID 理解 MCTP、PLDM 和五种 ID</a></li>
+    
+      <li><a href="/2026/11/27/mctp-pldm-topologies-from-simple-to-complex/">从两端直连到多级桥接：六张图读懂 MCTP / PLDM 网络拓扑</a></li>
+    
+      <li><a href="/2026/11/27/mctp-pldm-porting-software-architecture/">MCTP/PLDM 移植后的双端软件架构：验收设计基线</a></li>
+    
+      <li><a href="/2026/11/27/mctp-pldm-linux-kernel-and-libraries/">从一笔 GetTID 读懂 AF_MCTP、libmctp 与 libpldm</a></li>
+    
+      <li><a href="/2026/11/25/mctp-pldm-i3c-milestone-20261125/">MCTP/PLDM over I3C 移植里程碑：HOST 已就绪，首包停在地址 NACK</a></li>
+    
+      <li><a href="/2026/11/26/i3c-mctp-regression-milestone-20261126/">I3C 回归里程碑：7 项管理查询通过，连续分包仍停在第二包 NACK</a></li>
+    
+      <li><a href="/2026/11/30/mctp-i3c-two-fragment-rx-recovery/">一条 65 字节 MCTP 消息，从尾片地址 NACK 到 Target 重组成功</a></li>
+    
+      <li><a href="/2026/11/27/mctp-pldm-porting-acceptance-testcases/">MCTP/PLDM 移植验收：Host 与 Target 的七项功能测试</a></li>
+    
+      <li><a href="/2026/12/12/pre-silicon-management-testcases/" aria-current="page">cur-proj 硅前系统验证需求与用例 · MCTP / PLDM</a></li>
+    
+      <li><a href="/2026/12/12/accelerator-card-management-wiring/">cur-proj 算力卡与服务器 BMC 的带外管理硬件设计</a></li>
+    
+      <li><a href="/2026/12/12/mcu-spi-management-milestones/">MCU 模拟端与 SPI 管理适配 · 开发里程碑</a></li>
+    
+      <li><a href="/2026/12/12/imx93-dual-binding-management-stack/">i.MX93—cur-proj 双端 MCTP/PLDM 软件架构与实现说明</a></li>
+    
+      <li><a href="/2026/12/12/mcu-spi-management-development-brief/">内部 AI 开发提示词 · MCU 模拟端与 SPI 管理适配</a></li>
+    
+  </ol>
+</widget>
+
+<widget class="widget-wrapper engineering-utilities"><a href="/categories/">所有专题</a><a href="/archives/">归档</a><a href="/tags/">标签</a></widget>
+</div>
+
+</div></aside><div class="l_main" id="main">
+
+
+
+
+
+<nav class="engineering-nav" aria-label="主导航">
+  
+    <a href="/">首页</a>
+  
+    <a href="/categories/">技术专题</a>
+  
+    <a href="/engineering/">工程记录</a>
+  
+    <a href="/categories/life-record/">生活</a>
+  
+    <a href="/about/">关于</a>
+  
+  <button type="button" data-site-search aria-label="打开站内搜索" title="搜索文章">
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+  </button>
+</nav>
+
+
+<div class="article banner top">
+  <div class="content">
+    <div class="top bread-nav footnote"><div class="left"><div class="flex-row" id="breadcrumb"><a class="cap breadcrumb" href="/">主页</a>
+<span class="sep"></span><a class="cap breadcrumb" href="/">文章</a><span class="sep"></span><a class="cap breadcrumb-link" href="/categories/embedded-tech/">嵌入式开发</a> <span class="sep"></span> <a class="cap breadcrumb-link" href="/categories/embedded-tech/mctp-pldm/">MCTP 与 PLDM</a> <span class="sep"></span> <a class="cap breadcrumb-link" href="/categories/embedded-tech/mctp-pldm/porting-regression/">移植与回归</a></div>
+<div class="engineering-dates">
+  <span>发布于 2026-12-12</span>
+  
+</div>
+</div></div>
+    
+    <div class="bottom only-title">
+      
+      <div class="text-area">
+        <h1 class="text title"><span>cur-proj 硅前系统验证需求与用例 · MCTP / PLDM</span></h1>
+        
+      </div>
+    </div>
+    
+  </div>
+  </div>
+
+  <div class="engineering-reading-tools">
+    <span>教程</span>
+    <button type="button" data-reading-width aria-pressed="false">宽屏阅读</button>
+  </div>
+
+<article class="md-text content"><p><strong>验证目标</strong>　从服务器 BMC 发起一笔真实的管理操作，证明它到达了正确的算力卡资源，cur-proj 看到的请求、产生的副作用、返回给请求方的结果三者一致。再在仲裁、背压、重启或链路中断时，证明系统仍能给出可信的结果并恢复服务。</p>
+<p><strong>两种装配要看到不同的证据。</strong> R_LINK 贴装时，cur-proj 直接承担 MCTP 端点责任，重点看它能否同时服务 BMC 与板载 MCU。R_LINK 不贴装时，BMC 只管理 GD32F527 这一个卡侧端点，cur-proj 的验收点转到 DIE0 的 SPI 从接口、GPIO 通知和芯片内部的执行结果。两种装配分别建模、分别出报告。</p>
+<p>本文是需求与测试设计。P0 是建议首轮必跑项，P1 是扩展覆盖，<strong>条件项</strong>要在对应产品能力或平台条件成立后执行。用例表里的数据、时限建议和地址示例用于建环境，产品承诺由项目评审确定。</p>
+<p><a href="#requirements">硬件与软件需求</a>　·　<a href="#case-a">R_LINK 贴装用例</a>　·　<a href="#case-b">R_LINK 不贴装用例</a>　·　<a href="#acceptance">执行与验收</a></p>
+<h2 id="1-一次典型的管理访问是怎样完成的"><a href="#1-一次典型的管理访问是怎样完成的" class="headerlink" title="1. 一次典型的管理访问是怎样完成的"></a>1. 一次典型的管理访问是怎样完成的</h2><p>以 BMC 查询芯片温度为例。它先在总线上找到管理端点，给端点分配或确认 EID，再询问对方能处理哪些 PLDM 命令。随后读取平台描述记录 PDR，从中找到温度传感器的 ID、类型和单位，最后拿这个 ID 发 <code>GetSensorReading</code>。所以，单看见 SMBus 上有 ACK，只证明某个地址得到了应答。要证明读到了 <strong>cur-proj 的温度</strong>，还要把端点身份、PDR、响应和芯片侧已知温度对上。<a target="_blank" rel="noopener" href="https://www.dmtf.org/sites/default/files/standards/documents/DSP0236_1.3.3.pdf">MCTP Base §8、§12</a> · <a target="_blank" rel="noopener" href="https://www.dmtf.org/sites/default/files/standards/documents/DSP0240_1.2.0.pdf">PLDM Base</a> · <a target="_blank" rel="noopener" href="https://www.dmtf.org/sites/default/files/standards/documents/DSP0248_1.3.0.pdf">平台监控规范 §18、§26、§28</a></p>
+<h3 id="1-1-典型命令、方向和有效载荷"><a href="#1-1-典型命令、方向和有效载荷" class="headerlink" title="1.1 典型命令、方向和有效载荷"></a>1.1 典型命令、方向和有效载荷</h3><p>下表是算力卡管理所用的命令族。固件应通过能力查询公布实际实现的类型、版本和命令位图。首轮建议实现 MCTP Control、PLDM Base 和一条真实传感器链路。执行器、事件、FRU 和固件更新按交付范围逐项开启。</p>
+<table>
+<thead>
+<tr>
+<th>使用场景</th>
+<th>发起方、对端与代表命令</th>
+<th>请求和响应里真正要核对的内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>找到端点，分配身份</td>
+<td>BMC Bus Owner → 卡侧端点，MCTP <code>Get Endpoint ID</code> (0x02)、<code>Set Endpoint ID</code> (0x01)</td>
+<td>按物理地址接触端点。Set 请求带操作和新 EID，应答中的 completion code、分配状态和实际 EID 分别检查。Get 再读回。<code>Get Endpoint UUID</code> (0x03) 按端点声明及绑定要求验证。</td>
+</tr>
+<tr>
+<td>发现协议能力</td>
+<td>请求方 → 端点，MCTP <code>Get MCTP Version Support</code> (0x04)、<code>Get Message Type Support</code> (0x05)</td>
+<td>按指定消息类型查版本。消息类型清单应包含实际可处理的 PLDM (0x01)。MCTP Control 自身用消息类型 0x00。</td>
+</tr>
+<tr>
+<td>初始化 PLDM</td>
+<td>BMC 初始化代理 → Terminus，PLDM Base (Type 0x00) <code>SetTID</code>、<code>GetTID</code>、<code>GetPLDMTypes</code>、<code>GetPLDMVersion</code>、<code>GetPLDMCommands</code></td>
+<td>TID 为 PLDM 管理实体标识。Types 返回类型位图，Version 可分段，Commands 以类型和版本为输入返回命令位图。选取置位命令实调，并对明确未实现的命令核对错误码。</td>
+</tr>
+<tr>
+<td>找到资源、解释读数</td>
+<td>BMC&#x2F;MCU → 提供资源的端点，Platform (Type 0x02) <code>GetPDRRepositoryInfo</code>、<code>GetPDR</code>、<code>GetSensorReading</code> (0x11)</td>
+<td><code>GetPDR</code> 有 recordHandle、dataTransferHandle、请求字节数等。返回记录、分段标志和后继句柄。读数请求带 16 位 sensorID 和 <code>rearmEventState</code>。应答包含完成码、数据宽度&#x2F;符号类型、运行及事件状态和原始读数，单位与换算依据相应 PDR。</td>
+</tr>
+<tr>
+<td>修改资源</td>
+<td>经授权的管理方 → 资源端点，<code>SetNumericEffecterValue</code> &#x2F; <code>GetNumericEffecterValue</code>，或状态型 effecter 命令</td>
+<td>用 effecterID、编码宽度和值定位操作。检查允许范围、执行结果、pending&#x2F;present 状态与实际寄存器变化。有副作用的读也在权限表里，例如 <code>GetSensorReading(rearm=true)</code> 可重新武装事件状态。</td>
+</tr>
+<tr>
+<td>主动上报</td>
+<td>配置方 → 事件源 <code>SetEventReceiver</code>。事件源 → 接收方 <code>PlatformEventMessage</code>。接收方返回响应</td>
+<td>配置接收地址与事件方式。上报载荷有格式版本、源 TID、eventClass 和事件数据。传感器事件可进一步核对 sensorID 和状态。此时事件源是 PLDM Requester。外部接收方及确认&#x2F;重试策略按项目定义。</td>
+</tr>
+<tr>
+<td>盘点卡信息（条件）</td>
+<td>BMC → FRU 服务（Type 0x04），<code>GetFRURecordTableMetadata</code>、<code>GetFRURecordTable</code></td>
+<td>元数据给出表长度、记录数量和整表校验信息。按分段取得记录，解析产品配置的部件号等字段，并核对整表校验。</td>
+</tr>
+<tr>
+<td>固件维护（条件）</td>
+<td>Update Agent（UA，通常 BMC）→ Firmware Device（FD）<code>RequestUpdate</code>、<code>PassComponentTable</code>、<code>UpdateComponent</code>。<strong>FD → UA</strong> <code>RequestFirmwareData</code></td>
+<td>FD 用组件内 <code>offset</code>、<code>length</code> 拉取镜像。FD 向 UA 报 <code>TransferComplete</code>、<code>VerifyComplete</code>、<code>ApplyComplete</code>。UA 按能力发 <code>ActivateFirmware</code> 或取消。转移完成、校验成功和新版本生效分别验收。</td>
+</tr>
+</tbody></table>
+<p>命令编码和字段的基线采用发布版规范，逐命令按所选版本核对。PLDM 报文通过 MCTP 承载，普通 PLDM 请求头含 Instance ID、Type、Command。目的端点由 MCTP EID 指定，TID 在 <code>GetTID</code>、平台事件等规定它的字段中出现。<a target="_blank" rel="noopener" href="https://www.dmtf.org/sites/default/files/standards/documents/DSP0236_1.3.3.pdf#page=67">MCTP Control §12</a> · <a target="_blank" rel="noopener" href="https://www.dmtf.org/sites/default/files/standards/documents/DSP0240_1.2.0.pdf">PLDM Base</a> · <a target="_blank" rel="noopener" href="https://www.dmtf.org/sites/default/files/standards/documents/DSP0241_1.0.0.pdf#page=8">PLDM over MCTP §6–7</a> · <a target="_blank" rel="noopener" href="https://www.dmtf.org/sites/default/files/standards/documents/DSP0248_1.3.0.pdf">平台监控与控制</a> · <a target="_blank" rel="noopener" href="https://www.dmtf.org/sites/default/files/standards/documents/DSP0257_2.0.0.pdf">FRU §13</a> · <a target="_blank" rel="noopener" href="https://www.dmtf.org/sites/default/files/standards/documents/DSP0267_1.3.0.pdf">固件更新 §12</a></p>
+<h3 id="1-2-用一笔可手算的报文贯穿驱动与应用"><a href="#1-2-用一笔可手算的报文贯穿驱动与应用" class="headerlink" title="1.2 用一笔可手算的报文贯穿驱动与应用"></a>1.2 用一笔可手算的报文贯穿驱动与应用</h3><p>贴装场景举例，BMC EID <code>0x08</code> 查询 cur-proj EID <code>0x21</code> 的示例传感器 <code>0x1234</code>，普通读取，Tag&#x3D;3，PLDM Instance ID&#x3D;5。下面从 <strong>MCTP 传输头</strong>开始，空格分隔字节，竖线分隔字段。外层地址、绑定头、PEC 均另计。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">01 21 08 CB | 01 | 85 02 11 | 34 12 00</span><br><span class="line">MCTP 传输头   类型   PLDM 请求头   SensorID（小端）及 rearm=false</span><br></pre></td></tr></table></figure>
+
+<p><code>CB</code> 表示首尾同包、SEQ&#x3D;0、Tag Owner&#x3D;1、Tag&#x3D;3。响应的目的和源 EID 互换，Tag 仍为 3、TO&#x3D;0。PLDM 保持 IID&#x3D;5、Type&#x3D;2、Command&#x3D;0x11，清请求位，随后给出 completion code 和成功或错误载荷。成功向量由测试台预置芯片温度原始值，独立参考模型按 PDR 换算。代理模式对 BMC 的目的 EID 改为 <code>0x20</code>，sensorID 取 MCU 对外 PDR 公布的值，再沿 MCU 的映射表找到 cur-proj 资源。<a target="_blank" rel="noopener" href="https://www.dmtf.org/sites/default/files/standards/documents/DSP0241_1.0.0.pdf#page=8">PLDM 消息封装</a> · <a target="_blank" rel="noopener" href="https://www.dmtf.org/sites/default/files/standards/documents/DSP0248_1.3.0.pdf">GetSensorReading §18.2</a> · <a target="_blank" rel="noopener" href="https://github.com/openbmc/libpldm/blob/main/include/libpldm/platform.h">OpenBMC 字段定义</a></p>
+<p>例如给测试传感器设定 <code>sint16</code>、线性换算每计数 0.25 °C、零偏移，将芯片原始寄存器置为 <code>−8</code>。返回的 <code>presentReading</code> 两个字节应为 <code>F8 FF</code>，应用换算结果应为 <code>−2 °C</code>。这一个向量可同时抓出字节序、符号扩展和 PDR 分辨率三类错误。</p>
+<table>
+<thead>
+<tr>
+<th>承载</th>
+<th>在线上应该看见什么</th>
+<th>对 cur-proj 硅前的含义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>MCTP over SMBus</td>
+<td><code>目的7位地址/W → 0x0F → Byte Count → 源地址字段 → MCTP包 → PEC</code>。例中 Byte Count&#x3D;1+4+7&#x3D;12。响应由响应方重新取得总线，向请求方物理地址做另一笔 Master Block Write。</td>
+<td>每个直接端点都要能接收寻址写、发起主写并处理仲裁。用普通寄存器式 Write-then-Read 探活不能覆盖真实回包。长度也要越过常见的 32 B SMBus 软件 API 上限。</td>
+</tr>
+<tr>
+<td>MCTP over I3C</td>
+<td>Controller 分配动态地址（DA）后以 Private Write 下发。标准 IBI 路线由 Target 排好 TX 包，经 IBI 通知（MDB&#x3D;<code>0xAE</code>），Controller 再 Private Read。每笔 MCTP 数据传输校验 PEC。</td>
+<td>观察 DA、RX&#x2F;TX 队列、IBI、实际读取长度及回收顺序。DSP0233 同时要求 Target 支持 IBI 和轮询取包，轮询子项用支持它的 Controller&#x2F;BFM，单列结果。</td>
+</tr>
+<tr>
+<td>MCU 私有 SPI + GPIO</td>
+<td>仅 R_LINK 不贴装时使用。GD32F527 做 SPIM，cur-proj DIE0 做 SPIS。CS&#x2F;SCLK 来自 MCU。cur-proj 的 GPIO 表示有数据待取，MCU 启动 SPI 取数。</td>
+<td>在 CS 窗口检查完整帧、寄存器提交和数据可见性。GPIO 与外侧 PLDM 事件是两次独立交互，事件内容和交付确认分别观测。</td>
+</tr>
+</tbody></table>
+<p><strong>两个容易混淆的 69 B。</strong> 以 64 B MCTP 包载荷为基准，SMBus 的 <strong>Byte Count&#x3D;69</strong>，计入源地址字段和 4 B MCTP 头，不计 PEC。I3C 的 <strong>数据阶段&#x3D;69 B</strong>，计入 4 B MCTP 头、64 B 载荷和 1 B PEC，不计总线地址阶段。MCTP 消息类型字节只出现在消息开头，占首包载荷。续片直接承接消息数据。后文长度均标明计数层级。<a target="_blank" rel="noopener" href="https://www.dmtf.org/sites/default/files/standards/documents/DSP0237_1.2.0.pdf#page=12">SMBus 绑定 §6、表 2</a> · <a target="_blank" rel="noopener" href="https://www.dmtf.org/sites/default/files/standards/documents/DSP0233_1.0.1.pdf#page=27">I3C 绑定 §5.2、§5.4.2</a></p>
+<h3 id="1-3-“断了以后从哪里继续”要分层判定"><a href="#1-3-“断了以后从哪里继续”要分层判定" class="headerlink" title="1.3 “断了以后从哪里继续”要分层判定"></a>1.3 “断了以后从哪里继续”要分层判定</h3><table>
+<thead>
+<tr>
+<th>中断发生的位置</th>
+<th>恢复语义</th>
+<th>用什么证据判通过</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>一条 MCTP 消息丢了中片或尾片</td>
+<td>用 SOM&#x2F;EOM、2 位 SEQ 模 4、源&#x2F;目的 EID 和 TO&#x2F;Tag 识别组包。错误序列或超时按协议及栈策略处置。超时后需要时由上层重新发完整请求。MCTP Control 命令本身使用单包。</td>
+<td>残包未交付业务。新首片能开始新消息。超时后上下文回收到基线。重发的完整消息内容逐字节正确。</td>
+</tr>
+<tr>
+<td>I3C 读某个待发包时提前结束</td>
+<td>若 Controller 在取完该包 PEC 前结束读取，Target 保留整个待发包，按绑定从包头重发。IBI 启用时按绑定重新通知。</td>
+<td>比较两次读出的共同前缀。第二次完整取到正确 PEC 后才允许消费该包，后续包顺序正确。</td>
+</tr>
+<tr>
+<td>PLDM <code>GetPDR</code> 分段</td>
+<td><code>nextDataTransferHandle</code> 续取同一条记录的下一段。<code>nextRecordHandle</code> 定位下一条记录。记录变更或句柄失效应走命令定义的错误&#x2F;重新读取流程。</td>
+<td>对稳定记录拼接后与 PDR 原始字节一致。跨代记录不能拼在一起。按该命令的 transferFlag 检查末段校验字段。</td>
+</tr>
+<tr>
+<td>固件传输中断或设备掉电</td>
+<td>同一更新会话中，FD 可按 offset&#x2F;length 重取某段。复位后能否从已写位置继续，取决于产品持久化契约。首版若仅支持重新开始，就验安全退出、重启更新及可恢复镜像。</td>
+<td>对宣称跨复位续传的方案，核对镜像身份、组件、已校验块、提交边界和整镜像摘要。换包、损坏记录或未提交块必须走规定的回退路径。</td>
+</tr>
+</tbody></table>
+<p>这些机制分属不同状态机。尤其是 FW 更新，读到最后一个字节不等于可以启动该镜像。<a target="_blank" rel="noopener" href="https://www.dmtf.org/sites/default/files/standards/documents/DSP0236_1.3.3.pdf">MCTP Base §8.7–8.9、§11.6</a> · <a target="_blank" rel="noopener" href="https://www.dmtf.org/sites/default/files/standards/documents/DSP0233_1.0.1.pdf#page=22">I3C 提前终止读取 §5.2.2.7</a> · <a target="_blank" rel="noopener" href="https://www.dmtf.org/sites/default/files/standards/documents/DSP0248_1.3.0.pdf">GetPDR §26.2</a> · <a target="_blank" rel="noopener" href="https://www.dmtf.org/sites/default/files/standards/documents/DSP0267_1.3.0.pdf">固件更新状态及恢复范围</a></p>
+<h2 id="2-系统边界与开源验证环境"><a href="#2-系统边界与开源验证环境" class="headerlink" title="2. 系统边界与开源验证环境"></a>2. 系统边界与开源验证环境</h2><p>服务器 BMC 负责整机策略、按需查询和协调维护，板载 GD32F527 负责持续监控。cur-proj 的对外管理接口位于 DIE0。若业务暴露 DIE1 的遥测，可用不同资源 ID 验资源映射，拓扑仍使用同一个芯片管理端点。下列 EID&#x2F;TID 都是既有设计的<strong>示例分配</strong>，驱动和 testcase 应从本轮发现结果取值。</p>
+<table>
+<thead>
+<tr>
+<th>装配</th>
+<th>端点、身份与发起关系</th>
+<th>测试台接线与探针</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>R_LINK 贴装 · 共享 SMBus</td>
+<td>BMC 为 Bus Owner 和 PLDM 初始化代理，EID <code>0x08</code>，自身 TID 依服务器配置。BMC 分别分配&#x2F;确认 MCU <code>0x20 / TID 0x01</code> 和 cur-proj <code>0x21 / TID 0x02</code>。运行时 BMC↔MCU 查卡、BMC↔cur-proj 查芯片、MCU↔cur-proj 主动监控。</td>
+<td>cur-proj 共用外口经电平转换和 R_LINK 接主干，MCU 在 BMC 一侧接主干。两端 SMBus 分支各自经过 50 ns 滤波，cur-proj I3C 旁路该滤波。分别观察各节点输出使能、地址 ACK、仲裁及芯片寄存器。SPI&#x2F;GPIO 管理路径保持空闲。</td>
+</tr>
+<tr>
+<td>R_LINK 不贴装 · MCU 管理代理</td>
+<td>BMC 只分配&#x2F;确认 MCU <code>0x20 / TID 0x01</code>。BMC 与 MCU 通过 SMBus 运行 MCTP&#x2F;PLDM。MCU 终止请求、自行读取缓存或转换为卡内 SPI 操作。cur-proj 对服务器没有独立 EID&#x2F;TID。</td>
+<td>R_LINK 在模型和板卡装配中均开路，无 MUX。GD32F527 SPIM↔DIE0 SPIS，DIE0 GPIO OUT→MCU IRQ IN。同步采外部 SMBus 和内部 CS&#x2F;SCLK&#x2F;MOSI&#x2F;MISO&#x2F;GPIO，再与芯片服务日志关联。</td>
+</tr>
+</tbody></table>
+<p><strong>I3C 单列一组绑定测试。</strong> 贴装时可让 I3C Controller 对 cur-proj 的 I3C Target 跑独立剖面。进入前先确认板级上拉、电平转换、开漏&#x2F;推挽路径及遗留器件兼容性，MCU 停止主动占线。若实际板型不支持这个组合，直接在 cur-proj 引脚侧用 I3C BFM 跑，并标为 IP&#x2F;绑定覆盖。R_LINK 不贴装时，BMC 到卡的产品流量只会到 MCU。GD32F527 公开资料列出 I²C&#x2F;SMBus、SPI。本文不给它分配 I3C Controller&#x2F;Target 角色。<a target="_blank" rel="noopener" href="https://www.dmtf.org/sites/default/files/standards/documents/DSP0233_1.0.1.pdf">I3C 绑定</a> · <a target="_blank" rel="noopener" href="https://www.gigadevice.com/product/mcu/high-performance-mcus/gd32f5xx-series/gd32f527">GD32F527 产品与数据手册</a></p>
+<h3 id="2-1-哪些开源组件可以直接用"><a href="#2-1-哪些开源组件可以直接用" class="headerlink" title="2.1 哪些开源组件可以直接用"></a>2.1 哪些开源组件可以直接用</h3><table>
+<thead>
+<tr>
+<th>位置</th>
+<th>可复用资源</th>
+<th>在本项目中怎么用，以及要补什么</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>Linux BMC 或等价 Linux 主机</td>
+<td>内核 AF_MCTP、<code>mctp-i2c</code>、<code>mctp-i3c</code>，CodeConstruct <code>mctp</code> &#x2F; <code>mctpd</code></td>
+<td>正常流量走实际 socket、路由、邻居和设备驱动。<code>mctpd</code> 可承担 Bus Owner 动态分配 EID，PLDM 初始化服务另行处理 TID。SMBus 适配器须具备本地 Target 收包和主动主写能力。验证坏 PEC、地址阶段或乱序时，在绑定以下用可控 BFM 注入。 <a target="_blank" rel="noopener" href="https://docs.kernel.org/networking/mctp.html">内核接口</a> · <a target="_blank" rel="noopener" href="https://github.com/torvalds/linux/blob/master/drivers/net/mctp/mctp-i2c.c">SMBus 驱动</a> · <a target="_blank" rel="noopener" href="https://github.com/torvalds/linux/blob/master/drivers/net/mctp/mctp-i3c.c">I3C 驱动</a> · <a target="_blank" rel="noopener" href="https://github.com/CodeConstruct/mctp">mctp 工具</a></td>
+</tr>
+<tr>
+<td>BMC 管理应用</td>
+<td>OpenBMC <code>pldm</code>、<code>pldmtool</code>、<code>libpldm</code></td>
+<td>用 pldmtool 做发现和业务读取，用独立参考数据校验响应。例中的 EID 分配就绪后，<code>pldmtool base GetPLDMTypes -m 33</code> 应命中贴装的 cur-proj，<code>pldmtool base GetTID -m 32</code> 应命中两种模式的 MCU。保存 CLI 输出及底层报文。 <a target="_blank" rel="noopener" href="https://github.com/openbmc/pldm">pldm 服务</a> · <a target="_blank" rel="noopener" href="https://github.com/openbmc/pldm/blob/master/pldmtool/README.md">pldmtool 用法</a></td>
+</tr>
+<tr>
+<td>cur-proj 固件与 MCU 固件</td>
+<td><code>libmctp</code> 和 <code>libpldm</code> 的传输核心、消息编解码及项目已有裸机包</td>
+<td>cur-proj 补绑定 HAL、缓冲区寿命和真实资源后端。GD32F527 补 SMBus 主写&#x2F;Target 收包、SPI 主机、GPIO IRQ、代理映射及任务调度。Linux 用户态守护进程留在 BMC。共用编解码器之外，保留独立手算向量与引脚检查。 <a target="_blank" rel="noopener" href="https://github.com/openbmc/libmctp">libmctp</a> · <a target="_blank" rel="noopener" href="https://github.com/openbmc/libpldm">libpldm</a></td>
+</tr>
+<tr>
+<td>工业应用参照</td>
+<td>AMD Alveo 卡侧 Satellite Controller</td>
+<td>其遥测文档展示 SC 保存最新读数，BMC 通过 PLDM PDR&#x2F;传感器命令访问。可用这个公开流程设计“芯片值已变、MCU 快照尚未刷新”的测试。具体芯片间 SPI 帧沿用本项目定义。 <a target="_blank" rel="noopener" href="https://xilinx.github.io/Alveo-Cards/master/management-specification/pldm-t2-telemetry.html">Alveo 遥测</a></td>
+</tr>
+</tbody></table>
+<p><strong>GD32F527 的先决条件。</strong> 厂商把 I2C0&#x2F;1&#x2F;2 和 I2C3&#x2F;4&#x2F;5 分开描述，主从、多主和 PEC 有硬件依据，实例的速率与寄存器配置不同。先按料号封装、原理图和固件选定外设，做一轮示波&#x2F;逻辑分析仪记录，确认本地 7 位地址应答、超过 32 B 的 Block Write、有效 PEC、丢仲裁后能立即接收发给自己的写。测到这四项，再把真实 MCU 接入 cur-proj 联调。数字仿真可先用实现相同事务的模型。<a target="_blank" rel="noopener" href="https://www.gd32mcu.com/data/documents/userManual/GD32F527xx_User_Manual_Rev1.5.pdf#page=667">GD32F527 手册 §24.1</a> · <a target="_blank" rel="noopener" href="https://www.gd32mcu.com/data/documents/userManual/GD32F527xx_User_Manual_Rev1.5.pdf#page=696">§24.2</a></p>
+<p><strong>已有工程起点。</strong> 相邻工程有裸机端点包，已记录 MCTP Control、PLDM Base、PEC 等内存测试与 RISC-V 编译，PDR、传感器、事件及板级适配需要另外接入。另有 i.MX93 I3C Host 工具链可复用。历史 <code>212614</code> 轮记录了 69 B+6 B 两个 I3C 数据包、Target 软件 PEC 和 65 B 消息重组，并命中“数据先到、描述晚到”的等待分支。该消息类型为 <code>0x7E</code>，当轮未逐字节比对完整载荷，也未产生 PLDM 响应。A12&#x2F;A13 分别补数据与回程。历史阈值字段 5&#x2F;4 对应的 64&#x2F;32 字空位语义仅作为该 IP 版本的回归线索，执行时读取实际寄存器配置。《端点包及功能边界》 · 《离线验证记录》 · 《历史异常现场》 · 《后续双端记录，第 11–13 节》</p>
+<h3 id="2-2-硅前环境如何搭起来"><a href="#2-2-硅前环境如何搭起来" class="headerlink" title="2.2 硅前环境如何搭起来"></a>2.2 硅前环境如何搭起来</h3><table>
+<thead>
+<tr>
+<th>层次</th>
+<th>实现和职责</th>
+<th>能给出的证据</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>软件参考环境</td>
+<td>Linux BMC 运行实际管理客户端，端点用内存传输。使用可预测温度寄存器、事件计数器和带提交计数的测试执行器。</td>
+<td>快速检验报文、PDR 字典、错误码及状态机。固定黄金向量与预期结果来自测试数据，独立于端点编码库。</td>
+</tr>
+<tr>
+<td>RTL 仿真</td>
+<td>DUT 为 cur-proj 管理域、两类总线 IP、DIE0 SPIS&#x2F;GPIO 和目标固件。外部用 BMC&#x2F;MCU 总线功能模型（BFM）及被动 monitor，以开漏线解析多主仲裁。用两份装配参数产生实际连通或开路的网表。</td>
+<td>在引脚、FIFO、描述符、IRQ、驱动和资源提交点对时。能定点制造 NACK、坏 PEC、短读、总线竞争、复位等时序。仿真中注入的数字毛刺只证明数字滤波逻辑。</td>
+</tr>
+<tr>
+<td>硬件仿真器 &#x2F; FPGA 原型</td>
+<td>承载 cur-proj RTL 与目标固件，接 Linux 主机。有条件时让真实 GD32F527 执行板级固件。无法接真 MCU 的用例，记录使用的模型及其能力。</td>
+<td>真实软件互通、长时间运行、吞吐与恢复。记录时钟比和总线速率，区分 DUT 周期、线上事务时间、主机墙钟。电平转换、边沿和板级信号裕量留给原型&#x2F;板测。</td>
+</tr>
+</tbody></table>
+<p><a id="requirements"></a></p>
+<h2 id="3-硬件与系统软件需求"><a href="#3-硬件与系统软件需求" class="headerlink" title="3. 硬件与系统软件需求"></a>3. 硬件与系统软件需求</h2><p>IP 基本功能作为入场条件。SMBus 先由 BFM 对 cur-proj 分别跑主发、目标收、地址不匹配、ACK&#x2F;NACK、START&#x2F;STOP、所支持的时钟拉伸与超时，再做多主仲裁。I3C 先完成 DAA、所需 CCC、SDR Private Write&#x2F;Read、IBI 使能&#x2F;禁能和复位重入。两者都做窄&#x2F;宽访问、FIFO 空满和 IRQ 清除。SPI 从机用已知字节序列验证 CS 边界及收发时序。进入系统级后让目标固件、真实协议报文与业务后端一起工作，保留 IP 层探针以便定位失败。</p>
+<table>
+<thead>
+<tr>
+<th>类别</th>
+<th>待实现或考察的行为</th>
+<th>可观测量与判定依据</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>H1 · 引脚与绑定</td>
+<td>cur-proj SMBus 能做主写和 Target 接收。I3C 支持发现&#x2F;动态地址、Private Write&#x2F;Read、IBI 与轮询取包、收发长度及 PEC。检查共用外口路由、50 ns 滤波分支、复位后首事务。</td>
+<td>抓 SCL&#x2F;SDA 的驱动方和模式、地址和 ACK、START&#x2F;STOP、IBI&#x2F;读回及链路错误计数。共享监听阶段单独记录，选路后的业务事务由目标 IP 应答和上送。门限附近按时钟相位与 IP 规格容差扫描。</td>
+</tr>
+<tr>
+<td>H2 · 队列与驱动</td>
+<td>分别验证 RX&#x2F;TX FIFO、描述符与数据异步到达、阈值、IRQ 屏蔽&#x2F;再开、PIO。产品使用 DMA 时另验缓冲区边界、所有权及完成顺序。</td>
+<td>记录水位、读写字节、描述符出队、丢包原因、中断&#x2F;完成次数。待发缓冲保留到真实传输完成，错误退出后能接下一条合法命令。</td>
+</tr>
+<tr>
+<td>H3 · 芯片资源及卡内引脚</td>
+<td>建独立资源模型，对温度、锁存告警、执行器提交和复位域设已知值。SPI 帧边界、GPIO 通知、读清&#x2F;ACK 时机可观测。</td>
+<td>用内部寄存器回读、事件序号&#x2F;产生计数、执行脉冲计数核对外部结果。探针读带副作用的寄存器时使用旁路镜像，避免改变现场。</td>
+</tr>
+<tr>
+<td>S1 · 端点和绑定层</td>
+<td>管理物理地址与 EID 映射、分片重组、每包 PEC、并发事务、错误计数和资源上限。绑定层明确由硬件还是软件生成&#x2F;剥离 PEC。</td>
+<td>每包记录端点、SOM&#x2F;EOM&#x2F;SEQ&#x2F;TO&#x2F;Tag、长度。分源跟踪组包，检查字节和上下文回收。错误包不进 PLDM。</td>
+</tr>
+<tr>
+<td>S2 · 业务和并发</td>
+<td>固件维护 PDR&#x2F;传感器和 effecter 后端、命令能力表、有副作用操作所有权。BMC 负责策略，MCU 独立定时监控。</td>
+<td>每笔业务关联对端 EID、PLDM Type&#x2F;Command&#x2F;IID 和 MCTP 会话。响应回正确请求方。普通读与 rearm&#x2F;清除分开授权。EID 仅用于寻址，权限依据平台约定。</td>
+</tr>
+<tr>
+<td>S3 · GD32F527 代理</td>
+<td>对外终止 PLDM，对内执行 SPI。为每个资源定义来源、单位、缓存时效、强制刷新条件，以及离线&#x2F;忙&#x2F;过期的对外表示。</td>
+<td>MCU 日志把外部请求关联到缓存代次或 SPI 操作 ID。GPIO 到达后排队、读数、提交缓存、对外发事件各有证据。</td>
+</tr>
+<tr>
+<td>S4 · 恢复与维护</td>
+<td>分别处理复位、重枚举、EID 重分配、命令超时及可选固件更新。对执行中断后的结果查询&#x2F;重试定义语义。</td>
+<td>记录复位前后身份、路由、事务代次、传感器快照、镜像及执行器提交点。非幂等写的响应丢失时，按已定义方案查询或报告结果待确认，禁止盲目重放。</td>
+</tr>
+</tbody></table>
+<p><strong>开测前填好四项参数。</strong> ① 各端真实物理地址、绑定&#x2F;速率、可用队列深度与最大消息长度。② 资源字典、采样周期 <code>P</code>、缓存有效期 <code>F</code>、每项数据的所有者。③ 每条请求的超时 <code>T_req</code>、重试预算、事件交付&#x2F;溢出策略和复位恢复预算 <code>T_rec</code>。④ 私有 SPI 的 CPOL&#x2F;CPHA、帧格式、从机就绪&#x2F;长度、提交及重试语义、GPIO 极性&#x2F;保持和清除条件。值来自 IP 规格、选定协议版本和板级契约。<strong>没有定义的判据标为待决</strong>，不靠放宽超时取得通过。</p>
+<p><a id="case-a"></a></p>
+<h2 id="4-Testcase-A-·-R-LINK-贴装"><a href="#4-Testcase-A-·-R-LINK-贴装" class="headerlink" title="4. Testcase A · R_LINK 贴装"></a>4. Testcase A · R_LINK 贴装</h2><p>缺省使用三端共享 SMBus。A11–A13 是 cur-proj 的 I3C 独立剖面。表中“观察&#x2F;通过条件”包含芯片侧和对端两端的验收。每个注入子项应另存运行记录，便于定位首个偏离点。</p>
+<table>
+<thead>
+<tr>
+<th>ID &#x2F; 优先级</th>
+<th>目标与前置条件</th>
+<th>激励 &#x2F; 注入位置</th>
+<th>观察 &#x2F; 通过条件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>A01 · P0</td>
+<td>SMBus 冷启动与端点发现（三端物理地址唯一）</td>
+<td>由 BMC 按平台地址清单或已实现的发现方式接触两个卡侧端点，分别 Get&#x2F;Set&#x2F;Get EID、Get Version Support、Get Message Type Support。</td>
+<td>两个物理应答者分别得到不同 EID。抓到各自对 BMC 的主写回包，正确 PEC、Tag、完成码和 assignment status。MCU 等身份初始化完成后开始监控。</td>
+</tr>
+<tr>
+<td>A02 · P0</td>
+<td>PLDM 能力、资源与三条业务路径</td>
+<td>BMC 为两个端点确认 TID，取 Types&#x2F;Version&#x2F;Commands。BMC→MCU 查卡级值，BMC→cur-proj 查芯片值。停止 BMC 业务请求至少 <code>3P</code>，MCU→cur-proj 连续读。</td>
+<td>三条路径各有请求、响应及唯一预期值。BMC 和 MCU 读同一颗 cur-proj 时用同一个芯片 EID&#x2F;TID。BMC 静默期仍出现 MCU 发起的周期访问，SPI 未启用。</td>
+</tr>
+<tr>
+<td>A03 · P0</td>
+<td>双请求方并发、真实仲裁与回包归属</td>
+<td>BMC、MCU 以相同 Tag 和 PLDM IID 读取两个值不同的 sensorID，延迟首个响应使请求交叠。另让双方同拍 START，向同一 cur-proj 发一长一短的合法请求，再互换请求长度，使两方分别在 Byte Count 的首个差异位失仲裁。</td>
+<td>输方发 1、采到 0，有仲裁丢失标志并释放驱动，恢复接收后按预算重试。单纯检测到总线忙另计。cur-proj 按源区分上下文，每方只收到自己的数据，双方在预算内得到服务。</td>
+</tr>
+<tr>
+<td>A04 · P0</td>
+<td>硬件寄存器的副作用与权限</td>
+<td>锁存一次芯片告警。BMC 普通读与 MCU 周期读交错，再由约定所有者发 rearm&#x2F;清除。对未获权请求走产品规定的拒绝或主机侧协调路径。</td>
+<td>两个普通读都保留锁存。仅允许的操作令锁存改变一次，有执行脉冲&#x2F;计数证明。响应丢失时按确认策略收敛，仲裁获胜不会授予业务权限。</td>
+</tr>
+<tr>
+<td>A05 · P0</td>
+<td>合法长包、MCTP 分片与 SEQ 回绕</td>
+<td>基准包载荷配置为 64 B，以含类型的完整消息长度 63、64、65、257 B 发送特征数据（257 B 需端点声明可容纳）。用长 PLDM 响应或测试消息覆盖双向。</td>
+<td>对应 1、1、2、5 包，四包后 SEQ 回绕。各包长度、PEC、Tag 与重组字节逐一正确。合法整条消息只交付一次，日志区分测试消息与实际 PLDM 服务。</td>
+</tr>
+<tr>
+<td>A06 · P0</td>
+<td>分层错误处置</td>
+<td>在 BFM 分别注入坏 PEC、Byte Count 与实收不符、乱序&#x2F;重复中片、丢尾超时。另发一条校验正确但命令不支持的 PLDM 请求。每组后发合法 GetTID。</td>
+<td>对应链路&#x2F;组包错误有记录，残包无业务访问。合法封装的未知命令返回对应 PLDM 错误。恢复后 GetTID 成功，前一条的片段、Tag 和缓冲未污染下一条。</td>
+</tr>
+<tr>
+<td>A07 · P0</td>
+<td><strong>cur-proj EID 热切换</strong>（已有动态 EID 0x21）</td>
+<td>保留一笔旧查询的响应，在有未完成消息时由同一 Bus Owner 以旧目的 EID 0x21 发送 SetEID→0x22。按确认结果刷新 BMC&#x2F;MCU 地址表，再释放迟到响应及旧目的业务包。</td>
+<td>该 SetEID 应答源使用请求的旧目的 EID 0x21，载荷报接受和实际 0x22。双方在新地址 GetEID&#x2F;读传感器成功，旧普通业务包没有产生芯片副作用。旧响应不匹配新请求。GetTID 独立读回。</td>
+</tr>
+<tr>
+<td>A08 · P1</td>
+<td>PLDM PDR 分段与记录一致性</td>
+<td>对大 PDR 限小 requestCount，用有效 handle 续取。另一轮改变记录版本，或注入无效 handle。同时 MCU 继续读该传感器。</td>
+<td>稳定记录拼接与参考记录一致，按 transferFlag 检查完整性。错误句柄走规定错误&#x2F;重新读取，读数仍对应正确资源。记录迭代和段迭代用两个独立句柄。</td>
+</tr>
+<tr>
+<td>A09 · P1</td>
+<td>SMBus 背压、总线恢复和复位</td>
+<td>在芯片接收&#x2F;发送期间分轮制造地址 NACK、可解除的 SDA 占低、cur-proj 复位及 BMC 重启。记录注入在哪一笔 START&#x2F;STOP 或提交点。</td>
+<td>检查总线释放、本端状态清理及重试上限。重启后由 BMC 集中重建地址和资源映射，MCU 恢复监控。在 <code>T_rec</code> 内完成首笔真实读数，旧命令不造成二次写。</td>
+</tr>
+<tr>
+<td>A10 · P1</td>
+<td>外口选择与 50 ns 滤波</td>
+<td>分别选择 SMBus 和 I3C，扫描远低于&#x2F;接近&#x2F;远高于滤波门限的数字脉冲及采样相位，再发送合法首包。若有首地址 Monitor，加入两种冷启动首包和 STOP 后稳定选路。</td>
+<td>SMBus 抑制&#x2F;透传与 IP 滤波规格一致，临界区记录时钟相位。I3C 旁路只验其独立接收行为。引脚路由及 ACK 来源与选择匹配，合法首包只进期望 IP。</td>
+</tr>
+<tr>
+<td>A11 · P0（I3C）</td>
+<td>枚举到第一笔 PLDM</td>
+<td>Controller 完成 DAA，记录 PID&#x2F;DA、收发长度，启用 IBI，发 MCTP 版本查询。暂缓分配 EID，观察 Target 按规范发 Discovery Notify，再由 Bus Owner 配置 EID 并发 GetTID。重枚举后按本轮 DA 检查。</td>
+<td>分配完成后本轮发现通知停止。Private Write 入 RX，Target 排好包后发 MDB&#x3D;0xAE 的 IBI，Controller Private Read 得到正确 TID。PEC 使用本次方向及 DA。另禁 IBI，用支持轮询的 BFM 检查 GETSTATUS pending 并读出待发包，空队列私读地址 NACK。</td>
+</tr>
+<tr>
+<td>A12 · P0（I3C）</td>
+<td>历史 <strong>69+6 B</strong> 无人为片间延迟，补齐载荷闭环</td>
+<td>重放 65 B 特征消息。扫描 RX 空位门槛、预存 1 B 描述、IRQ 延迟与尾片数据先于描述到达。另跑容量不足的背压子项。</td>
+<td>正常配置两片收齐，独立逐字节比较 65 B，PEC、描述符消费、一次交付均正确。命中目标时序分支须有 trace。背压轮按允许位置 NACK&#x2F;重试，恢复后仍能交付完整新消息。</td>
+</tr>
+<tr>
+<td>A13 · P0（I3C）</td>
+<td>IBI 与 TX 队列所有权、短读重取</td>
+<td>准备可识别的长 PLDM 响应，先拒绝&#x2F;延迟 IBI，再在一次 Private Read 的 PEC 前提前结束。随后放行完整读。</td>
+<td>TX 数据先就绪再通知，IBI 被 ACK 本身不释放包。短读后按绑定重发整包，完整包和 PEC 正确，业务方获得一条正确响应，队列排空。</td>
+</tr>
+<tr>
+<td>A14 · P1（事件）</td>
+<td>BMC 无查询时接收 cur-proj 告警</td>
+<td>配置事件目的 EID，触发一次芯片阈值跨越，同时 MCU 周期读 <code>rearm=false</code>。在另一轮延迟事件响应。</td>
+<td>外部看到 cur-proj 发起的 <code>PlatformEventMessage</code> 到约定接收方，TID、sensorID、状态正确。延迟按策略重试或记失败，MCU 普通读未提前清事件。</td>
+</tr>
+<tr>
+<td>A15 · P1（更新）</td>
+<td>cur-proj 公布目标组件及所需 Type 5 更新命令，验证重复取块与复位恢复</td>
+<td>BMC 做 UA、cur-proj 做 FD，取已知镜像。重复请求某个 offset，分别在 DOWNLOAD、校验后&#x2F;激活前复位，另测内容损坏。</td>
+<td>按状态机回报转移、验证、应用结果，重取数据一致。损坏镜像不可激活。会话重建与恢复按 §1.3 中已选能力验收，核对最终活动版本或可恢复版本。</td>
+</tr>
+<tr>
+<td>A16 · P1</td>
+<td>三方持续负载与公平性</td>
+<td>依 §6 运行 MCU 周期读、BMC 突发查询和芯片响应，覆盖 Tag&#x2F;IID 多次回绕及 RX&#x2F;TX 队列高水位。中间插入一轮可恢复仲裁冲突。</td>
+<td>核对每方发起&#x2F;完成&#x2F;规定失败及超时，采两请求方最大等待、p99、FIFO 高水位和池占用。零错配、零越权写、稳态无资源增长，尾轮三路径仍可用。</td>
+</tr>
+</tbody></table>
+<p>A07 的旧 EID 应答规则针对端点已有 EID 且此次请求显式发往旧 EID 的情形。首次使用空 EID 接触端点应另按规范初始化规则判。<a target="_blank" rel="noopener" href="https://www.dmtf.org/sites/default/files/standards/documents/DSP0236_1.3.3.pdf#page=70">DSP0236 §12.4、表 14</a></p>
+<p><a id="case-b"></a></p>
+<h2 id="5-Testcase-B-·-R-LINK-不贴装"><a href="#5-Testcase-B-·-R-LINK-不贴装" class="headerlink" title="5. Testcase B · R_LINK 不贴装"></a>5. Testcase B · R_LINK 不贴装</h2><p>本表使用 <strong>BMC↔GD32F527 外侧 SMBus</strong> 和 <strong>GD32F527↔cur-proj 内侧 SPI&#x2F;GPIO</strong> 两个观测面。即使测试台用模型代替 MCU，也要真实驱动 cur-proj 的 SPI&#x2F;GPIO 引脚，才能计为芯片覆盖。</p>
+<table>
+<thead>
+<tr>
+<th>ID &#x2F; 优先级</th>
+<th>目标与前置条件</th>
+<th>激励 &#x2F; 注入位置</th>
+<th>观察 &#x2F; 通过条件</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>B01 · P0</td>
+<td>装配隔离与外部身份</td>
+<td>BMC 启动，按候选物理地址做发现，给 MCU Set&#x2F;Get EID、取 MCTP 版本和消息类型，再 Set&#x2F;Get TID。在可控 BFM 对外尝试原 cur-proj 物理地址及无效目的 EID。</td>
+<td>仅 MCU 是卡侧可寻址端点。外部管理无 cur-proj 地址 ACK，普通错误目的包不能触发芯片 SPI 操作。DUT 引脚显示 R_LINK 分隔的两段，MCU 可正常回包。</td>
+</tr>
+<tr>
+<td>B02 · P0</td>
+<td>对外能力与单芯片资源映射</td>
+<td>在 MCU 开 PLDM Base 和一个芯片温度 PDR，核对 Types&#x2F;Commands、GetPDR。向 cur-proj 注入两个不同的原始值，分别触发采样后从 BMC 读取。</td>
+<td>两次读回值与各轮 DUT 真值及 PDR 换算一致，对外始终是 MCU EID&#x2F;TID。SPI 地址或操作码指向预期资源，解析非法 sensorID 有规定完成码。</td>
+</tr>
+<tr>
+<td>B03 · P0</td>
+<td>自主监控、缓存命中与过期</td>
+<td>停 BMC 请求至少 <code>3P</code>，检查周期 SPI 采样。缓存 A 后将芯片改为 B，在有效期内、过期且刷新成功、过期且 SPI 故障三个时间点查询。</td>
+<td>新鲜缓存读按契约完成并可核对 SPI 次数。刷新后返回 B。刷新失败时按资源策略返回不可用&#x2F;错误或可辨认的陈旧状态。旧 A 不能作为新采样成功交付。</td>
+</tr>
+<tr>
+<td>B04 · P0</td>
+<td>BMC 下发一笔有副作用的控制</td>
+<td>经 MCU 的 PLDM effecter（或已声明的控制服务）写入已知合法值，另测越界。观察 MCU 调度、SPI 完整帧、cur-proj 寄存器提交，再读回 present 状态。</td>
+<td>非法请求无提交。正常请求的命令、目标、值正确，只提交一次。即时完成与已接受待执行的状态可区分，外部读回与 DUT 生效值一致。</td>
+</tr>
+<tr>
+<td>B05 · P0</td>
+<td>cur-proj 主动报告数据待取</td>
+<td>BMC 保持空闲，DUT 先准备带序号数据，再置 GPIO。另在 MCU 读第一批时加入第二批，覆盖通知合并及 IRQ 暂时屏蔽。</td>
+<td>只有 GD32F527 发起 CS&#x2F;SCLK。芯片队列、取走&#x2F;确认计数及缓存逐条对账，第二批没有丢失唤醒。GPIO 按契约释放，随后 BMC 能读到更新值。</td>
+</tr>
+<tr>
+<td>B06 · P1（事件）</td>
+<td>GPIO 到外部 PLDM 主动上报</td>
+<td>BMC 配置 MCU 的事件接收方。cur-proj 触发 GPIO，MCU 完成 SPI 取数后主动向 BMC 发事件，一轮延迟 BMC 的响应。</td>
+<td>SMBus 上是 <strong>MCU 源 EID&#x2F;TID</strong> 和它公布的 sensorID，外部流量为 MCU 主写发事件、BMC 主写回响应。事件内容与同轮 SPI 数据一致，重试&#x2F;合并按约定，无 BMC 轮询依赖。</td>
+</tr>
+<tr>
+<td>B07 · P0</td>
+<td>SPI 部分帧与“已提交但回包丢失”</td>
+<td>对测试执行器分别在完整命令前撤 CS、在芯片提交后遮断 SPI 结果、在 MCU 得知结果后丢外部响应，然后重试。</td>
+<td>前一分支提交计数为 0。后两分支依据 token 去重或状态回读确认已生效。若协议无法确认，返回约定的不确定状态并抑制自动重放。逐轮核对执行脉冲，禁止重复副作用。</td>
+</tr>
+<tr>
+<td>B08 · P1</td>
+<td>外侧封包错误与内侧故障隔离</td>
+<td>外侧分别注入坏 PEC、丢 MCTP 尾片、未知 PLDM 命令。内侧分别制造 SPI 超时、帧长度错误。选一条规定必须访问芯片的查询。每轮清除注入后再发合法请求。</td>
+<td>外侧坏包无对应 SPI CS，合法未知命令由 MCU 规范应答。内侧错误可溯源且不报告新成功数据。外侧发现仍可用，下一笔合法业务读能访问 cur-proj。</td>
+</tr>
+<tr>
+<td>B09 · P0</td>
+<td><strong>只切换 MCU EID</strong>，保留卡内业务</td>
+<td>用旧目的 EID 0x20 向 MCU SetEID→0x24，期间让 MCU 保留一笔待回外侧查询，cur-proj 继续积累事件。更新 BMC 路由后重新取数。</td>
+<td>SetEID 应答源为此次请求指定的旧 EID，报告接受的新 EID。新 EID GetTID 读回 MCU 的 TID，旧请求不会串到新查询。cur-proj 无端点分配操作，SPI 采集状态按实际复位域保持。</td>
+</tr>
+<tr>
+<td>B10 · P1</td>
+<td>双侧独立复位和 GPIO 异常</td>
+<td>分别在 CS 有效、GPIO 已置且数据未读、缓存刚提交时复位 MCU 或 cur-proj。另测 GPIO 保持有效直至队列清空。</td>
+<td>MCU 重启后重新建立外部服务，检查 GPIO 电平&#x2F;积压，按策略取数。cur-proj 重启后其资源重新就绪前缓存标为无效。确认事件缺口可发现、IRQ 不空转、<code>T_rec</code> 内可查询。</td>
+</tr>
+<tr>
+<td>B11 · P1</td>
+<td>外部 PDR 多段与内部数据源变化</td>
+<td>BMC 从 MCU 多段读取其仓库中的 PDR，段间改变芯片原始读数，再单独制造仓库更新&#x2F;失效 handle。</td>
+<td>普通读数变化不破坏同一代描述记录。有效句柄得到完整 MCU PDR，错误句柄走相应恢复。仅在私有契约确有需要时产生 SPI，没有逐段透明转发 MCTP。</td>
+</tr>
+<tr>
+<td>B12 · P1（更新）</td>
+<td>外侧一个 FD，验证目标为 cur-proj 的组件</td>
+<td>前置为 MCU 对外声明此组件及所需更新命令。BMC 做 UA，MCU 对外拉取 offset&#x2F;length，在内部断开 SPI 写入、令 cur-proj 校验失败，或在 MCU 重启时换一份镜像。</td>
+<td>区分 MCU 已收块、cur-proj 已提交块、芯片校验&#x2F;激活三个状态。按声明能力终止、重启或经校验续传。最终核对 cur-proj 镜像身份和版本，不能只用 MCU 的接收进度判成功。</td>
+</tr>
+<tr>
+<td>B13 · P1</td>
+<td>高负载下代理队列和数据一致性</td>
+<td>混合外侧查询突发、周期 SPI、GPIO 事件突发，扫到队列接近满、达到满、恢复三个水位，并穿插外侧重试。</td>
+<td>记录外侧延迟、芯片事件到可读取的时延、两侧水位及缓存年龄。按既定排队&#x2F;合并&#x2F;溢出计数对账，资源回到基线，恢复后采样与一笔控制仍可完成。</td>
+</tr>
+</tbody></table>
+<p><a id="acceptance"></a></p>
+<h2 id="6-执行顺序、指标与交付证据"><a href="#6-执行顺序、指标与交付证据" class="headerlink" title="6. 执行顺序、指标与交付证据"></a>6. 执行顺序、指标与交付证据</h2><p><strong>第一轮先打通两条最短闭环。</strong> 贴装先跑 A01、A02，让 BMC 和 MCU 分别读到同一芯片的已知值，再跑 A03 使两者真正发生竞争。不贴装先跑 B01、B02、B05，让 cur-proj 自己产生一条新数据，等 MCU 经 GPIO&#x2F;SPI 取走后再由 BMC 读回。两条闭环都需要芯片侧可控数据源，单独运行 pldmtool 不能替代它。</p>
+<table>
+<thead>
+<tr>
+<th>测试层级</th>
+<th>建议执行量与交叉覆盖</th>
+<th>出口判据</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>每次固件或 RTL 变更</td>
+<td>两种装配各跑 P0。按变更影响选择 SMBus、I3C 或 SPIS 的用例，在报告里说明哪些跑在模型，哪些跑在带 RTL 的 DUT。</td>
+<td>P0 的每条断言有证据，绑定、角色、装配与结果对应。未实现或环境做不到的子项单列“待实现&#x2F;待平台”，不能记通过。</td>
+</tr>
+<tr>
+<td>边界和异常回归</td>
+<td>除 63&#x2F;64&#x2F;65 B 外，在<strong>同一计数层</strong>扫实际 FIFO 水位、支持上限前后各 1 B。覆盖双向、首&#x2F;中&#x2F;尾片、SEQ 回绕、不同请求方、复位前&#x2F;后提交。PIO 必测，产品启用的 DMA 路径用相同黄金数据复跑。</td>
+<td>覆盖点有命中次数。每个注入点有预期失败层、可见错误和下一笔成功业务。并发用例对每个请求方单独统计，防止总吞吐掩盖一方饥饿。</td>
+</tr>
+<tr>
+<td>稳定性</td>
+<td>可先从每种装配 <code>10⁴</code> 笔混合业务起步，再按仿真速度与产品持续时间目标扩展。每轮固定并记录 seed、比例、速率和 IRQ 延迟。正常流量和故障注入分开统计。</td>
+<td>正常负载下错值、串包、重复提交、未解释的丢失均为 0。每笔请求归入成功、规定错误或超时之一。记录 p50&#x2F;p95&#x2F;p99、最大服务等待、队列&#x2F;内存峰值及收尾占用，对照 <code>T_req</code>、<code>T_rec</code>、<code>P</code>、<code>F</code> 与产品预算。</td>
+</tr>
+<tr>
+<td>选配业务</td>
+<td>采用 FRU Record Table 访问方式时，在 A 模式向声明 FRU 的端点取表，B 模式只向 MCU 取表，比较预置卡信息与元数据&#x2F;校验。端点公布完整更新能力及目标组件时分别执行 A15&#x2F;B12，加入重复块、组件边界、最后一块、损坏镜像和激活前复位。</td>
+<td>仅开放 Type 5 盘点的端点验证 QueryDeviceIdentifiers、GetFirmwareParameters 及公布的位图。固件更新另外保存组件标识、期望摘要、实际写入摘要与启动版本。启用跨复位续传时保存检查点提交前后两轮的证据。</td>
+</tr>
+</tbody></table>
+<p><strong>每条用例归档一组能相互校验的记录。</strong> 最少包含用例及子项 ID、装配&#x2F;绑定、RTL 和两端软件版本、真实 MCU 或模型标识、时钟与随机种子、输入和独立期望值、总线波形&#x2F;抓包、cur-proj 队列或执行器 trace、BMC&#x2F;MCU 实际结果。以运行号和可观测字段关联各端。对 SPI 副作用用内部操作 ID&#x2F;执行计数关联，无需改动标准 PLDM 报文。失败时标出第一个偏离点，例如“尾片地址未 ACK”“整条消息未交付”“SPI 已提交但 MCU 状态未知”。这样才能把问题准确分给 RTL、驱动、协议栈或代理固件。</p>
+</article>
+<div class="article-footer">
+    <section id="license">
+      <div class="header"><span>许可协议</span></div>
+      <div class="body"><p>本文采用 <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">署名-非商业性使用-相同方式共享 4.0 国际</a> 许可协议，转载请注明出处。</p>
+</div>
+    </section>
+    
+
+</div>
+
+<div class="related-wrap" id="read-next"><section class="body"><div class="item" id="prev"><div class="note">较新文章</div><a href="/2026/12/12/accelerator-card-management-wiring/">cur-proj 算力卡与服务器 BMC 的带外管理硬件设计</a></div><div class="item" id="next"><div class="note">较早文章</div><a href="/2026/12/01/hevc-output-buffer-return/">H.265 解码器为什么对同一帧连打两条归还告警？</a></div></section></div>
+
+
+
+
+
+
+<footer class="page-footer footnote"><hr><div class="text"><p>本站由 <a href="/">Luyuan</a> 使用 <a target="_blank" rel="noopener" href="https://github.com/xaoxuu/hexo-theme-stellar/tree/1.33.1">Stellar 1.33.1</a> 主题创建。<br>本博客所有文章除特别声明外，均采用 <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> 许可协议，转载请注明出处。</p>
+</div></footer>
+<div class="main-mask" onclick="sidebar.dismiss()"></div></div><aside class="l_right">
+<div class="widgets">
+
+<widget class="widget-wrapper toc" id="data-toc" collapse="auto"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E4%B8%80%E6%AC%A1%E5%85%B8%E5%9E%8B%E7%9A%84%E7%AE%A1%E7%90%86%E8%AE%BF%E9%97%AE%E6%98%AF%E6%80%8E%E6%A0%B7%E5%AE%8C%E6%88%90%E7%9A%84"><span class="toc-text">1. 一次典型的管理访问是怎样完成的</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#1-1-%E5%85%B8%E5%9E%8B%E5%91%BD%E4%BB%A4%E3%80%81%E6%96%B9%E5%90%91%E5%92%8C%E6%9C%89%E6%95%88%E8%BD%BD%E8%8D%B7"><span class="toc-text">1.1 典型命令、方向和有效载荷</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-2-%E7%94%A8%E4%B8%80%E7%AC%94%E5%8F%AF%E6%89%8B%E7%AE%97%E7%9A%84%E6%8A%A5%E6%96%87%E8%B4%AF%E7%A9%BF%E9%A9%B1%E5%8A%A8%E4%B8%8E%E5%BA%94%E7%94%A8"><span class="toc-text">1.2 用一笔可手算的报文贯穿驱动与应用</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#1-3-%E2%80%9C%E6%96%AD%E4%BA%86%E4%BB%A5%E5%90%8E%E4%BB%8E%E5%93%AA%E9%87%8C%E7%BB%A7%E7%BB%AD%E2%80%9D%E8%A6%81%E5%88%86%E5%B1%82%E5%88%A4%E5%AE%9A"><span class="toc-text">1.3 “断了以后从哪里继续”要分层判定</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E7%B3%BB%E7%BB%9F%E8%BE%B9%E7%95%8C%E4%B8%8E%E5%BC%80%E6%BA%90%E9%AA%8C%E8%AF%81%E7%8E%AF%E5%A2%83"><span class="toc-text">2. 系统边界与开源验证环境</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#2-1-%E5%93%AA%E4%BA%9B%E5%BC%80%E6%BA%90%E7%BB%84%E4%BB%B6%E5%8F%AF%E4%BB%A5%E7%9B%B4%E6%8E%A5%E7%94%A8"><span class="toc-text">2.1 哪些开源组件可以直接用</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-2-%E7%A1%85%E5%89%8D%E7%8E%AF%E5%A2%83%E5%A6%82%E4%BD%95%E6%90%AD%E8%B5%B7%E6%9D%A5"><span class="toc-text">2.2 硅前环境如何搭起来</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E7%A1%AC%E4%BB%B6%E4%B8%8E%E7%B3%BB%E7%BB%9F%E8%BD%AF%E4%BB%B6%E9%9C%80%E6%B1%82"><span class="toc-text">3. 硬件与系统软件需求</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-Testcase-A-%C2%B7-R-LINK-%E8%B4%B4%E8%A3%85"><span class="toc-text">4. Testcase A · R_LINK 贴装</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-Testcase-B-%C2%B7-R-LINK-%E4%B8%8D%E8%B4%B4%E8%A3%85"><span class="toc-text">5. Testcase B · R_LINK 不贴装</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#6-%E6%89%A7%E8%A1%8C%E9%A1%BA%E5%BA%8F%E3%80%81%E6%8C%87%E6%A0%87%E4%B8%8E%E4%BA%A4%E4%BB%98%E8%AF%81%E6%8D%AE"><span class="toc-text">6. 执行顺序、指标与交付证据</span></a></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
+</div></aside><div class='float-panel'>
+  <button type='button' style='display:none' class='laptop-only rightbar-toggle mobile' onclick='sidebar.rightbar()'>
+    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
+  </button>
+  <button type='button' style='display:none' class='mobile-only leftbar-toggle mobile' onclick='sidebar.leftbar()'>
+    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 11c0-3.771 0-5.657 1.172-6.828C4.343 3 6.229 3 10 3h4c3.771 0 5.657 0 6.828 1.172C22 5.343 22 7.229 22 11v2c0 3.771 0 5.657-1.172 6.828C19.657 21 17.771 21 14 21h-4c-3.771 0-5.657 0-6.828-1.172C2 18.657 2 16.771 2 13z"/><path id="sep" stroke-linecap="round" d="M5.5 10h6m-5 4h4m4.5 7V3"/></g></svg>
+  </button>
+</div>
+</div><div class="scripts">
+
+
+<script type="text/javascript">
+  window.canonical = {"originalHost":null,"officialHosts":["localhost"],"encoded":""};
+  const ctx = {
+    date_suffix: {
+      just: `刚刚`,
+      min: `分钟前`,
+      hour: `小时前`,
+      day: `天前`,
+    },
+    root : `/`,
+    tag_plugins: {
+      chat: Object.assign({"api":"https://siteinfo.listentothewind.cn/api/v1"}),
+    }
+  };
+
+  // required plugins (only load if needs)
+  if (`local_search`) {
+    ctx.search = {};
+    ctx.search.service = `local_search`;
+    if (ctx.search.service == 'local_search') {
+      let service_obj = Object.assign({}, `{"field":"all","path":"/search.json","content":true,"skip_search":null,"sort":"-date"}`);
+      ctx.search[ctx.search.service] = service_obj;
+    }
+  }
+  const def = {
+    avatar: `https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/avatar/round/3442075.svg`,
+    cover: `https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/cover/76b86c0226ffd.svg`,
+    loading: `https://api.iconify.design/eos-icons:three-dots-loading.svg?color=%231cd0fd`,
+  };
+  const deps = {
+    jquery: `/js/vendor/jquery-3.7.1.min.js`,
+    marked: `https://gcore.jsdelivr.net/npm/marked@13.0/lib/marked.umd.min.js`,
+    lazyload: `/%5Bobject%20Object%5D`
+  }
+  
+
+</script>
+
+<script type="text/javascript">
+  
+  function RunItem() {
+    this.list = []; // 存放回调函数
+    this.start = () => {
+      for (var i = 0; i < this.list.length; i++) {
+        this.list[i].run();
+      }
+    };
+    this.push = (fn, name, setRequestAnimationFrame = true) => {
+      let myfn = fn
+      if (setRequestAnimationFrame) {
+        myfn = () => {
+          utils.requestAnimationFrame(fn)
+        }
+      }
+      var f = new Item(myfn, name);
+      this.list.push(f);
+    };
+    this.remove = (name) => {
+      for (let index = 0; index < this.list.length; index++) {
+        const e = this.list[index];
+        if (e.name == name) {
+          this.list.splice(index, 1);
+        }
+      }
+    }
+    // 构造一个可以run的对象
+    function Item(fn, name) {
+      // 函数名称
+      this.name = name || fn.name;
+      // run方法
+      this.run = () => {
+        try {
+          fn()
+        } catch (error) {
+          console.log(error);
+        }
+      };
+    }
+  }
+
+  const utils = {
+    // 懒加载 css https://github.com/filamentgroup/loadCSS
+    css: (href, before, media, attributes) => {
+      var doc = window.document;
+      var ss = doc.createElement("link");
+      var ref;
+      if (before) {
+        ref = before;
+      } else {
+        var refs = (doc.body || doc.getElementsByTagName("head")[0]).childNodes;
+        ref = refs[refs.length - 1];
+      }
+      var sheets = doc.styleSheets;
+      if (attributes) {
+        for (var attributeName in attributes) {
+          if (attributes.hasOwnProperty(attributeName)) {
+            ss.setAttribute(attributeName, attributes[attributeName]);
+          }
+        }
+      }
+      ss.rel = "stylesheet";
+      ss.href = href;
+      ss.media = "only x";
+      function ready(cb) {
+        if (doc.body) {
+          return cb();
+        }
+        setTimeout(function () {
+          ready(cb);
+        });
+      }
+      ready(function () {
+        ref.parentNode.insertBefore(ss, before ? ref : ref.nextSibling);
+      });
+      var onloadcssdefined = function (cb) {
+        var resolvedHref = ss.href;
+        var i = sheets.length;
+        while (i--) {
+          if (sheets[i].href === resolvedHref) {
+            return cb();
+          }
+        }
+        setTimeout(function () {
+          onloadcssdefined(cb);
+        });
+      };
+      function loadCB() {
+        if (ss.addEventListener) {
+          ss.removeEventListener("load", loadCB);
+        }
+        ss.media = media || "all";
+      }
+      if (ss.addEventListener) {
+        ss.addEventListener("load", loadCB);
+      }
+      ss.onloadcssdefined = onloadcssdefined;
+      onloadcssdefined(loadCB);
+      return ss;
+    },
+
+    js: (src, opt) => new Promise((resolve, reject) => {
+      var script = document.createElement('script');
+      if (src.startsWith('/')) {
+        src = ctx.root + src.substring(1);
+      }
+      script.src = src;
+      if (opt) {
+        for (let key of Object.keys(opt)) {
+          script[key] = opt[key]
+        }
+      } else {
+        // 默认异步，如果需要同步，第二个参数传入 {} 即可
+        script.async = true
+      }
+      script.onerror = reject
+      script.onload = script.onreadystatechange = function () {
+        const loadState = this.readyState
+        if (loadState && loadState !== 'loaded' && loadState !== 'complete') return
+        script.onload = script.onreadystatechange = null
+        resolve()
+      }
+      document.head.appendChild(script)
+    }),
+
+    jq: (fn) => {
+      if (typeof jQuery === 'undefined') {
+        utils.js(deps.jquery).then(fn)
+      } else {
+        fn()
+      }
+    },
+
+    onLoading: (el) => {
+      if (el) {
+        $(el).append('<div class="loading-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="2em" height="2em" preserveAspectRatio="xMidYMid meet" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path stroke-dasharray="60" stroke-dashoffset="60" stroke-opacity=".3" d="M12 3C16.9706 3 21 7.02944 21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3Z"><animate fill="freeze" attributeName="stroke-dashoffset" dur="1.3s" values="60;0"/></path><path stroke-dasharray="15" stroke-dashoffset="15" d="M12 3C16.9706 3 21 7.02944 21 12"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.3s" values="15;0"/><animateTransform attributeName="transform" dur="1.5s" repeatCount="indefinite" type="rotate" values="0 12 12;360 12 12"/></path></g></svg></div>');
+      }
+    },
+    onLoadSuccess: (el) => {
+      if (el) {
+        $(el).find('.loading-wrap').remove();
+      }
+    },
+    onLoadFailure: (el) => {
+      if (el) {
+        $(el).find('.loading-wrap svg').remove();
+        $(el).find('.loading-wrap').append('<svg xmlns="http://www.w3.org/2000/svg" width="2em" height="2em" preserveAspectRatio="xMidYMid meet" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path stroke-dasharray="60" stroke-dashoffset="60" d="M12 3L21 20H3L12 3Z"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.5s" values="60;0"/></path><path stroke-dasharray="6" stroke-dashoffset="6" d="M12 10V14"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.6s" dur="0.2s" values="6;0"/></path></g><circle cx="12" cy="17" r="1" fill="currentColor" fill-opacity="0"><animate fill="freeze" attributeName="fill-opacity" begin="0.8s" dur="0.4s" values="0;1"/></circle></svg>');
+        $(el).find('.loading-wrap').addClass('error');
+      }
+    },
+    request: (el, url, callback, onFailure) => {
+      const maxRetry = 3;
+      let retryCount = 0;
+
+      return new Promise((resolve, reject) => {
+        const load = () => {
+          utils.onLoading?.(el);
+
+          let timedOut = false;
+          const timeout = setTimeout(() => {
+            timedOut = true;
+            console.warn('[request] 超时:', url);
+
+            if (++retryCount >= maxRetry) {
+              utils.onLoadFailure?.(el);
+              onFailure?.();
+              reject('请求超时');
+            } else {
+              setTimeout(load, 1000);
+            }
+          }, 5000);
+
+          fetch(url).then(resp => {
+            if (timedOut) return;
+            clearTimeout(timeout);
+
+            if (!resp.ok) throw new Error('响应失败');
+            return resp;
+          }).then(data => {
+            if (timedOut) return;
+            utils.onLoadSuccess?.(el);
+            callback(data);
+            resolve(data);
+          }).catch(err => {
+            clearTimeout(timeout);
+            console.warn('[request] 错误:', err);
+
+            if (++retryCount >= maxRetry) {
+              utils.onLoadFailure?.(el);
+              onFailure?.();
+              reject(err);
+            } else {
+              setTimeout(load, 1000);
+            }
+          });
+        };
+
+        load();
+      });
+    },
+    requestWithoutLoading: (url, options = {}, maxRetry = 2, timeout = 5000) => {
+      return new Promise((resolve, reject) => {
+        let retryCount = 0;
+
+        const tryRequest = () => {
+          let timedOut = false;
+          const timer = setTimeout(() => {
+            timedOut = true;
+            if (++retryCount > maxRetry) reject('timeout');
+            else tryRequest();
+          }, timeout);
+
+          fetch(url, options)
+            .then(resp => {
+              clearTimeout(timer);
+              if (!resp.ok) throw new Error('bad response');
+              resolve(resp);
+            })
+            .catch(err => {
+              clearTimeout(timer);
+              if (++retryCount > maxRetry) reject(err);
+              else setTimeout(tryRequest, 500);
+            });
+        };
+
+        tryRequest();
+      });
+    },
+    /********************** requestAnimationFrame ********************************/
+    // 1、requestAnimationFrame 会把每一帧中的所有 DOM 操作集中起来，在一次重绘或回流中就完成，并且重绘或回流的时间间隔紧紧跟随浏览器的刷新频率，一般来说，这个频率为每秒60帧。
+    // 2、在隐藏或不可见的元素中，requestAnimationFrame 将不会进行重绘或回流，这当然就意味着更少的的 cpu，gpu 和内存使用量。
+    requestAnimationFrame: (fn) => {
+      if (!window.requestAnimationFrame) {
+        window.requestAnimationFrame = window.requestAnimationFrame || window.mozRequestAnimationFrame || window.webkitRequestAnimationFrame;
+      }
+      window.requestAnimationFrame(fn)
+    },
+    dark: {},
+  };
+
+  // utils.dark.mode 当前模式 dark or light
+  // utils.dark.toggle() 暗黑模式触发器
+  // utils.dark.push(callBack[,"callBackName"]) 传入触发器回调函数
+  utils.dark.method = {
+    toggle: new RunItem(),
+  };
+  utils.dark = Object.assign(utils.dark, {
+    push: utils.dark.method.toggle.push,
+  });
+</script>
+<script>
+  const sidebar = {
+    leftbar: () => {
+      if (l_body) {
+        l_body.toggleAttribute('leftbar');
+        l_body.removeAttribute('rightbar');
+      }
+    },
+    rightbar: () => {
+      if (l_body) {
+        l_body.toggleAttribute('rightbar');
+        l_body.removeAttribute('leftbar');
+      }
+    },
+    dismiss: () => {
+      if (l_body) {
+        l_body.removeAttribute('leftbar');
+        l_body.removeAttribute('rightbar');
+      }
+    },
+    toggleTOC: () => {
+      document.querySelector('#data-toc').classList.toggle('collapse');
+    }
+  }
+</script>
+<script type="text/javascript">
+  (() => {
+    const tagSwitchers = document.querySelectorAll('.tag-subtree.parent-tag > a > .tag-switcher-wrapper')
+    for (const tagSwitcher of tagSwitchers) {
+      tagSwitcher.addEventListener('click', (e) => {
+        const parent = e.target.closest('.tag-subtree.parent-tag')
+        parent.classList.toggle('expanded')
+        e.preventDefault()
+      })
+    }
+
+    // Get active tag from query string, then activate it.
+    const urlParams = new URLSearchParams(window.location.search)
+    const activeTag = urlParams.get('tag')
+    if (activeTag) {
+      let tag = document.querySelector(`.tag-subtree[data-tag="${activeTag}"]`)
+      if (tag) {
+        tag.querySelector('a').classList.add('active')
+        
+        while (tag) {
+          tag.classList.add('expanded')
+          tag = tag.parentElement.closest('.tag-subtree.parent-tag')
+        }
+      }
+    }
+  })()
+</script>
+
+<script async src="https://gcore.jsdelivr.net/npm/vanilla-lazyload@19.1/dist/lazyload.min.js"></script>
+<script>
+  // https://www.npmjs.com/package/vanilla-lazyload
+  // Set the options globally
+  // to make LazyLoad self-initialize
+  window.lazyLoadOptions = {
+    elements_selector: ".lazy",
+    callback_loaded: (el) => {
+      el.classList.add('loaded');
+      const wrapper = el.closest('.lazy-box');
+      const icon = wrapper?.querySelector('.lazy-icon');
+      if (icon) icon.remove();
+    }
+  };
+  // Listen to the initialization event
+  // and get the instance of LazyLoad
+  window.addEventListener(
+    "LazyLoad::Initialized",
+    function (event) {
+      window.lazyLoadInstance = event.detail.instance;
+    },
+    false
+  );
+  document.addEventListener('DOMContentLoaded', function () {
+    window.lazyLoadInstance?.update();
+  });
+
+  window.wrapLazyloadImages = (container) => {
+    if (typeof container === 'string') {
+      container = document.querySelector(container);
+    }
+    if (!container) return;
+    
+    const images = container.querySelectorAll('img');
+    images.forEach((img) => {
+      if (img.classList.contains('lazy')) return;
+
+      const src = img.getAttribute('src');
+      if (!src) return;
+
+      const wrapper = document.createElement('div');
+      wrapper.className = 'lazy-box';
+
+      const newImg = img.cloneNode();
+      newImg.removeAttribute('src');
+      newImg.setAttribute('data-src', src);
+      newImg.classList.add('lazy');
+
+      const icon = document.createElement('div');
+      icon.className = 'lazy-icon';
+      if (def.loading) {
+        icon.style.backgroundImage = `url("${def.loading}")`;
+      }
+
+      wrapper.appendChild(newImg);
+      wrapper.appendChild(icon);
+
+      img.replaceWith(wrapper);
+    });
+
+    // 通知 LazyLoad 更新
+    if (window.lazyLoadInstance?.update) {
+      window.lazyLoadInstance.update();
+    }
+  }
+  
+</script>
+
+<!-- required -->
+<script src="/js/main.js?v=1.33.1" defer></script>
+
+<script type="text/javascript">
+  const applyTheme = (theme) => {
+    if (theme === 'auto') {
+      document.documentElement.removeAttribute('data-theme')
+    } else {
+      document.documentElement.setAttribute('data-theme', theme)
+    }
+
+    // applyThemeToGiscus(theme)
+  }
+
+  // FIXME: 这会导致无法使用 preferred_color_scheme 以外的主题
+  const applyThemeToGiscus = (theme) => {
+    // theme = theme === 'auto' ? 'preferred_color_scheme' : theme
+    const cmt = document.getElementById('giscus')
+    if (cmt) {
+      // This works before giscus load.
+      cmt.setAttribute('data-theme', theme)
+    }
+
+    const iframe = document.querySelector('#comments > section.giscus > iframe')
+    if (iframe) {
+      // This works after giscus loaded.
+      const src = iframe.src
+      const newSrc = src.replace(/theme=[\w]+/, `theme=${theme}`)
+      iframe.src = newSrc
+    }
+  }
+
+  const switchTheme = () => {
+    // light -> dark -> auto -> light -> ...
+    const currentTheme = document.documentElement.getAttribute('data-theme')
+    let newTheme;
+    switch (currentTheme) {
+      case 'light':
+        newTheme = 'dark'
+        break
+      case 'dark':
+        newTheme = 'auto'
+        break
+      default:
+        newTheme = 'light'
+    }
+    applyTheme(newTheme)
+    window.localStorage.setItem('Stellar.theme', newTheme)
+    utils.dark.mode = newTheme === 'auto' ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : newTheme;
+    utils.dark.method.toggle.start();
+
+    const messages = {
+      light: `切换到浅色模式`,
+      dark: `切换到深色模式`,
+      auto: `切换到跟随系统配色`,
+    }
+    hud?.toast?.(messages[newTheme])
+  }
+
+  (() => {
+    // Apply user's preferred theme, if any.
+    const theme = window.localStorage.getItem('Stellar.theme')
+    if (theme !== null) {
+      applyTheme(theme)
+    } else {
+      utils.dark.mode = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    utils.dark.method.toggle.start();
+  })()
+</script>
+
+
+<!-- optional -->
+
+
+
+<script defer>
+  window.addEventListener('DOMContentLoaded', (event) => {
+    ctx.services = Object.assign({}, JSON.parse(`{"mdrender":{"js":"/js/services/mdrender.js"},"siteinfo":{"js":"/js/services/siteinfo.js","api":null},"ghinfo":{"js":"/js/services/ghinfo.js"},"rating":{"js":"/js/services/rating.js","api":"https://star-vote.xaox.cc/api/rating"},"vote":{"js":"/js/services/vote.js","api":"https://star-vote.xaox.cc/api/vote"},"sites":{"js":"/js/services/sites.js"},"friends":{"js":"/js/services/friends.js"},"friends_and_posts":{"js":"/js/services/friends_and_posts.js"},"timeline":{"js":"/js/services/timeline.js"},"fcircle":{"js":"/js/services/fcircle.js"},"weibo":{"js":"/js/services/weibo.js"},"memos":{"js":"/js/services/memos.js"},"voice":{"js":"/js/plugins/voice.js"},"video":{"js":"/js/plugins/video.js"},"download-file":{"js":"/js/plugins/download-file.js"},"twikoo":{"js":"/js/services/twikoo_latest_comment.js"},"waline":{"js":"/js/services/waline_latest_comment.js"},"artalk":{"js":"/js/services/artalk_latest_comment.js"},"giscus":{"js":"/js/services/giscus_latest_comment.js"},"contributors":{"edit_this_page":{"_posts/":null,"wiki/stellar/":"https://github.com/xaoxuu/hexo-theme-stellar-docs/blob/main/"},"js":"/js/services/contributors.js"}}`));
+    for (let id of Object.keys(ctx.services)) {
+      const js = ctx.services[id].js;
+      if (id == 'siteinfo') {
+        ctx.cardlinks = document.querySelectorAll('a.link-card[cardlink]');
+        if (ctx.cardlinks?.length > 0) {
+          utils.js(js, { defer: true }).then(function () {
+            setCardLink(ctx.cardlinks);
+          });
+        }
+      } else if (id == 'voice') {
+        ctx.voiceAudios = document.querySelectorAll('.voice>audio');
+        if (ctx.voiceAudios?.length > 0) {
+          utils.js(js, { defer: true }).then(function () {
+            createVoiceDom(ctx.voiceAudios);
+          });
+        }
+      } else if (id == 'video') {
+        ctx.videos = document.querySelectorAll('.video>video');
+        if (ctx.videos?.length > 0) {
+          utils.js(js, { defer: true }).then(function () {
+            videoEvents(ctx.videos);
+          });
+        }
+      } else if (id == 'download-file') {
+        ctx.files = document.querySelectorAll('.file');
+        if (ctx.files?.length > 0) {
+          utils.js(js, { defer: true }).then(function () {
+            downloadFileEvent(ctx.files);
+          });
+        }
+      } else {
+        const els = document.getElementsByClassName(`ds-${id}`);
+        if (els?.length > 0) {
+          utils.jq(() => {
+            if (id == 'timeline' || 'memos' || 'marked') {
+              utils.js(deps.marked).then(function () {
+                utils.js(js, { defer: true });
+              });
+            } else {
+              utils.js(js, { defer: true });
+            }
+          });
+        }
+      }
+    }
+
+    // chat iphone time
+    let phoneTimes = document.querySelectorAll('.chat .status-bar .time');
+
+    if (phoneTimes.length > 0) {
+      NowTime();
+      var date = new Date();
+      var sec = date.getSeconds();
+      var firstAdjustInterval = setInterval(firstAdjustTime, 1000 * (60 - sec));
+    }
+
+    function firstAdjustTime() {
+      NowTime();
+      clearInterval(firstAdjustInterval);
+      setInterval(NowTime, 1000 * 60);
+    }
+
+    function NowTime() {
+      for (let i = 0; i < phoneTimes.length; ++i) {
+        var timeSpan = phoneTimes[i];
+        var date = new Date();
+        var hour = date.getHours();
+        var min = date.getMinutes();
+        timeSpan.innerHTML = check(hour) + ":" + check(min);
+      }
+    };
+
+    function check(val) {
+      if (val < 10) {
+        return ("0" + val);
+      }
+      return (val);
+    }
+
+    // chat quote
+    const chat_quote_obverser = new IntersectionObserver((entries, observer) => {
+      entries.filter((entry) => { return entry.isIntersecting }).sort((a, b) => a.intersectionRect.y !== b.intersectionRect.y ? a.intersectionRect.y - b.intersectionRect.y : a.intersectionRect.x - b.intersectionRect.x).forEach((entry, index) => {
+          observer.unobserve(entry.target);
+          setTimeout(() => {
+            entry.target.classList.add('quote-blink');
+            setTimeout(() => {
+              entry.target.classList.remove('quote-blink');
+            }, 1000);
+          }, Math.max(100, 16) * (index + 1));
+        });
+    });
+
+    var chatQuotes = document.querySelectorAll(".chat .talk .quote");
+    chatQuotes.forEach((quote) => {
+      quote.addEventListener('click', function () {
+        var chatCellDom = document.getElementById("quote-" + quote.getAttribute("quotedCellTag"));
+        if (chatCellDom) {
+          var chatDiv = chatCellDom.parentElement;
+          var mid = chatDiv.clientHeight / 2;
+          var offsetTop = chatCellDom.offsetTop;
+          if (offsetTop > mid - chatCellDom.clientHeight / 2) {
+            chatDiv.scrollTo({
+              top: chatCellDom.offsetTop - mid + chatCellDom.clientHeight / 2,
+              behavior: "smooth"
+            });
+          } else {
+            chatDiv.scrollTo({
+              top: 0,
+              behavior: "smooth"
+            });
+          }
+          chat_quote_obverser.observe(chatCellDom);
+        }
+      });
+    });
+  });
+</script>
+
+<script>
+  window.addEventListener('DOMContentLoaded', (event) => {
+    ctx.search = {
+      path: `/search.json`,
+    }
+    utils.js('/js/search/local-search.js', { defer: true });
+  });
+</script><script>
+  window.FPConfig = {
+    delay: 0,
+    ignoreKeywords: [],
+    maxRPS: 5,
+    hoverDelay: 25
+  };
+</script>
+<script defer src="https://gcore.jsdelivr.net/npm/flying-pages@2/flying-pages.min.js"></script><script>
+  ctx.fancybox = {
+    selector: `.timenode p>img`,
+    css: `https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css`,
+    js: `https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.umd.js`
+  };
+  var selector = '[data-fancybox]:not(.error), .with-fancybox .atk-content img:not([atk-emoticon])';
+  if (ctx.fancybox.selector) {
+    selector += `, ${ctx.fancybox.selector}`
+  }
+  var needFancybox = document.querySelectorAll(selector).length !== 0;
+  if (!needFancybox) {
+    const memos = document.getElementsByClassName('ds-memos');
+    if (memos != undefined && memos.length > 0) {
+      needFancybox = true;
+    }
+    const fancybox = document.getElementsByClassName('with-fancybox');
+    if (fancybox != undefined && fancybox.length > 0) {
+      needFancybox = true;
+    }
+  }
+  if (needFancybox) {
+    utils.css(ctx.fancybox.css);
+    utils.js(ctx.fancybox.js, { defer: true }).then(function () {
+      Fancybox.bind(selector, {
+        hideScrollbar: false,
+        Thumbs: {
+          autoStart: false,
+        },
+        caption: (fancybox, slide) => {
+          return slide.triggerEl.alt || slide.triggerEl.dataset.caption || null
+        }
+      });
+    })
+  }
+</script>
+<script>
+  window.addEventListener('DOMContentLoaded', (event) => {
+    const swiper_api = document.getElementById('swiper-api');
+    if (swiper_api != undefined) {
+      utils.css(`https://unpkg.com/swiper@10.3/swiper-bundle.min.css`);
+      utils.js(`https://unpkg.com/swiper@10.3/swiper-bundle.min.js`, { defer: true }).then(function () {
+        const effect = swiper_api.getAttribute('effect') || '';
+        var swiper = new Swiper('.swiper#swiper-api', {
+          slidesPerView: 'auto',
+          spaceBetween: 8,
+          centeredSlides: true,
+          effect: effect,
+          rewind: true,
+          pagination: {
+            el: '.swiper-pagination',
+            clickable: true,
+          },
+          navigation: {
+            nextEl: '.swiper-button-next',
+            prevEl: '.swiper-button-prev',
+          },
+        });
+      })
+    }
+  });
+</script>
+<script defer type="text/javascript" src="https://unpkg.com/mermaid@11.12.3/dist/mermaid.min.js"></script>
+<script>
+  window.addEventListener('DOMContentLoaded', (event) => {
+    var mermaid_config = {
+      startOnLoad: true,
+      theme:
+        "auto" == "auto" &&
+          window.matchMedia("(prefers-color-scheme: dark)").matches
+          ? "dark"
+          : "default",
+      logLevel: 3,
+      themeVariables: {
+        darkMode: true
+      },
+      flowchart: {
+        useMaxWidth: false,
+        htmlLabels: true,
+        curve: "linear"
+      },
+      gantt: {
+        axisFormat: "%Y/%m/%d"
+      },
+      sequence: {
+        actorMargin: 50
+      }
+    }
+    mermaid.initialize(mermaid_config);
+  });
+</script><script>
+  document.addEventListener('DOMContentLoaded', function () {
+    window.codeElements = document.querySelectorAll('.code');
+    if (window.codeElements.length > 0) {
+      ctx.copycode = {
+        default_text: `Copy`,
+        success_text: `Copied`,
+        toast: `复制成功`,
+      };
+      utils.js('/js/plugins/copycode.js');
+    }
+  });
+</script>
+
+
+<!-- inject -->
+
+
+</div><!-- hexo injector body_end start --><script defer src="/js/engineering.js?v=20261127-1"></script><!-- hexo injector body_end end --></body></html>

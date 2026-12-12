@@ -66,7 +66,7 @@
 
 <widget class="widget-wrapper engineering-related">
   <div class="widget-header"><span class="name">最近发布</span></div>
-  <ul><li><a href="/2026/12/01/hevc-output-buffer-return/">H.265 解码器为什么对同一帧连打两条归还告警？</a></li><li><a href="/2026/12/01/local-manual-knowledge-base/">手册进了知识库，还能顺着回答找回原图吗？</a></li><li><a href="/2026/12/01/cpu-gpu-clock-correlation/">CPU 用纳秒，GPU 用 tick，怎样把两段日志对到一起？</a></li><li><a href="/2026/12/01/usb-unplug-download-progress/">USB 线拔了，镜像下载的进度为什么还在涨？</a></li><li><a href="/2026/12/01/decodehub-spi-waveform-to-event/">逻辑分析仪凭什么把这八个沿读成 0x5A？</a></li><li><a href="/2026/11/30/mctp-i3c-two-fragment-rx-recovery/">一条 65 字节 MCTP 消息，从尾片地址 NACK 到 Target 重组成功</a></li></ul>
+  <ul><li><a href="/2026/12/12/mcu-spi-management-development-brief/">内部 AI 开发提示词 · MCU 模拟端与 SPI 管理适配</a></li><li><a href="/2026/12/12/imx93-dual-binding-management-stack/">i.MX93—cur-proj 双端 MCTP/PLDM 软件架构与实现说明</a></li><li><a href="/2026/12/12/mcu-spi-management-milestones/">MCU 模拟端与 SPI 管理适配 · 开发里程碑</a></li><li><a href="/2026/12/12/accelerator-card-management-wiring/">cur-proj 算力卡与服务器 BMC 的带外管理硬件设计</a></li><li><a href="/2026/12/12/pre-silicon-management-testcases/">cur-proj 硅前系统验证需求与用例 · MCTP / PLDM</a></li><li><a href="/2026/12/01/hevc-output-buffer-return/">H.265 解码器为什么对同一帧连打两条归还告警？</a></li></ul>
 </widget>
 <widget class="widget-wrapper engineering-utilities"><a href="/engineering/">工程记录</a><a href="/archives/">归档</a><a href="/tags/">标签</a></widget>
 </div>
@@ -95,6 +95,51 @@
 
 
 <div class="post-list post engineering-post-list">
+  
+    <a class="post-card post" href="/2026/11/27/pcie-capability-safe-walking/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
+  <h2 class="post-title">PCIe Capability：发现能力与安全遍历</h2>
+  <p class="engineering-excerpt">通过两类 Capability 链表，理解能力发现、坏链保护，以及从发现到启用之间的平台条件。</p>
+  <div class="entry-meta"><span>2026-11-27</span></div>
+</article>
+</a>
+  
+    <a class="post-card post" href="/2026/11/27/pcie-configuration-ecam-routing/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
+  <h2 class="post-title">配置空间与 ECAM：主机怎样发现 PCIe 设备</h2>
+  <p class="engineering-excerpt">从 BAR 尚未分配时的一次配置读出发，解释配置空间、ECAM、Type 0/1 路由和枚举。</p>
+  <div class="entry-meta"><span>2026-11-27</span></div>
+</article>
+</a>
+  
+    <a class="post-card post" href="/2026/11/27/pcie-dpc-recovery/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
+  <h2 class="post-title">DPC：先隔离下游故障，再恢复设备</h2>
+  <p class="engineering-excerpt">解释 Downstream Port 的流量阻断、链路状态和软件恢复职责，并与 AER、热插拔区分。</p>
+  <div class="entry-meta"><span>2026-11-27</span></div>
+</article>
+</a>
+  
+    <a class="post-card post" href="/2026/11/27/pcie-dynamic-power-allocation/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
+  <h2 class="post-title">DPA：设备保持 D0 时怎样调整功耗预算</h2>
+  <p class="engineering-excerpt">用四档功耗预算解释 D0 内的动态功率分配，区分主机写入的目标和设备兑现的瓦数。</p>
+  <div class="entry-meta"><span>2026-11-27</span></div>
+</article>
+</a>
+  
+    <a class="post-card post" href="/2026/11/27/pcie-endpoint-transaction-walkthrough/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
+  <h2 class="post-title">一块 Endpoint 的完整旅程：从上电到 DMA 与 MSI-X</h2>
+  <p class="engineering-excerpt">用固定的 BDF、BAR 和地址走完枚举、doorbell、DMA Read/Write 和中断，逐层追踪真实事务形式。</p>
+  <div class="entry-meta"><span>2026-11-27</span></div>
+</article>
+</a>
   
     <a class="post-card post" href="/2026/11/27/pcie-error-model-aer/">
 <article class="md-text engineering-entry">
@@ -138,51 +183,6 @@
   <h2 class="post-title">LTR 与 OBFF：设备和平台怎样协商省电时机</h2>
   <p class="engineering-excerpt">解释可容忍延迟和集中访问提示，理解整条路径上的支持条件与策略边界。</p>
   <div class="entry-meta"><span>2026-11-27</span></div>
-</article>
-</a>
-  
-    <a class="post-card post" href="/2026/11/27/pcie-power-aspm-pme/">
-<article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
-  <h2 class="post-title">PCIe 电源管理：D-state、ASPM、L1SS 与 PME</h2>
-  <p class="engineering-excerpt">把 Function 与 Link 的两套状态分开，理解进入低功耗、唤醒及操作系统协作。</p>
-  <div class="entry-meta"><span>2026-11-27</span></div>
-</article>
-</a>
-  
-    <a class="post-card post" href="/2026/11/27/pcie-slot-power-budget/">
-<article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
-  <h2 class="post-title">Slot Power Limit 与 Power Budgeting：功耗需求和额度怎样对接</h2>
-  <p class="engineering-excerpt">区分设备需求、插槽额度和动态分配，追踪消息、能力字段及固件策略。</p>
-  <div class="entry-meta"><span>2026-11-27</span></div>
-</article>
-</a>
-  
-    <a class="post-card post" href="/2026/11/26/i3c-mctp-regression-milestone-20261126/">
-<article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">工程里程碑</span><span>MCTP 与 PLDM</span></div>
-  <h2 class="post-title">I3C 回归里程碑：7 项管理查询通过，连续分包仍停在第二包 NACK</h2>
-  <p class="engineering-excerpt">从 open 枚举基线追溯、MCTP 模式切换和 AF_MCTP 类型字节修正，到 7 项只读查询、69 字节边界与连续分包实验，记录 2026-11-26 的调试过程和未解决问题。</p>
-  <div class="entry-meta"><span>2026-11-26</span><span class="evidence-badge">基础查询通过 · 分包待回归</span></div>
-</article>
-</a>
-  
-    <a class="post-card post" href="/2026/11/25/axidma-basics/">
-<article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">教程</span><span>DMA</span></div>
-  <h2 class="post-title">AXIDMA：从参数配置到数据校验</h2>
-  <p class="engineering-excerpt">从一笔 SRAM 搬运出发，理解 AXIDMA 参数、AXI 总线、单块与 LLI、外设握手、缓存同步和测试定位。</p>
-  <div class="entry-meta"><span>2026-11-25</span></div>
-</article>
-</a>
-  
-    <a class="post-card post" href="/2026/11/25/i3c-controller-guide/">
-<article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">教程</span><span>I3C</span></div>
-  <h2 class="post-title">两根线，一笔事务：I3C 控制器学习手记</h2>
-  <p class="engineering-excerpt">从测试用例和一笔收发事务出发，理解 I3C Target 的队列、寄存器、完成条件和恢复流程。</p>
-  <div class="entry-meta"><span>2026-11-25</span></div>
 </article>
 </a>
   

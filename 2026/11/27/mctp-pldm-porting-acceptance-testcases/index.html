@@ -41,7 +41,7 @@
   
   
   
-  <meta name="keywords" content="baremetal,tutorial,linux,i3c,mctp,pldm,testing">
+  <meta name="keywords" content="baremetal,tutorial,linux,mctp,pldm,i3c,testing">
 
   <!-- feed -->
   
@@ -55,7 +55,7 @@
 
   
 
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Luyuan","sameAs":[]},"dateCreated":"2026-11-27T15:45:00+08:00","dateModified":"2026-11-27T16:01:29+08:00","datePublished":"2026-11-27T15:45:00+08:00","description":"前面的架构文档说明了两端移植了什么。接下来需要回答一个更实际的问题：拿着现在这套软件，怎样判断主要功能已经可以用了？\n这一轮先收住范围，检查七件事：设备能接入，管理能力能查询，短消息能往返，69B 边界能收发，长消息能重组，错误能正确处理，异常之后还能继续通信。先把这些做扎实，再考虑传感器、固件升级和更复杂的拓扑。\n下面是待执行的验收设计，所有用例的本轮结果均为“未执行”。 历史上通过的查询、新工具的离线检查和板端安装，分别保留各自的结论，不提前填进这张表。","headline":"MCTP/PLDM 移植验收：Host 与 Target 的七项功能测试","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.coffepattern.top/2026/11/27/mctp-pldm-porting-acceptance-testcases/"},"publisher":{"@type":"Organization","name":"Luyuan","sameAs":[]},"url":"https://www.coffepattern.top/2026/11/27/mctp-pldm-porting-acceptance-testcases/","keywords":"baremetal, tutorial, linux, i3c, mctp, pldm, testing","image":[]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Luyuan","sameAs":[]},"dateCreated":"2026-11-27T15:45:00+08:00","dateModified":"2026-11-27T16:01:29+08:00","datePublished":"2026-11-27T15:45:00+08:00","description":"前面的架构文档说明了两端移植了什么。接下来需要回答一个更实际的问题：拿着现在这套软件，怎样判断主要功能已经可以用了？\n这一轮先收住范围，检查七件事：设备能接入，管理能力能查询，短消息能往返，69B 边界能收发，长消息能重组，错误能正确处理，异常之后还能继续通信。先把这些做扎实，再考虑传感器、固件升级和更复杂的拓扑。\n下面是待执行的验收设计，所有用例的本轮结果均为“未执行”。 历史上通过的查询、新工具的离线检查和板端安装，分别保留各自的结论，不提前填进这张表。","headline":"MCTP/PLDM 移植验收：Host 与 Target 的七项功能测试","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.coffepattern.top/2026/11/27/mctp-pldm-porting-acceptance-testcases/"},"publisher":{"@type":"Organization","name":"Luyuan","sameAs":[]},"url":"https://www.coffepattern.top/2026/11/27/mctp-pldm-porting-acceptance-testcases/","keywords":"baremetal, tutorial, linux, mctp, pldm, i3c, testing","image":[]}</script>
   
 <!-- hexo injector head_end start --><link rel="stylesheet" href="/css/engineering.css?v=20261127-2"><!-- hexo injector head_end end --></head>
 <body>
@@ -92,6 +92,16 @@
       <li><a href="/2026/11/30/mctp-i3c-two-fragment-rx-recovery/">一条 65 字节 MCTP 消息，从尾片地址 NACK 到 Target 重组成功</a></li>
     
       <li><a href="/2026/11/27/mctp-pldm-porting-acceptance-testcases/" aria-current="page">MCTP/PLDM 移植验收：Host 与 Target 的七项功能测试</a></li>
+    
+      <li><a href="/2026/12/12/pre-silicon-management-testcases/">cur-proj 硅前系统验证需求与用例 · MCTP / PLDM</a></li>
+    
+      <li><a href="/2026/12/12/accelerator-card-management-wiring/">cur-proj 算力卡与服务器 BMC 的带外管理硬件设计</a></li>
+    
+      <li><a href="/2026/12/12/mcu-spi-management-milestones/">MCU 模拟端与 SPI 管理适配 · 开发里程碑</a></li>
+    
+      <li><a href="/2026/12/12/imx93-dual-binding-management-stack/">i.MX93—cur-proj 双端 MCTP/PLDM 软件架构与实现说明</a></li>
+    
+      <li><a href="/2026/12/12/mcu-spi-management-development-brief/">内部 AI 开发提示词 · MCU 模拟端与 SPI 管理适配</a></li>
     
   </ol>
 </widget>

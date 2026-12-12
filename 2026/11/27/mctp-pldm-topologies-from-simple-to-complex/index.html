@@ -48,7 +48,7 @@
   
   
   
-  <meta name="keywords" content="tutorial,linux,protocol,i3c,mctp,pldm,architecture">
+  <meta name="keywords" content="tutorial,linux,protocol,mctp,pldm,i3c,architecture">
 
   <!-- feed -->
   
@@ -62,7 +62,7 @@
 
   
 
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Luyuan","sameAs":[]},"dateCreated":"2026-11-27T12:10:00+08:00","dateModified":"2026-11-27T14:04:58+08:00","datePublished":"2026-11-27T12:10:00+08:00","description":"两端直连时，EID 和 I3C 地址看起来有些重复：Host 要找 EID 9，最后反正还是访问 0x44。把设备多接几个，再加一条总线，这两层地址的作用就开始分开了。\n这篇从我们已经验证过的 Host—Target 直连关系出发，一次只增加一种复杂度：先加设备，再加接口，然后引入桥接，最后比较一个大网络和两个独立网络。\n六幅图中的第一幅对应当前回归的连接关系；后五幅是为了讲清机制设计的教学拓扑，地址、桥接能力和地址池均为示例，没有声称 Current Proj 已实现这些扩展。每幅图都可以点击放大，也提供 PNG。","headline":"从两端直连到多级桥接：六张图读懂 MCTP / PLDM 网络拓扑","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.coffepattern.top/2026/11/27/mctp-pldm-topologies-from-simple-to-complex/"},"publisher":{"@type":"Organization","name":"Luyuan","sameAs":[]},"url":"https://www.coffepattern.top/2026/11/27/mctp-pldm-topologies-from-simple-to-complex/","keywords":"tutorial, linux, protocol, i3c, mctp, pldm, architecture","image":[]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Luyuan","sameAs":[]},"dateCreated":"2026-11-27T12:10:00+08:00","dateModified":"2026-11-27T14:04:58+08:00","datePublished":"2026-11-27T12:10:00+08:00","description":"两端直连时，EID 和 I3C 地址看起来有些重复：Host 要找 EID 9，最后反正还是访问 0x44。把设备多接几个，再加一条总线，这两层地址的作用就开始分开了。\n这篇从我们已经验证过的 Host—Target 直连关系出发，一次只增加一种复杂度：先加设备，再加接口，然后引入桥接，最后比较一个大网络和两个独立网络。\n六幅图中的第一幅对应当前回归的连接关系；后五幅是为了讲清机制设计的教学拓扑，地址、桥接能力和地址池均为示例，没有声称 Current Proj 已实现这些扩展。每幅图都可以点击放大，也提供 PNG。","headline":"从两端直连到多级桥接：六张图读懂 MCTP / PLDM 网络拓扑","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.coffepattern.top/2026/11/27/mctp-pldm-topologies-from-simple-to-complex/"},"publisher":{"@type":"Organization","name":"Luyuan","sameAs":[]},"url":"https://www.coffepattern.top/2026/11/27/mctp-pldm-topologies-from-simple-to-complex/","keywords":"tutorial, linux, protocol, mctp, pldm, i3c, architecture","image":[]}</script>
   
 <!-- hexo injector head_end start --><link rel="stylesheet" href="/css/engineering.css?v=20261127-2"><!-- hexo injector head_end end --></head>
 <body>
@@ -99,6 +99,16 @@
       <li><a href="/2026/11/30/mctp-i3c-two-fragment-rx-recovery/">一条 65 字节 MCTP 消息，从尾片地址 NACK 到 Target 重组成功</a></li>
     
       <li><a href="/2026/11/27/mctp-pldm-porting-acceptance-testcases/">MCTP/PLDM 移植验收：Host 与 Target 的七项功能测试</a></li>
+    
+      <li><a href="/2026/12/12/pre-silicon-management-testcases/">cur-proj 硅前系统验证需求与用例 · MCTP / PLDM</a></li>
+    
+      <li><a href="/2026/12/12/accelerator-card-management-wiring/">cur-proj 算力卡与服务器 BMC 的带外管理硬件设计</a></li>
+    
+      <li><a href="/2026/12/12/mcu-spi-management-milestones/">MCU 模拟端与 SPI 管理适配 · 开发里程碑</a></li>
+    
+      <li><a href="/2026/12/12/imx93-dual-binding-management-stack/">i.MX93—cur-proj 双端 MCTP/PLDM 软件架构与实现说明</a></li>
+    
+      <li><a href="/2026/12/12/mcu-spi-management-development-brief/">内部 AI 开发提示词 · MCU 模拟端与 SPI 管理适配</a></li>
     
   </ol>
 </widget>

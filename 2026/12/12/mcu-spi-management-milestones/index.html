@@ -1,0 +1,1003 @@
+
+<!DOCTYPE html><html lang="zh-CN">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="hexo-theme" content="https://github.com/xaoxuu/hexo-theme-stellar/tree/1.33.1" theme-name="Stellar" theme-version="1.33.1">
+  
+  
+  <meta name="generator" content="Hexo 8.1.1">
+  <meta http-equiv='x-dns-prefetch-control' content='on' />
+  
+  <meta name="renderer" content="webkit">
+  <meta name="force-rendering" content="webkit">
+  <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
+  <meta name="HandheldFriendly" content="True" >
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000">
+  <meta name="theme-color" content="#f9fafb">
+  <title>MCU 模拟端与 SPI 管理适配 · 开发里程碑 - 庐山东林的晚钟</title>
+
+  
+    <meta name="description" content="将开发拆为 M00—M13 共 14 个小步。每步交付一个可构建、可重复验收的增量，按依赖顺序推进。实施路线为统一接口、SPI 资源访问、外部代理业务、卡级职责，再进入共享 SMBus 的主动访问与竞争验证。 当前基线是 R_LINK 贴装、MCU 尚未接入，i.MX93 直接管理 cur-proj。新增 HAPS 模拟 MCU，继续使用同一 baremetal 工程中的公共源码及角色配置。SPI">
+<meta property="og:type" content="article">
+<meta property="og:title" content="MCU 模拟端与 SPI 管理适配 · 开发里程碑">
+<meta property="og:url" content="https://www.coffepattern.top/2026/12/12/mcu-spi-management-milestones/">
+<meta property="og:site_name" content="庐山东林的晚钟">
+<meta property="og:description" content="将开发拆为 M00—M13 共 14 个小步。每步交付一个可构建、可重复验收的增量，按依赖顺序推进。实施路线为统一接口、SPI 资源访问、外部代理业务、卡级职责，再进入共享 SMBus 的主动访问与竞争验证。 当前基线是 R_LINK 贴装、MCU 尚未接入，i.MX93 直接管理 cur-proj。新增 HAPS 模拟 MCU，继续使用同一 baremetal 工程中的公共源码及角色配置。SPI">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://www.coffepattern.top/2026/12/12/mcu-spi-management-milestones/resource-callbacks.png">
+<meta property="article:published_time" content="2026-12-12T04:02:00.000Z">
+<meta property="article:modified_time" content="2026-12-12T06:03:51.871Z">
+<meta property="article:author" content="Luyuan">
+<meta property="article:tag" content="mctp">
+<meta property="article:tag" content="milestone">
+<meta property="article:tag" content="pldm">
+<meta property="article:tag" content="smbus">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://www.coffepattern.top/2026/12/12/mcu-spi-management-milestones/resource-callbacks.png">
+  
+  
+  
+  <meta name="keywords" content="milestone,smbus,mctp,pldm">
+
+  <!-- feed -->
+  
+
+  <link rel="stylesheet" href="/css/main.css?v=1.33.1">
+
+
+  
+    <link rel="shortcut icon" href="/images/evening-bell.svg">
+  
+
+  
+
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Luyuan","sameAs":[]},"dateCreated":"2026-12-12T12:02:00+08:00","dateModified":"2026-12-12T14:03:51+08:00","datePublished":"2026-12-12T12:02:00+08:00","description":"","headline":"MCU 模拟端与 SPI 管理适配 · 开发里程碑","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.coffepattern.top/2026/12/12/mcu-spi-management-milestones/"},"publisher":{"@type":"Organization","name":"Luyuan","sameAs":[]},"url":"https://www.coffepattern.top/2026/12/12/mcu-spi-management-milestones/","keywords":"milestone, smbus, mctp, pldm","image":[]}</script>
+  
+<!-- hexo injector head_end start --><link rel="stylesheet" href="/css/engineering.css?v=20261127-2"><!-- hexo injector head_end end --></head>
+<body>
+
+<div class="l_body content" id="start" layout="post" type="tech" ><aside class="l_left"><div class="sidebg"></div><div class="leftbar-container">
+
+
+<header class="header"><div class="logo-wrap"><a class="avatar" href="/about/"><div class="bg" style="opacity:0;background-image:url(https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/avatar/round/rainbow64@3x.webp);"></div><img no-lazy class="avatar" src="/images/water_lihu.png" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></a><a class="title" href="/"><div class="main">庐山东林的晚钟</div><div class="sub cap">协议、驱动与调试现场</div></a></div></header>
+
+<div class="nav-area">
+
+<nav class="menu dis-select"></nav>
+</div>
+<div class="widgets">
+<div class="search-wrapper" id="search-wrapper"><form class="search-form"><a class="search-button" onclick="document.getElementById(&quot;search-input&quot;).focus();"><svg t="1705074644177" viewBox="0 0 1025 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1560" width="200" height="200"><path d="M1008.839137 935.96571L792.364903 719.491476a56.783488 56.783488 0 0 0-80.152866 0 358.53545 358.53545 0 1 1 100.857314-335.166073 362.840335 362.840335 0 0 1-3.689902 170.145468 51.248635 51.248635 0 1 0 99.217358 26.444296 462.057693 462.057693 0 1 0-158.255785 242.303546l185.930047 185.725053a51.248635 51.248635 0 0 0 72.568068 0 51.248635 51.248635 0 0 0 0-72.978056z" p-id="1561"></path><path d="M616.479587 615.969233a50.428657 50.428657 0 0 0-61.498362-5.534852 174.655348 174.655348 0 0 1-177.525271 3.484907 49.403684 49.403684 0 0 0-58.833433 6.76482l-3.074918 2.869923a49.403684 49.403684 0 0 0 8.609771 78.10292 277.767601 277.767601 0 0 0 286.992355-5.739847 49.403684 49.403684 0 0 0 8.404776-76.667958z" p-id="1562"></path></svg></a><input type="text" class="search-input" id="search-input" placeholder="站内搜索"></form><div id="search-result"></div><div class="search-no-result">没有找到内容！</div></div>
+
+
+<widget class="widget-wrapper engineering-related">
+  <div class="widget-header"><span class="name">MCTP 与 PLDM · 阅读顺序</span></div>
+  <ol>
+    
+      <li><a href="/2026/11/27/mctp-pldm-network-ids-packet-path/">I3C 上为什么会有网口：沿一笔 GetTID 理解 MCTP、PLDM 和五种 ID</a></li>
+    
+      <li><a href="/2026/11/27/mctp-pldm-topologies-from-simple-to-complex/">从两端直连到多级桥接：六张图读懂 MCTP / PLDM 网络拓扑</a></li>
+    
+      <li><a href="/2026/11/27/mctp-pldm-porting-software-architecture/">MCTP/PLDM 移植后的双端软件架构：验收设计基线</a></li>
+    
+      <li><a href="/2026/11/27/mctp-pldm-linux-kernel-and-libraries/">从一笔 GetTID 读懂 AF_MCTP、libmctp 与 libpldm</a></li>
+    
+      <li><a href="/2026/11/25/mctp-pldm-i3c-milestone-20261125/">MCTP/PLDM over I3C 移植里程碑：HOST 已就绪，首包停在地址 NACK</a></li>
+    
+      <li><a href="/2026/11/26/i3c-mctp-regression-milestone-20261126/">I3C 回归里程碑：7 项管理查询通过，连续分包仍停在第二包 NACK</a></li>
+    
+      <li><a href="/2026/11/30/mctp-i3c-two-fragment-rx-recovery/">一条 65 字节 MCTP 消息，从尾片地址 NACK 到 Target 重组成功</a></li>
+    
+      <li><a href="/2026/11/27/mctp-pldm-porting-acceptance-testcases/">MCTP/PLDM 移植验收：Host 与 Target 的七项功能测试</a></li>
+    
+      <li><a href="/2026/12/12/pre-silicon-management-testcases/">cur-proj 硅前系统验证需求与用例 · MCTP / PLDM</a></li>
+    
+      <li><a href="/2026/12/12/accelerator-card-management-wiring/">cur-proj 算力卡与服务器 BMC 的带外管理硬件设计</a></li>
+    
+      <li><a href="/2026/12/12/mcu-spi-management-milestones/" aria-current="page">MCU 模拟端与 SPI 管理适配 · 开发里程碑</a></li>
+    
+      <li><a href="/2026/12/12/imx93-dual-binding-management-stack/">i.MX93—cur-proj 双端 MCTP/PLDM 软件架构与实现说明</a></li>
+    
+      <li><a href="/2026/12/12/mcu-spi-management-development-brief/">内部 AI 开发提示词 · MCU 模拟端与 SPI 管理适配</a></li>
+    
+  </ol>
+</widget>
+
+<widget class="widget-wrapper engineering-utilities"><a href="/categories/">所有专题</a><a href="/archives/">归档</a><a href="/tags/">标签</a></widget>
+</div>
+
+</div></aside><div class="l_main" id="main">
+
+
+
+
+
+<nav class="engineering-nav" aria-label="主导航">
+  
+    <a href="/">首页</a>
+  
+    <a href="/categories/">技术专题</a>
+  
+    <a href="/engineering/">工程记录</a>
+  
+    <a href="/categories/life-record/">生活</a>
+  
+    <a href="/about/">关于</a>
+  
+  <button type="button" data-site-search aria-label="打开站内搜索" title="搜索文章">
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+  </button>
+</nav>
+
+
+<div class="article banner top">
+  <div class="content">
+    <div class="top bread-nav footnote"><div class="left"><div class="flex-row" id="breadcrumb"><a class="cap breadcrumb" href="/">主页</a>
+<span class="sep"></span><a class="cap breadcrumb" href="/">文章</a><span class="sep"></span><a class="cap breadcrumb-link" href="/categories/embedded-tech/">嵌入式开发</a> <span class="sep"></span> <a class="cap breadcrumb-link" href="/categories/embedded-tech/mctp-pldm/">MCTP 与 PLDM</a> <span class="sep"></span> <a class="cap breadcrumb-link" href="/categories/embedded-tech/mctp-pldm/porting-regression/">移植与回归</a></div>
+<div class="engineering-dates">
+  <span>发布于 2026-12-12</span>
+  
+</div>
+</div></div>
+    
+    <div class="bottom only-title">
+      
+      <div class="text-area">
+        <h1 class="text title"><span>MCU 模拟端与 SPI 管理适配 · 开发里程碑</span></h1>
+        
+      </div>
+    </div>
+    
+  </div>
+  </div>
+
+  <div class="engineering-reading-tools">
+    <span>工程里程碑</span>
+    <button type="button" data-reading-width aria-pressed="false">宽屏阅读</button>
+  </div>
+
+<article class="md-text content"><p>将开发拆为 <strong>M00—M13 共 14 个小步</strong>。每步交付一个可构建、可重复验收的增量，按依赖顺序推进。实施路线为统一接口、SPI 资源访问、外部代理业务、卡级职责，再进入共享 SMBus 的主动访问与竞争验证。</p>
+<p>当前基线是 <strong>R_LINK 贴装、MCU 尚未接入，i.MX93 直接管理 cur-proj</strong>。新增 HAPS 模拟 MCU，继续使用同一 baremetal 工程中的公共源码及角色配置。SPIM&#x2F;SPIS 底层驱动已 ready，SPI 工作从既有 HAL 的接入契约和管理适配层开始。</p>
+<p>以下内容确定分步边界。每步的独立开发提示词后续按四部分展开。</p>
+<ul>
+<li><strong>开发提示词</strong>，输入基线、本步目标、涉及模块、接口契约和交付物。</li>
+<li><strong>软件验收</strong>，构建、代码调用路径、接口行为、单元或组件测试。</li>
+<li><strong>实验 case 设计</strong>，台架配置、激励、注入位置、观测点和操作顺序。</li>
+<li><strong>实验验收目标</strong>，通过条件、必需证据、失败分类和后续回归基线。</li>
+</ul>
+<p>软件型里程碑可使用宿主机组件测试及 HAPS 本地 CLI 验证。涉及外设链路的里程碑使用真实引脚与资源结果对账。每步的 PASS 均对应实际完成的范围与运行条件。</p>
+<p><img src="/2026/12/12/mcu-spi-management-milestones/resource-callbacks.png" alt="MCU 主动资源请求与后端完成回调"></p>
+<h2 id="M00-·-固定现有基线与两端角色配置"><a href="#M00-·-固定现有基线与两端角色配置" class="headerlink" title="M00 · 固定现有基线与两端角色配置"></a>M00 · 固定现有基线与两端角色配置</h2><p><strong>开发提示词范围</strong>　记录现有 Host↔DUT 的构建、配置与只读业务入口。增加 DUT&#x2F;MCU 模拟端的角色配置及最小启动标识，整理三路 UART 对象、两种等效接线和身份规划。</p>
+<p><strong>软件验收</strong>　既有 DUT 固件正常构建，两种固件角色可明确选择。角色、版本、模式和接口配置可读取，公共源码改动范围可追溯。</p>
+<p><strong>实验 case 设计</strong>　复跑当前双端 SMBus 只读查询，独立执行已有 I3C 配置回归。新增 HAPS 启动最小角色固件，通过第三路 UART 读取标识。</p>
+<p><strong>实验验收目标</strong>　已通过的双端链路仍可用，三个操作窗口与物理节点一一对应，新增角色配置不会与原节点混淆。</p>
+<h2 id="M01-·-建立统一管理-API-与本地资源后端"><a href="#M01-·-建立统一管理-API-与本地资源后端" class="headerlink" title="M01 · 建立统一管理 API 与本地资源后端"></a>M01 · 建立统一管理 API 与本地资源后端</h2><p><strong>开发提示词范围</strong>　提取公共请求&#x2F;结果模型、资源标识、后端操作表及前台完成回调。接入 DUT 的一个读后无副作用资源，并准备可控测试后端。</p>
+<p><strong>软件验收</strong>　受理&#x2F;拒绝、回调次数、上下文、请求复制、结果寿命、基本超时与能力错误具备组件测试。本地立即完成也按前台完成契约交付。</p>
+<p><strong>实验 case 设计</strong>　通过 DUT 本地入口读取已知资源。使用测试后端分别制造成功、拒绝、延迟完成及超时，记录回调计数和结果。</p>
+<p><strong>实验验收目标</strong>　统一 API 已有可执行契约，本地资源值正确，已受理操作按约定完成，错误和资源回收可核对。</p>
+<h2 id="M02-·-打通最小-SPI-请求与响应事务"><a href="#M02-·-打通最小-SPI-请求与响应事务" class="headerlink" title="M02 · 打通最小 SPI 请求与响应事务"></a>M02 · 打通最小 SPI 请求与响应事务</h2><p><strong>开发提示词范围</strong>　复用 ready 的 SPIM&#x2F;SPIS HAL，确定最小帧格式、版本、长度、校验和事务标识。实现命令提交、DUT 受理、响应就绪与 MCU 主动读取的流程。</p>
+<p><strong>软件验收</strong>　两端共享帧定义和编解码，黄金向量与非法长度检查通过。明确 CS 边界、实际长度、缓冲寿命及基本超时。</p>
+<p><strong>实验 case 设计</strong>　两台 HAPS 通过 CLI 发起带特征载荷的能力查询或测试往返，覆盖正常、未就绪、一个坏帧及随后正常事务。</p>
+<p><strong>实验验收目标</strong>　MCU 提供片选和时钟，DUT 生成响应，返回内容&#x2F;序号&#x2F;长度正确，异常后能完成下一笔正常 SPI 事务。</p>
+<h2 id="M03-·-接通-SPI-远程后端与-DUT-管理服务"><a href="#M03-·-接通-SPI-远程后端与-DUT-管理服务" class="headerlink" title="M03 · 接通 SPI 远程后端与 DUT 管理服务"></a>M03 · 接通 SPI 远程后端与 DUT 管理服务</h2><p><strong>开发提示词范围</strong>　MCU 统一 API 选择 SPI 后端，DUT SPIS 请求入口调用 M01 的公共管理服务和本地资源后端。先完成只读资源访问。</p>
+<p><strong>软件验收</strong>　资源 ID、值类型、错误和完成状态在两端映射一致。SPI 基本超时、短响应和待发队头保留符合已定义契约。</p>
+<p><strong>实验 case 设计</strong>　从 MCU 本地 CLI 经统一 API 读取 DUT 资源。修改 DUT 中的可控值，再次读取；增加一次传输失败与恢复。</p>
+<p><strong>实验验收目标</strong>　相同资源的本地读取与 SPI 远程读取值一致，返回数据能够关联到真实 DUT 访问，前台循环持续推进。</p>
+<h2 id="M04-·-使-MCU-模拟端成为独立-SMBus-管理端点"><a href="#M04-·-使-MCU-模拟端成为独立-SMBus-管理端点" class="headerlink" title="M04 · 使 MCU 模拟端成为独立 SMBus 管理端点"></a>M04 · 使 MCU 模拟端成为独立 SMBus 管理端点</h2><p><strong>开发提示词范围</strong>　为 MCU 角色接入 MCTP&#x2F;PLDM Responder，使用独立物理地址和 EID&#x2F;TID 配置。实现本端身份、版本和能力查询。</p>
+<p><strong>软件验收</strong>　MCU 的端点身份在本端处理，主写发送与 Target 接收路径可运行。能力声明与实现一致，SPI 服务与身份查询相互独立。</p>
+<p><strong>实验 case 设计</strong>　Host 对 MCU 执行 GetEID、GetTID 和已实现的能力查询。分别核对源&#x2F;目的身份、完整响应和 MCU 本地状态。</p>
+<p><strong>实验验收目标</strong>　Host 能管理 MCU 端点，身份查询返回 MCU 的身份，三路 UART 可对照观察。此时只验收 MCU 自身对外服务。</p>
+<h2 id="M05-·-完成-Host→MCU→SPI→cur-proj-的只读业务闭环"><a href="#M05-·-完成-Host→MCU→SPI→cur-proj-的只读业务闭环" class="headerlink" title="M05 · 完成 Host→MCU→SPI→cur-proj 的只读业务闭环"></a>M05 · 完成 Host→MCU→SPI→cur-proj 的只读业务闭环</h2><p><strong>开发提示词范围</strong>　实现外部管理命令到统一资源 API 的适配。当前 Base 能力之外，增加首个真实资源查询入口；采用标准 PLDM 传感器路径时，交付一个最小 PDR 与 GetSensorReading 闭环。</p>
+<p><strong>软件验收</strong>　外部资源标识、类型&#x2F;单位、能力和错误响应明确。异步请求的来源、Tag、IID 与生命周期得到保存，身份命令仍由 MCU 本端处理。</p>
+<p><strong>实验 case 设计</strong>　在等效 R_LINK 不贴装配置下，Host 查询 MCU 提供的 DUT 资源。改变 DUT 原值后再次查询，同轮关联 Host 响应、SPI 操作与 DUT 值。</p>
+<p><strong>实验验收目标</strong>　Host 实际取得 DUT 的资源数据，外部协议结果、SPI 事务和芯片资源三者一致。固定身份查询与真实远端访问分别验收。</p>
+<h2 id="M06-·-加入持续监控与缓存时效"><a href="#M06-·-加入持续监控与缓存时效" class="headerlink" title="M06 · 加入持续监控与缓存时效"></a>M06 · 加入持续监控与缓存时效</h2><p><strong>开发提示词范围</strong>　MCU 定时任务通过相同资源 API 周期采样，维护缓存、采样时间、有效期及离线状态，明确外部查询的缓存&#x2F;刷新策略。</p>
+<p><strong>软件验收</strong>　采样调度有界，查询与监控共享资源访问实现。新鲜、过期、刷新成功和刷新失败均有明确结果。</p>
+<p><strong>实验 case 设计</strong>　停止 Host 查询多个采样周期，观察 MCU 继续访问 DUT。分别在缓存有效期内、过期后及 SPI 故障时查询。</p>
+<p><strong>实验验收目标</strong>　无 BMC 请求时仍持续监控，读数与采样时间一致，陈旧或不可用状态可辨认，外部协议响应与 CLI 持续推进。</p>
+<h2 id="M07-·-加入控制操作与提交结果确认"><a href="#M07-·-加入控制操作与提交结果确认" class="headerlink" title="M07 · 加入控制操作与提交结果确认"></a>M07 · 加入控制操作与提交结果确认</h2><p><strong>开发提示词范围</strong>　选用可回读、可计数的测试控制资源，接入参数检查、操作提交、结果查询和有界去重。定义不确定结果的处理。</p>
+<p><strong>软件验收</strong>　未提交、已提交、完成和结果待确认可区分。重复请求处理、结果缓存及标识复用规则通过测试。</p>
+<p><strong>实验 case 设计</strong>　执行合法&#x2F;非法控制，并分别在未提交、DUT 已提交但 SPI 结果丢失、MCU 已取结果但外部响应丢失处注入故障。</p>
+<p><strong>实验验收目标</strong>　正常控制按预期提交，非法请求无副作用，重查与重试得到可解释结果，DUT 提交计数符合约定。</p>
+<h2 id="M08-·-加入-GPIO-待取通知与-SPI-取数"><a href="#M08-·-加入-GPIO-待取通知与-SPI-取数" class="headerlink" title="M08 · 加入 GPIO 待取通知与 SPI 取数"></a>M08 · 加入 GPIO 待取通知与 SPI 取数</h2><p><strong>开发提示词范围</strong>　接入 DUT 数据准备、GPIO 通知、MCU IRQ 登记、前台 SPI drain 及确认。定义通知保持、合并、清除与溢出行为。</p>
+<p><strong>软件验收</strong>　数据和通知的先后关系明确，取数期间新增数据可被继续处理，产生&#x2F;读取&#x2F;确认计数可对账。</p>
+<p><strong>实验 case 设计</strong>　Host 静默时由 DUT 产生数据并通知。覆盖单次、连续到达、取数中再次到达和短时间 IRQ 屏蔽。</p>
+<p><strong>实验验收目标</strong>　GPIO 触发 MCU 主动取数，内容和队列状态正确，新数据不会因通知清除时序丢失。引脚级通知以实际接线实验验收。</p>
+<h2 id="M09-·-集中验证故障、复位与生命周期"><a href="#M09-·-集中验证故障、复位与生命周期" class="headerlink" title="M09 · 集中验证故障、复位与生命周期"></a>M09 · 集中验证故障、复位与生命周期</h2><p><strong>开发提示词范围</strong>　在前序模块已有基本错误处理的基础上，完善跨层停止、会话代次、缓存失效、迟到事件和复位恢复。</p>
+<p><strong>软件验收</strong>　已受理请求、回调与驱动借用缓冲的寿命一致。旧结果不能匹配新会话，停止和错误恢复有界。</p>
+<p><strong>实验 case 设计</strong>　分别在请求传输中、操作提交后、响应待读、缓存更新后复位任一端，加入超时后迟到完成和停止时有活动事务的子项。</p>
+<p><strong>实验验收目标</strong>　结果和副作用可解释，旧数据不误交付，资源可回收；按定义恢复后完成新的真实读数与测试控制。</p>
+<h2 id="M10-·-实现-MCU-的-MCTP-Requester-与-DUT-按来源回包"><a href="#M10-·-实现-MCU-的-MCTP-Requester-与-DUT-按来源回包" class="headerlink" title="M10 · 实现 MCU 的 MCTP Requester 与 DUT 按来源回包"></a>M10 · 实现 MCU 的 MCTP Requester 与 DUT 按来源回包</h2><p><strong>开发提示词范围</strong>　MCU 增加 MCTP 远程后端，DUT 从固定 peer 扩展为按来源回包。接入相同只读资源的 PLDM 服务，管理 Tag&#x2F;IID 与待完成事务。</p>
+<p><strong>软件验收</strong>　Requester 分配、匹配、超时和释放完整，来源物理地址&#x2F;EID 与回包上下文一致。同一资源 API 可选择 SPI 或 MCTP 后端。</p>
+<p><strong>实验 case 设计</strong>　先在 MCU↔DUT 两端组合下，配置身份并发起 GetTID 与真实资源查询，检查回包去向及数据。</p>
+<p><strong>实验验收目标</strong>　MCU 能主动查询 DUT，DUT 响应返回 MCU，资源值与既有本地&#x2F;SPI 结果一致。</p>
+<h2 id="M11-·-验收共享-SMBus-上的三条串行业务路径"><a href="#M11-·-验收共享-SMBus-上的三条串行业务路径" class="headerlink" title="M11 · 验收共享 SMBus 上的三条串行业务路径"></a>M11 · 验收共享 SMBus 上的三条串行业务路径</h2><p><strong>开发提示词范围</strong>　接入三端共享配置，统一身份、路由&#x2F;邻居和模式选择，采用明确的串行调度完成三条业务路径。</p>
+<p><strong>软件验收</strong>　三节点身份无冲突，各端保存自己的协议身份和事务归属，共享模式正确选择 MCTP 后端。</p>
+<p><strong>实验 case 设计</strong>　依次执行 Host↔MCU、Host↔DUT、MCU↔DUT 的身份和资源查询，记录每条路径的发起方、接收方与结果。</p>
+<p><strong>实验验收目标</strong>　三条路径分别形成完整闭环，查询相同 DUT 资源得到一致结果，MCU 的卡级状态仍可访问。</p>
+<h2 id="M12-·-验收来源交错、总线竞争与操作权限"><a href="#M12-·-验收来源交错、总线竞争与操作权限" class="headerlink" title="M12 · 验收来源交错、总线竞争与操作权限"></a>M12 · 验收来源交错、总线竞争与操作权限</h2><p><strong>开发提示词范围</strong>　完善有限排队&#x2F;背压、来源隔离、公平服务、失仲裁后恢复及有副作用操作的权限协调。</p>
+<p><strong>软件验收</strong>　请求上下文相互隔离，忙与拒绝有明确结果，仲裁丢失和业务权限分别处理，队列&#x2F;请求上限可观测。</p>
+<p><strong>实验 case 设计</strong>　分别执行相同 IID&#x2F;Tag 的不同来源交错、双方真实失仲裁、普通读与清除&#x2F;控制交错。调节合法帧的差异位置，使竞争命中可证明。</p>
+<p><strong>实验验收目标</strong>　响应和数据无错配，失仲裁节点释放驱动并恢复接收，各请求方能在预算内得到服务，授权操作的提交结果正确。</p>
+<h2 id="M13-·-双模式稳定性与完整回归"><a href="#M13-·-双模式稳定性与完整回归" class="headerlink" title="M13 · 双模式稳定性与完整回归"></a>M13 · 双模式稳定性与完整回归</h2><p><strong>开发提示词范围</strong>　整合两套模式配置、诊断、实验脚本和交付说明，形成最终可复用的双端&#x2F;三端基线。</p>
+<p><strong>软件验收</strong>　角色构建、公共源码复用和后端一致性检查通过，软件版本、产物与配置可追溯。</p>
+<p><strong>实验 case 设计</strong>　对 SPI 代理模式和共享 SMBus 模式分别混合查询、监控、控制与待取数据，按已定义流程切换配置，复跑原双端 SMBus&#x2F;I3C 路线。</p>
+<p><strong>实验验收目标</strong>　每笔请求归入成功、规定错误或超时，数据与提交计数可对账。统计延迟、最大等待、队列峰值及收尾占用，收尾后各适用路径仍可完成新业务。</p>
+<h2 id="依赖与阶段出口"><a href="#依赖与阶段出口" class="headerlink" title="依赖与阶段出口"></a>依赖与阶段出口</h2><ul>
+<li>M00→M01 建立角色与公共接口基线。</li>
+<li>M01→M02→M03 建立 SPI 资源访问，M04 在角色与公共接口明确后可独立准备。</li>
+<li>M03 与 M04 汇合到 M05，形成第一个完整外部代理闭环。</li>
+<li>M06、M07、M08 分别增加持续监控、控制和待取通知，M09 对组合故障集中验收。</li>
+<li>M10→M11→M12 依次验证主动访问、三路径接入和真实竞争。</li>
+<li>M13 形成两个装配场景的最终交付基线。</li>
+</ul>
+<p>各模块的参数检查、基本超时、缓冲边界和完成契约随所属里程碑验收。每次修改公共模块，复跑其组件测试及适用的现有链路回归。环境尚未具备的硬件子项保留为待实验，其余独立步骤继续推进。</p>
+<h2 id="每份分步提示词的完成记录"><a href="#每份分步提示词的完成记录" class="headerlink" title="每份分步提示词的完成记录"></a>每份分步提示词的完成记录</h2><p>每步交付时记录代码版本与差异、构建参数和产物身份、实际软件测试、台架模式、具体 case、通过条件与结果。后续提示词以前一步实际交付为输入，明确新增和继承的验收项。</p>
+</article>
+<div class="article-footer">
+    <section id="license">
+      <div class="header"><span>许可协议</span></div>
+      <div class="body"><p>本文采用 <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">署名-非商业性使用-相同方式共享 4.0 国际</a> 许可协议，转载请注明出处。</p>
+</div>
+    </section>
+    
+
+</div>
+
+<div class="related-wrap" id="read-next"><section class="body"><div class="item" id="prev"><div class="note">较新文章</div><a href="/2026/12/12/imx93-dual-binding-management-stack/">i.MX93—cur-proj 双端 MCTP/PLDM 软件架构与实现说明</a></div><div class="item" id="next"><div class="note">较早文章</div><a href="/2026/12/12/accelerator-card-management-wiring/">cur-proj 算力卡与服务器 BMC 的带外管理硬件设计</a></div></section></div>
+
+
+
+
+
+
+<footer class="page-footer footnote"><hr><div class="text"><p>本站由 <a href="/">Luyuan</a> 使用 <a target="_blank" rel="noopener" href="https://github.com/xaoxuu/hexo-theme-stellar/tree/1.33.1">Stellar 1.33.1</a> 主题创建。<br>本博客所有文章除特别声明外，均采用 <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> 许可协议，转载请注明出处。</p>
+</div></footer>
+<div class="main-mask" onclick="sidebar.dismiss()"></div></div><aside class="l_right">
+<div class="widgets">
+
+<widget class="widget-wrapper toc" id="data-toc" collapse="auto"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#M00-%C2%B7-%E5%9B%BA%E5%AE%9A%E7%8E%B0%E6%9C%89%E5%9F%BA%E7%BA%BF%E4%B8%8E%E4%B8%A4%E7%AB%AF%E8%A7%92%E8%89%B2%E9%85%8D%E7%BD%AE"><span class="toc-text">M00 · 固定现有基线与两端角色配置</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#M01-%C2%B7-%E5%BB%BA%E7%AB%8B%E7%BB%9F%E4%B8%80%E7%AE%A1%E7%90%86-API-%E4%B8%8E%E6%9C%AC%E5%9C%B0%E8%B5%84%E6%BA%90%E5%90%8E%E7%AB%AF"><span class="toc-text">M01 · 建立统一管理 API 与本地资源后端</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#M02-%C2%B7-%E6%89%93%E9%80%9A%E6%9C%80%E5%B0%8F-SPI-%E8%AF%B7%E6%B1%82%E4%B8%8E%E5%93%8D%E5%BA%94%E4%BA%8B%E5%8A%A1"><span class="toc-text">M02 · 打通最小 SPI 请求与响应事务</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#M03-%C2%B7-%E6%8E%A5%E9%80%9A-SPI-%E8%BF%9C%E7%A8%8B%E5%90%8E%E7%AB%AF%E4%B8%8E-DUT-%E7%AE%A1%E7%90%86%E6%9C%8D%E5%8A%A1"><span class="toc-text">M03 · 接通 SPI 远程后端与 DUT 管理服务</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#M04-%C2%B7-%E4%BD%BF-MCU-%E6%A8%A1%E6%8B%9F%E7%AB%AF%E6%88%90%E4%B8%BA%E7%8B%AC%E7%AB%8B-SMBus-%E7%AE%A1%E7%90%86%E7%AB%AF%E7%82%B9"><span class="toc-text">M04 · 使 MCU 模拟端成为独立 SMBus 管理端点</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#M05-%C2%B7-%E5%AE%8C%E6%88%90-Host%E2%86%92MCU%E2%86%92SPI%E2%86%92cur-proj-%E7%9A%84%E5%8F%AA%E8%AF%BB%E4%B8%9A%E5%8A%A1%E9%97%AD%E7%8E%AF"><span class="toc-text">M05 · 完成 Host→MCU→SPI→cur-proj 的只读业务闭环</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#M06-%C2%B7-%E5%8A%A0%E5%85%A5%E6%8C%81%E7%BB%AD%E7%9B%91%E6%8E%A7%E4%B8%8E%E7%BC%93%E5%AD%98%E6%97%B6%E6%95%88"><span class="toc-text">M06 · 加入持续监控与缓存时效</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#M07-%C2%B7-%E5%8A%A0%E5%85%A5%E6%8E%A7%E5%88%B6%E6%93%8D%E4%BD%9C%E4%B8%8E%E6%8F%90%E4%BA%A4%E7%BB%93%E6%9E%9C%E7%A1%AE%E8%AE%A4"><span class="toc-text">M07 · 加入控制操作与提交结果确认</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#M08-%C2%B7-%E5%8A%A0%E5%85%A5-GPIO-%E5%BE%85%E5%8F%96%E9%80%9A%E7%9F%A5%E4%B8%8E-SPI-%E5%8F%96%E6%95%B0"><span class="toc-text">M08 · 加入 GPIO 待取通知与 SPI 取数</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#M09-%C2%B7-%E9%9B%86%E4%B8%AD%E9%AA%8C%E8%AF%81%E6%95%85%E9%9A%9C%E3%80%81%E5%A4%8D%E4%BD%8D%E4%B8%8E%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F"><span class="toc-text">M09 · 集中验证故障、复位与生命周期</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#M10-%C2%B7-%E5%AE%9E%E7%8E%B0-MCU-%E7%9A%84-MCTP-Requester-%E4%B8%8E-DUT-%E6%8C%89%E6%9D%A5%E6%BA%90%E5%9B%9E%E5%8C%85"><span class="toc-text">M10 · 实现 MCU 的 MCTP Requester 与 DUT 按来源回包</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#M11-%C2%B7-%E9%AA%8C%E6%94%B6%E5%85%B1%E4%BA%AB-SMBus-%E4%B8%8A%E7%9A%84%E4%B8%89%E6%9D%A1%E4%B8%B2%E8%A1%8C%E4%B8%9A%E5%8A%A1%E8%B7%AF%E5%BE%84"><span class="toc-text">M11 · 验收共享 SMBus 上的三条串行业务路径</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#M12-%C2%B7-%E9%AA%8C%E6%94%B6%E6%9D%A5%E6%BA%90%E4%BA%A4%E9%94%99%E3%80%81%E6%80%BB%E7%BA%BF%E7%AB%9E%E4%BA%89%E4%B8%8E%E6%93%8D%E4%BD%9C%E6%9D%83%E9%99%90"><span class="toc-text">M12 · 验收来源交错、总线竞争与操作权限</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#M13-%C2%B7-%E5%8F%8C%E6%A8%A1%E5%BC%8F%E7%A8%B3%E5%AE%9A%E6%80%A7%E4%B8%8E%E5%AE%8C%E6%95%B4%E5%9B%9E%E5%BD%92"><span class="toc-text">M13 · 双模式稳定性与完整回归</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BE%9D%E8%B5%96%E4%B8%8E%E9%98%B6%E6%AE%B5%E5%87%BA%E5%8F%A3"><span class="toc-text">依赖与阶段出口</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%AF%8F%E4%BB%BD%E5%88%86%E6%AD%A5%E6%8F%90%E7%A4%BA%E8%AF%8D%E7%9A%84%E5%AE%8C%E6%88%90%E8%AE%B0%E5%BD%95"><span class="toc-text">每份分步提示词的完成记录</span></a></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
+</div></aside><div class='float-panel'>
+  <button type='button' style='display:none' class='laptop-only rightbar-toggle mobile' onclick='sidebar.rightbar()'>
+    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
+  </button>
+  <button type='button' style='display:none' class='mobile-only leftbar-toggle mobile' onclick='sidebar.leftbar()'>
+    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 11c0-3.771 0-5.657 1.172-6.828C4.343 3 6.229 3 10 3h4c3.771 0 5.657 0 6.828 1.172C22 5.343 22 7.229 22 11v2c0 3.771 0 5.657-1.172 6.828C19.657 21 17.771 21 14 21h-4c-3.771 0-5.657 0-6.828-1.172C2 18.657 2 16.771 2 13z"/><path id="sep" stroke-linecap="round" d="M5.5 10h6m-5 4h4m4.5 7V3"/></g></svg>
+  </button>
+</div>
+</div><div class="scripts">
+
+
+<script type="text/javascript">
+  window.canonical = {"originalHost":null,"officialHosts":["localhost"],"encoded":""};
+  const ctx = {
+    date_suffix: {
+      just: `刚刚`,
+      min: `分钟前`,
+      hour: `小时前`,
+      day: `天前`,
+    },
+    root : `/`,
+    tag_plugins: {
+      chat: Object.assign({"api":"https://siteinfo.listentothewind.cn/api/v1"}),
+    }
+  };
+
+  // required plugins (only load if needs)
+  if (`local_search`) {
+    ctx.search = {};
+    ctx.search.service = `local_search`;
+    if (ctx.search.service == 'local_search') {
+      let service_obj = Object.assign({}, `{"field":"all","path":"/search.json","content":true,"skip_search":null,"sort":"-date"}`);
+      ctx.search[ctx.search.service] = service_obj;
+    }
+  }
+  const def = {
+    avatar: `https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/avatar/round/3442075.svg`,
+    cover: `https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/cover/76b86c0226ffd.svg`,
+    loading: `https://api.iconify.design/eos-icons:three-dots-loading.svg?color=%231cd0fd`,
+  };
+  const deps = {
+    jquery: `/js/vendor/jquery-3.7.1.min.js`,
+    marked: `https://gcore.jsdelivr.net/npm/marked@13.0/lib/marked.umd.min.js`,
+    lazyload: `/%5Bobject%20Object%5D`
+  }
+  
+
+</script>
+
+<script type="text/javascript">
+  
+  function RunItem() {
+    this.list = []; // 存放回调函数
+    this.start = () => {
+      for (var i = 0; i < this.list.length; i++) {
+        this.list[i].run();
+      }
+    };
+    this.push = (fn, name, setRequestAnimationFrame = true) => {
+      let myfn = fn
+      if (setRequestAnimationFrame) {
+        myfn = () => {
+          utils.requestAnimationFrame(fn)
+        }
+      }
+      var f = new Item(myfn, name);
+      this.list.push(f);
+    };
+    this.remove = (name) => {
+      for (let index = 0; index < this.list.length; index++) {
+        const e = this.list[index];
+        if (e.name == name) {
+          this.list.splice(index, 1);
+        }
+      }
+    }
+    // 构造一个可以run的对象
+    function Item(fn, name) {
+      // 函数名称
+      this.name = name || fn.name;
+      // run方法
+      this.run = () => {
+        try {
+          fn()
+        } catch (error) {
+          console.log(error);
+        }
+      };
+    }
+  }
+
+  const utils = {
+    // 懒加载 css https://github.com/filamentgroup/loadCSS
+    css: (href, before, media, attributes) => {
+      var doc = window.document;
+      var ss = doc.createElement("link");
+      var ref;
+      if (before) {
+        ref = before;
+      } else {
+        var refs = (doc.body || doc.getElementsByTagName("head")[0]).childNodes;
+        ref = refs[refs.length - 1];
+      }
+      var sheets = doc.styleSheets;
+      if (attributes) {
+        for (var attributeName in attributes) {
+          if (attributes.hasOwnProperty(attributeName)) {
+            ss.setAttribute(attributeName, attributes[attributeName]);
+          }
+        }
+      }
+      ss.rel = "stylesheet";
+      ss.href = href;
+      ss.media = "only x";
+      function ready(cb) {
+        if (doc.body) {
+          return cb();
+        }
+        setTimeout(function () {
+          ready(cb);
+        });
+      }
+      ready(function () {
+        ref.parentNode.insertBefore(ss, before ? ref : ref.nextSibling);
+      });
+      var onloadcssdefined = function (cb) {
+        var resolvedHref = ss.href;
+        var i = sheets.length;
+        while (i--) {
+          if (sheets[i].href === resolvedHref) {
+            return cb();
+          }
+        }
+        setTimeout(function () {
+          onloadcssdefined(cb);
+        });
+      };
+      function loadCB() {
+        if (ss.addEventListener) {
+          ss.removeEventListener("load", loadCB);
+        }
+        ss.media = media || "all";
+      }
+      if (ss.addEventListener) {
+        ss.addEventListener("load", loadCB);
+      }
+      ss.onloadcssdefined = onloadcssdefined;
+      onloadcssdefined(loadCB);
+      return ss;
+    },
+
+    js: (src, opt) => new Promise((resolve, reject) => {
+      var script = document.createElement('script');
+      if (src.startsWith('/')) {
+        src = ctx.root + src.substring(1);
+      }
+      script.src = src;
+      if (opt) {
+        for (let key of Object.keys(opt)) {
+          script[key] = opt[key]
+        }
+      } else {
+        // 默认异步，如果需要同步，第二个参数传入 {} 即可
+        script.async = true
+      }
+      script.onerror = reject
+      script.onload = script.onreadystatechange = function () {
+        const loadState = this.readyState
+        if (loadState && loadState !== 'loaded' && loadState !== 'complete') return
+        script.onload = script.onreadystatechange = null
+        resolve()
+      }
+      document.head.appendChild(script)
+    }),
+
+    jq: (fn) => {
+      if (typeof jQuery === 'undefined') {
+        utils.js(deps.jquery).then(fn)
+      } else {
+        fn()
+      }
+    },
+
+    onLoading: (el) => {
+      if (el) {
+        $(el).append('<div class="loading-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="2em" height="2em" preserveAspectRatio="xMidYMid meet" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path stroke-dasharray="60" stroke-dashoffset="60" stroke-opacity=".3" d="M12 3C16.9706 3 21 7.02944 21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3Z"><animate fill="freeze" attributeName="stroke-dashoffset" dur="1.3s" values="60;0"/></path><path stroke-dasharray="15" stroke-dashoffset="15" d="M12 3C16.9706 3 21 7.02944 21 12"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.3s" values="15;0"/><animateTransform attributeName="transform" dur="1.5s" repeatCount="indefinite" type="rotate" values="0 12 12;360 12 12"/></path></g></svg></div>');
+      }
+    },
+    onLoadSuccess: (el) => {
+      if (el) {
+        $(el).find('.loading-wrap').remove();
+      }
+    },
+    onLoadFailure: (el) => {
+      if (el) {
+        $(el).find('.loading-wrap svg').remove();
+        $(el).find('.loading-wrap').append('<svg xmlns="http://www.w3.org/2000/svg" width="2em" height="2em" preserveAspectRatio="xMidYMid meet" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path stroke-dasharray="60" stroke-dashoffset="60" d="M12 3L21 20H3L12 3Z"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.5s" values="60;0"/></path><path stroke-dasharray="6" stroke-dashoffset="6" d="M12 10V14"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.6s" dur="0.2s" values="6;0"/></path></g><circle cx="12" cy="17" r="1" fill="currentColor" fill-opacity="0"><animate fill="freeze" attributeName="fill-opacity" begin="0.8s" dur="0.4s" values="0;1"/></circle></svg>');
+        $(el).find('.loading-wrap').addClass('error');
+      }
+    },
+    request: (el, url, callback, onFailure) => {
+      const maxRetry = 3;
+      let retryCount = 0;
+
+      return new Promise((resolve, reject) => {
+        const load = () => {
+          utils.onLoading?.(el);
+
+          let timedOut = false;
+          const timeout = setTimeout(() => {
+            timedOut = true;
+            console.warn('[request] 超时:', url);
+
+            if (++retryCount >= maxRetry) {
+              utils.onLoadFailure?.(el);
+              onFailure?.();
+              reject('请求超时');
+            } else {
+              setTimeout(load, 1000);
+            }
+          }, 5000);
+
+          fetch(url).then(resp => {
+            if (timedOut) return;
+            clearTimeout(timeout);
+
+            if (!resp.ok) throw new Error('响应失败');
+            return resp;
+          }).then(data => {
+            if (timedOut) return;
+            utils.onLoadSuccess?.(el);
+            callback(data);
+            resolve(data);
+          }).catch(err => {
+            clearTimeout(timeout);
+            console.warn('[request] 错误:', err);
+
+            if (++retryCount >= maxRetry) {
+              utils.onLoadFailure?.(el);
+              onFailure?.();
+              reject(err);
+            } else {
+              setTimeout(load, 1000);
+            }
+          });
+        };
+
+        load();
+      });
+    },
+    requestWithoutLoading: (url, options = {}, maxRetry = 2, timeout = 5000) => {
+      return new Promise((resolve, reject) => {
+        let retryCount = 0;
+
+        const tryRequest = () => {
+          let timedOut = false;
+          const timer = setTimeout(() => {
+            timedOut = true;
+            if (++retryCount > maxRetry) reject('timeout');
+            else tryRequest();
+          }, timeout);
+
+          fetch(url, options)
+            .then(resp => {
+              clearTimeout(timer);
+              if (!resp.ok) throw new Error('bad response');
+              resolve(resp);
+            })
+            .catch(err => {
+              clearTimeout(timer);
+              if (++retryCount > maxRetry) reject(err);
+              else setTimeout(tryRequest, 500);
+            });
+        };
+
+        tryRequest();
+      });
+    },
+    /********************** requestAnimationFrame ********************************/
+    // 1、requestAnimationFrame 会把每一帧中的所有 DOM 操作集中起来，在一次重绘或回流中就完成，并且重绘或回流的时间间隔紧紧跟随浏览器的刷新频率，一般来说，这个频率为每秒60帧。
+    // 2、在隐藏或不可见的元素中，requestAnimationFrame 将不会进行重绘或回流，这当然就意味着更少的的 cpu，gpu 和内存使用量。
+    requestAnimationFrame: (fn) => {
+      if (!window.requestAnimationFrame) {
+        window.requestAnimationFrame = window.requestAnimationFrame || window.mozRequestAnimationFrame || window.webkitRequestAnimationFrame;
+      }
+      window.requestAnimationFrame(fn)
+    },
+    dark: {},
+  };
+
+  // utils.dark.mode 当前模式 dark or light
+  // utils.dark.toggle() 暗黑模式触发器
+  // utils.dark.push(callBack[,"callBackName"]) 传入触发器回调函数
+  utils.dark.method = {
+    toggle: new RunItem(),
+  };
+  utils.dark = Object.assign(utils.dark, {
+    push: utils.dark.method.toggle.push,
+  });
+</script>
+<script>
+  const sidebar = {
+    leftbar: () => {
+      if (l_body) {
+        l_body.toggleAttribute('leftbar');
+        l_body.removeAttribute('rightbar');
+      }
+    },
+    rightbar: () => {
+      if (l_body) {
+        l_body.toggleAttribute('rightbar');
+        l_body.removeAttribute('leftbar');
+      }
+    },
+    dismiss: () => {
+      if (l_body) {
+        l_body.removeAttribute('leftbar');
+        l_body.removeAttribute('rightbar');
+      }
+    },
+    toggleTOC: () => {
+      document.querySelector('#data-toc').classList.toggle('collapse');
+    }
+  }
+</script>
+<script type="text/javascript">
+  (() => {
+    const tagSwitchers = document.querySelectorAll('.tag-subtree.parent-tag > a > .tag-switcher-wrapper')
+    for (const tagSwitcher of tagSwitchers) {
+      tagSwitcher.addEventListener('click', (e) => {
+        const parent = e.target.closest('.tag-subtree.parent-tag')
+        parent.classList.toggle('expanded')
+        e.preventDefault()
+      })
+    }
+
+    // Get active tag from query string, then activate it.
+    const urlParams = new URLSearchParams(window.location.search)
+    const activeTag = urlParams.get('tag')
+    if (activeTag) {
+      let tag = document.querySelector(`.tag-subtree[data-tag="${activeTag}"]`)
+      if (tag) {
+        tag.querySelector('a').classList.add('active')
+        
+        while (tag) {
+          tag.classList.add('expanded')
+          tag = tag.parentElement.closest('.tag-subtree.parent-tag')
+        }
+      }
+    }
+  })()
+</script>
+
+<script async src="https://gcore.jsdelivr.net/npm/vanilla-lazyload@19.1/dist/lazyload.min.js"></script>
+<script>
+  // https://www.npmjs.com/package/vanilla-lazyload
+  // Set the options globally
+  // to make LazyLoad self-initialize
+  window.lazyLoadOptions = {
+    elements_selector: ".lazy",
+    callback_loaded: (el) => {
+      el.classList.add('loaded');
+      const wrapper = el.closest('.lazy-box');
+      const icon = wrapper?.querySelector('.lazy-icon');
+      if (icon) icon.remove();
+    }
+  };
+  // Listen to the initialization event
+  // and get the instance of LazyLoad
+  window.addEventListener(
+    "LazyLoad::Initialized",
+    function (event) {
+      window.lazyLoadInstance = event.detail.instance;
+    },
+    false
+  );
+  document.addEventListener('DOMContentLoaded', function () {
+    window.lazyLoadInstance?.update();
+  });
+
+  window.wrapLazyloadImages = (container) => {
+    if (typeof container === 'string') {
+      container = document.querySelector(container);
+    }
+    if (!container) return;
+    
+    const images = container.querySelectorAll('img');
+    images.forEach((img) => {
+      if (img.classList.contains('lazy')) return;
+
+      const src = img.getAttribute('src');
+      if (!src) return;
+
+      const wrapper = document.createElement('div');
+      wrapper.className = 'lazy-box';
+
+      const newImg = img.cloneNode();
+      newImg.removeAttribute('src');
+      newImg.setAttribute('data-src', src);
+      newImg.classList.add('lazy');
+
+      const icon = document.createElement('div');
+      icon.className = 'lazy-icon';
+      if (def.loading) {
+        icon.style.backgroundImage = `url("${def.loading}")`;
+      }
+
+      wrapper.appendChild(newImg);
+      wrapper.appendChild(icon);
+
+      img.replaceWith(wrapper);
+    });
+
+    // 通知 LazyLoad 更新
+    if (window.lazyLoadInstance?.update) {
+      window.lazyLoadInstance.update();
+    }
+  }
+  
+</script>
+
+<!-- required -->
+<script src="/js/main.js?v=1.33.1" defer></script>
+
+<script type="text/javascript">
+  const applyTheme = (theme) => {
+    if (theme === 'auto') {
+      document.documentElement.removeAttribute('data-theme')
+    } else {
+      document.documentElement.setAttribute('data-theme', theme)
+    }
+
+    // applyThemeToGiscus(theme)
+  }
+
+  // FIXME: 这会导致无法使用 preferred_color_scheme 以外的主题
+  const applyThemeToGiscus = (theme) => {
+    // theme = theme === 'auto' ? 'preferred_color_scheme' : theme
+    const cmt = document.getElementById('giscus')
+    if (cmt) {
+      // This works before giscus load.
+      cmt.setAttribute('data-theme', theme)
+    }
+
+    const iframe = document.querySelector('#comments > section.giscus > iframe')
+    if (iframe) {
+      // This works after giscus loaded.
+      const src = iframe.src
+      const newSrc = src.replace(/theme=[\w]+/, `theme=${theme}`)
+      iframe.src = newSrc
+    }
+  }
+
+  const switchTheme = () => {
+    // light -> dark -> auto -> light -> ...
+    const currentTheme = document.documentElement.getAttribute('data-theme')
+    let newTheme;
+    switch (currentTheme) {
+      case 'light':
+        newTheme = 'dark'
+        break
+      case 'dark':
+        newTheme = 'auto'
+        break
+      default:
+        newTheme = 'light'
+    }
+    applyTheme(newTheme)
+    window.localStorage.setItem('Stellar.theme', newTheme)
+    utils.dark.mode = newTheme === 'auto' ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : newTheme;
+    utils.dark.method.toggle.start();
+
+    const messages = {
+      light: `切换到浅色模式`,
+      dark: `切换到深色模式`,
+      auto: `切换到跟随系统配色`,
+    }
+    hud?.toast?.(messages[newTheme])
+  }
+
+  (() => {
+    // Apply user's preferred theme, if any.
+    const theme = window.localStorage.getItem('Stellar.theme')
+    if (theme !== null) {
+      applyTheme(theme)
+    } else {
+      utils.dark.mode = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    utils.dark.method.toggle.start();
+  })()
+</script>
+
+
+<!-- optional -->
+
+
+
+<script defer>
+  window.addEventListener('DOMContentLoaded', (event) => {
+    ctx.services = Object.assign({}, JSON.parse(`{"mdrender":{"js":"/js/services/mdrender.js"},"siteinfo":{"js":"/js/services/siteinfo.js","api":null},"ghinfo":{"js":"/js/services/ghinfo.js"},"rating":{"js":"/js/services/rating.js","api":"https://star-vote.xaox.cc/api/rating"},"vote":{"js":"/js/services/vote.js","api":"https://star-vote.xaox.cc/api/vote"},"sites":{"js":"/js/services/sites.js"},"friends":{"js":"/js/services/friends.js"},"friends_and_posts":{"js":"/js/services/friends_and_posts.js"},"timeline":{"js":"/js/services/timeline.js"},"fcircle":{"js":"/js/services/fcircle.js"},"weibo":{"js":"/js/services/weibo.js"},"memos":{"js":"/js/services/memos.js"},"voice":{"js":"/js/plugins/voice.js"},"video":{"js":"/js/plugins/video.js"},"download-file":{"js":"/js/plugins/download-file.js"},"twikoo":{"js":"/js/services/twikoo_latest_comment.js"},"waline":{"js":"/js/services/waline_latest_comment.js"},"artalk":{"js":"/js/services/artalk_latest_comment.js"},"giscus":{"js":"/js/services/giscus_latest_comment.js"},"contributors":{"edit_this_page":{"_posts/":null,"wiki/stellar/":"https://github.com/xaoxuu/hexo-theme-stellar-docs/blob/main/"},"js":"/js/services/contributors.js"}}`));
+    for (let id of Object.keys(ctx.services)) {
+      const js = ctx.services[id].js;
+      if (id == 'siteinfo') {
+        ctx.cardlinks = document.querySelectorAll('a.link-card[cardlink]');
+        if (ctx.cardlinks?.length > 0) {
+          utils.js(js, { defer: true }).then(function () {
+            setCardLink(ctx.cardlinks);
+          });
+        }
+      } else if (id == 'voice') {
+        ctx.voiceAudios = document.querySelectorAll('.voice>audio');
+        if (ctx.voiceAudios?.length > 0) {
+          utils.js(js, { defer: true }).then(function () {
+            createVoiceDom(ctx.voiceAudios);
+          });
+        }
+      } else if (id == 'video') {
+        ctx.videos = document.querySelectorAll('.video>video');
+        if (ctx.videos?.length > 0) {
+          utils.js(js, { defer: true }).then(function () {
+            videoEvents(ctx.videos);
+          });
+        }
+      } else if (id == 'download-file') {
+        ctx.files = document.querySelectorAll('.file');
+        if (ctx.files?.length > 0) {
+          utils.js(js, { defer: true }).then(function () {
+            downloadFileEvent(ctx.files);
+          });
+        }
+      } else {
+        const els = document.getElementsByClassName(`ds-${id}`);
+        if (els?.length > 0) {
+          utils.jq(() => {
+            if (id == 'timeline' || 'memos' || 'marked') {
+              utils.js(deps.marked).then(function () {
+                utils.js(js, { defer: true });
+              });
+            } else {
+              utils.js(js, { defer: true });
+            }
+          });
+        }
+      }
+    }
+
+    // chat iphone time
+    let phoneTimes = document.querySelectorAll('.chat .status-bar .time');
+
+    if (phoneTimes.length > 0) {
+      NowTime();
+      var date = new Date();
+      var sec = date.getSeconds();
+      var firstAdjustInterval = setInterval(firstAdjustTime, 1000 * (60 - sec));
+    }
+
+    function firstAdjustTime() {
+      NowTime();
+      clearInterval(firstAdjustInterval);
+      setInterval(NowTime, 1000 * 60);
+    }
+
+    function NowTime() {
+      for (let i = 0; i < phoneTimes.length; ++i) {
+        var timeSpan = phoneTimes[i];
+        var date = new Date();
+        var hour = date.getHours();
+        var min = date.getMinutes();
+        timeSpan.innerHTML = check(hour) + ":" + check(min);
+      }
+    };
+
+    function check(val) {
+      if (val < 10) {
+        return ("0" + val);
+      }
+      return (val);
+    }
+
+    // chat quote
+    const chat_quote_obverser = new IntersectionObserver((entries, observer) => {
+      entries.filter((entry) => { return entry.isIntersecting }).sort((a, b) => a.intersectionRect.y !== b.intersectionRect.y ? a.intersectionRect.y - b.intersectionRect.y : a.intersectionRect.x - b.intersectionRect.x).forEach((entry, index) => {
+          observer.unobserve(entry.target);
+          setTimeout(() => {
+            entry.target.classList.add('quote-blink');
+            setTimeout(() => {
+              entry.target.classList.remove('quote-blink');
+            }, 1000);
+          }, Math.max(100, 16) * (index + 1));
+        });
+    });
+
+    var chatQuotes = document.querySelectorAll(".chat .talk .quote");
+    chatQuotes.forEach((quote) => {
+      quote.addEventListener('click', function () {
+        var chatCellDom = document.getElementById("quote-" + quote.getAttribute("quotedCellTag"));
+        if (chatCellDom) {
+          var chatDiv = chatCellDom.parentElement;
+          var mid = chatDiv.clientHeight / 2;
+          var offsetTop = chatCellDom.offsetTop;
+          if (offsetTop > mid - chatCellDom.clientHeight / 2) {
+            chatDiv.scrollTo({
+              top: chatCellDom.offsetTop - mid + chatCellDom.clientHeight / 2,
+              behavior: "smooth"
+            });
+          } else {
+            chatDiv.scrollTo({
+              top: 0,
+              behavior: "smooth"
+            });
+          }
+          chat_quote_obverser.observe(chatCellDom);
+        }
+      });
+    });
+  });
+</script>
+
+<script>
+  window.addEventListener('DOMContentLoaded', (event) => {
+    ctx.search = {
+      path: `/search.json`,
+    }
+    utils.js('/js/search/local-search.js', { defer: true });
+  });
+</script><script>
+  window.FPConfig = {
+    delay: 0,
+    ignoreKeywords: [],
+    maxRPS: 5,
+    hoverDelay: 25
+  };
+</script>
+<script defer src="https://gcore.jsdelivr.net/npm/flying-pages@2/flying-pages.min.js"></script><script>
+  ctx.fancybox = {
+    selector: `.timenode p>img`,
+    css: `https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css`,
+    js: `https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.umd.js`
+  };
+  var selector = '[data-fancybox]:not(.error), .with-fancybox .atk-content img:not([atk-emoticon])';
+  if (ctx.fancybox.selector) {
+    selector += `, ${ctx.fancybox.selector}`
+  }
+  var needFancybox = document.querySelectorAll(selector).length !== 0;
+  if (!needFancybox) {
+    const memos = document.getElementsByClassName('ds-memos');
+    if (memos != undefined && memos.length > 0) {
+      needFancybox = true;
+    }
+    const fancybox = document.getElementsByClassName('with-fancybox');
+    if (fancybox != undefined && fancybox.length > 0) {
+      needFancybox = true;
+    }
+  }
+  if (needFancybox) {
+    utils.css(ctx.fancybox.css);
+    utils.js(ctx.fancybox.js, { defer: true }).then(function () {
+      Fancybox.bind(selector, {
+        hideScrollbar: false,
+        Thumbs: {
+          autoStart: false,
+        },
+        caption: (fancybox, slide) => {
+          return slide.triggerEl.alt || slide.triggerEl.dataset.caption || null
+        }
+      });
+    })
+  }
+</script>
+<script>
+  window.addEventListener('DOMContentLoaded', (event) => {
+    const swiper_api = document.getElementById('swiper-api');
+    if (swiper_api != undefined) {
+      utils.css(`https://unpkg.com/swiper@10.3/swiper-bundle.min.css`);
+      utils.js(`https://unpkg.com/swiper@10.3/swiper-bundle.min.js`, { defer: true }).then(function () {
+        const effect = swiper_api.getAttribute('effect') || '';
+        var swiper = new Swiper('.swiper#swiper-api', {
+          slidesPerView: 'auto',
+          spaceBetween: 8,
+          centeredSlides: true,
+          effect: effect,
+          rewind: true,
+          pagination: {
+            el: '.swiper-pagination',
+            clickable: true,
+          },
+          navigation: {
+            nextEl: '.swiper-button-next',
+            prevEl: '.swiper-button-prev',
+          },
+        });
+      })
+    }
+  });
+</script>
+<script defer type="text/javascript" src="https://unpkg.com/mermaid@11.12.3/dist/mermaid.min.js"></script>
+<script>
+  window.addEventListener('DOMContentLoaded', (event) => {
+    var mermaid_config = {
+      startOnLoad: true,
+      theme:
+        "auto" == "auto" &&
+          window.matchMedia("(prefers-color-scheme: dark)").matches
+          ? "dark"
+          : "default",
+      logLevel: 3,
+      themeVariables: {
+        darkMode: true
+      },
+      flowchart: {
+        useMaxWidth: false,
+        htmlLabels: true,
+        curve: "linear"
+      },
+      gantt: {
+        axisFormat: "%Y/%m/%d"
+      },
+      sequence: {
+        actorMargin: 50
+      }
+    }
+    mermaid.initialize(mermaid_config);
+  });
+</script><script>
+  document.addEventListener('DOMContentLoaded', function () {
+    window.codeElements = document.querySelectorAll('.code');
+    if (window.codeElements.length > 0) {
+      ctx.copycode = {
+        default_text: `Copy`,
+        success_text: `Copied`,
+        toast: `复制成功`,
+      };
+      utils.js('/js/plugins/copycode.js');
+    }
+  });
+</script>
+
+
+<!-- inject -->
+
+
+</div><!-- hexo injector body_end start --><script defer src="/js/engineering.js?v=20261127-1"></script><!-- hexo injector body_end end --></body></html>

@@ -1,0 +1,1296 @@
+
+<!DOCTYPE html><html lang="zh-CN">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="hexo-theme" content="https://github.com/xaoxuu/hexo-theme-stellar/tree/1.33.1" theme-name="Stellar" theme-version="1.33.1">
+  
+  
+  <meta name="generator" content="Hexo 8.1.1">
+  <meta http-equiv='x-dns-prefetch-control' content='on' />
+  
+  <meta name="renderer" content="webkit">
+  <meta name="force-rendering" content="webkit">
+  <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
+  <meta name="HandheldFriendly" content="True" >
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000">
+  <meta name="theme-color" content="#f9fafb">
+  <title>内部 AI 开发提示词 · MCU 模拟端与 SPI 管理适配 - 庐山东林的晚钟</title>
+
+  
+    <meta name="description" content="请在能够访问 i.MX93 Host、cur-proj baremetal 工程和 HAPS 台架的环境中执行以下任务。完成源码调查、双端实现、构建、必要测试和交付说明，使新增软件具备明确的运行入口和可验证的结果。 1. 任务背景与本阶段目标当前台架已完成 i.MX93 Linux Host ↔ HAPS 上的 cur-proj DUT 双端 MCTP&#x2F;PLDM 业务。它对应 R_LIN">
+<meta property="og:type" content="article">
+<meta property="og:title" content="内部 AI 开发提示词 · MCU 模拟端与 SPI 管理适配">
+<meta property="og:url" content="https://www.coffepattern.top/2026/12/12/mcu-spi-management-development-brief/">
+<meta property="og:site_name" content="庐山东林的晚钟">
+<meta property="og:description" content="请在能够访问 i.MX93 Host、cur-proj baremetal 工程和 HAPS 台架的环境中执行以下任务。完成源码调查、双端实现、构建、必要测试和交付说明，使新增软件具备明确的运行入口和可验证的结果。 1. 任务背景与本阶段目标当前台架已完成 i.MX93 Linux Host ↔ HAPS 上的 cur-proj DUT 双端 MCTP&#x2F;PLDM 业务。它对应 R_LIN">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://www.coffepattern.top/2026/12/12/mcu-spi-management-development-brief/management-service.png">
+<meta property="article:published_time" content="2026-12-12T04:04:00.000Z">
+<meta property="article:modified_time" content="2026-12-12T06:03:52.611Z">
+<meta property="article:author" content="Luyuan">
+<meta property="article:tag" content="mctp">
+<meta property="article:tag" content="pldm">
+<meta property="article:tag" content="reading-notes">
+<meta property="article:tag" content="smbus">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://www.coffepattern.top/2026/12/12/mcu-spi-management-development-brief/management-service.png">
+  
+  
+  
+  <meta name="keywords" content="reading-notes,smbus,mctp,pldm">
+
+  <!-- feed -->
+  
+
+  <link rel="stylesheet" href="/css/main.css?v=1.33.1">
+
+
+  
+    <link rel="shortcut icon" href="/images/evening-bell.svg">
+  
+
+  
+
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Luyuan","sameAs":[]},"dateCreated":"2026-12-12T12:04:00+08:00","dateModified":"2026-12-12T14:03:52+08:00","datePublished":"2026-12-12T12:04:00+08:00","description":"","headline":"内部 AI 开发提示词 · MCU 模拟端与 SPI 管理适配","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.coffepattern.top/2026/12/12/mcu-spi-management-development-brief/"},"publisher":{"@type":"Organization","name":"Luyuan","sameAs":[]},"url":"https://www.coffepattern.top/2026/12/12/mcu-spi-management-development-brief/","keywords":"reading-notes, smbus, mctp, pldm","image":[]}</script>
+  
+<!-- hexo injector head_end start --><link rel="stylesheet" href="/css/engineering.css?v=20261127-2"><!-- hexo injector head_end end --></head>
+<body>
+
+<div class="l_body content" id="start" layout="post" type="tech" ><aside class="l_left"><div class="sidebg"></div><div class="leftbar-container">
+
+
+<header class="header"><div class="logo-wrap"><a class="avatar" href="/about/"><div class="bg" style="opacity:0;background-image:url(https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/avatar/round/rainbow64@3x.webp);"></div><img no-lazy class="avatar" src="/images/water_lihu.png" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></a><a class="title" href="/"><div class="main">庐山东林的晚钟</div><div class="sub cap">协议、驱动与调试现场</div></a></div></header>
+
+<div class="nav-area">
+
+<nav class="menu dis-select"></nav>
+</div>
+<div class="widgets">
+<div class="search-wrapper" id="search-wrapper"><form class="search-form"><a class="search-button" onclick="document.getElementById(&quot;search-input&quot;).focus();"><svg t="1705074644177" viewBox="0 0 1025 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1560" width="200" height="200"><path d="M1008.839137 935.96571L792.364903 719.491476a56.783488 56.783488 0 0 0-80.152866 0 358.53545 358.53545 0 1 1 100.857314-335.166073 362.840335 362.840335 0 0 1-3.689902 170.145468 51.248635 51.248635 0 1 0 99.217358 26.444296 462.057693 462.057693 0 1 0-158.255785 242.303546l185.930047 185.725053a51.248635 51.248635 0 0 0 72.568068 0 51.248635 51.248635 0 0 0 0-72.978056z" p-id="1561"></path><path d="M616.479587 615.969233a50.428657 50.428657 0 0 0-61.498362-5.534852 174.655348 174.655348 0 0 1-177.525271 3.484907 49.403684 49.403684 0 0 0-58.833433 6.76482l-3.074918 2.869923a49.403684 49.403684 0 0 0 8.609771 78.10292 277.767601 277.767601 0 0 0 286.992355-5.739847 49.403684 49.403684 0 0 0 8.404776-76.667958z" p-id="1562"></path></svg></a><input type="text" class="search-input" id="search-input" placeholder="站内搜索"></form><div id="search-result"></div><div class="search-no-result">没有找到内容！</div></div>
+
+
+<widget class="widget-wrapper engineering-related">
+  <div class="widget-header"><span class="name">MCTP 与 PLDM · 阅读顺序</span></div>
+  <ol>
+    
+      <li><a href="/2026/11/27/mctp-pldm-network-ids-packet-path/">I3C 上为什么会有网口：沿一笔 GetTID 理解 MCTP、PLDM 和五种 ID</a></li>
+    
+      <li><a href="/2026/11/27/mctp-pldm-topologies-from-simple-to-complex/">从两端直连到多级桥接：六张图读懂 MCTP / PLDM 网络拓扑</a></li>
+    
+      <li><a href="/2026/11/27/mctp-pldm-porting-software-architecture/">MCTP/PLDM 移植后的双端软件架构：验收设计基线</a></li>
+    
+      <li><a href="/2026/11/27/mctp-pldm-linux-kernel-and-libraries/">从一笔 GetTID 读懂 AF_MCTP、libmctp 与 libpldm</a></li>
+    
+      <li><a href="/2026/11/25/mctp-pldm-i3c-milestone-20261125/">MCTP/PLDM over I3C 移植里程碑：HOST 已就绪，首包停在地址 NACK</a></li>
+    
+      <li><a href="/2026/11/26/i3c-mctp-regression-milestone-20261126/">I3C 回归里程碑：7 项管理查询通过，连续分包仍停在第二包 NACK</a></li>
+    
+      <li><a href="/2026/11/30/mctp-i3c-two-fragment-rx-recovery/">一条 65 字节 MCTP 消息，从尾片地址 NACK 到 Target 重组成功</a></li>
+    
+      <li><a href="/2026/11/27/mctp-pldm-porting-acceptance-testcases/">MCTP/PLDM 移植验收：Host 与 Target 的七项功能测试</a></li>
+    
+      <li><a href="/2026/12/12/pre-silicon-management-testcases/">cur-proj 硅前系统验证需求与用例 · MCTP / PLDM</a></li>
+    
+      <li><a href="/2026/12/12/accelerator-card-management-wiring/">cur-proj 算力卡与服务器 BMC 的带外管理硬件设计</a></li>
+    
+      <li><a href="/2026/12/12/mcu-spi-management-milestones/">MCU 模拟端与 SPI 管理适配 · 开发里程碑</a></li>
+    
+      <li><a href="/2026/12/12/imx93-dual-binding-management-stack/">i.MX93—cur-proj 双端 MCTP/PLDM 软件架构与实现说明</a></li>
+    
+      <li><a href="/2026/12/12/mcu-spi-management-development-brief/" aria-current="page">内部 AI 开发提示词 · MCU 模拟端与 SPI 管理适配</a></li>
+    
+  </ol>
+</widget>
+
+<widget class="widget-wrapper engineering-utilities"><a href="/categories/">所有专题</a><a href="/archives/">归档</a><a href="/tags/">标签</a></widget>
+</div>
+
+</div></aside><div class="l_main" id="main">
+
+
+
+
+
+<nav class="engineering-nav" aria-label="主导航">
+  
+    <a href="/">首页</a>
+  
+    <a href="/categories/">技术专题</a>
+  
+    <a href="/engineering/">工程记录</a>
+  
+    <a href="/categories/life-record/">生活</a>
+  
+    <a href="/about/">关于</a>
+  
+  <button type="button" data-site-search aria-label="打开站内搜索" title="搜索文章">
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+  </button>
+</nav>
+
+
+<div class="article banner top">
+  <div class="content">
+    <div class="top bread-nav footnote"><div class="left"><div class="flex-row" id="breadcrumb"><a class="cap breadcrumb" href="/">主页</a>
+<span class="sep"></span><a class="cap breadcrumb" href="/">文章</a><span class="sep"></span><a class="cap breadcrumb-link" href="/categories/embedded-tech/">嵌入式开发</a> <span class="sep"></span> <a class="cap breadcrumb-link" href="/categories/embedded-tech/mctp-pldm/">MCTP 与 PLDM</a> <span class="sep"></span> <a class="cap breadcrumb-link" href="/categories/embedded-tech/mctp-pldm/porting-regression/">移植与回归</a></div>
+<div class="engineering-dates">
+  <span>发布于 2026-12-12</span>
+  
+</div>
+</div></div>
+    
+    <div class="bottom only-title">
+      
+      <div class="text-area">
+        <h1 class="text title"><span>内部 AI 开发提示词 · MCU 模拟端与 SPI 管理适配</span></h1>
+        
+      </div>
+    </div>
+    
+  </div>
+  </div>
+
+  <div class="engineering-reading-tools">
+    <span>阅读笔记</span>
+    <button type="button" data-reading-width aria-pressed="false">宽屏阅读</button>
+  </div>
+
+<article class="md-text content"><p>请在能够访问 i.MX93 Host、cur-proj baremetal 工程和 HAPS 台架的环境中执行以下任务。完成源码调查、双端实现、构建、必要测试和交付说明，使新增软件具备明确的运行入口和可验证的结果。</p>
+<h2 id="1-任务背景与本阶段目标"><a href="#1-任务背景与本阶段目标" class="headerlink" title="1. 任务背景与本阶段目标"></a>1. 任务背景与本阶段目标</h2><p>当前台架已完成 <strong>i.MX93 Linux Host ↔ HAPS 上的 cur-proj DUT</strong> 双端 MCTP&#x2F;PLDM 业务。它对应 <strong>R_LINK 贴装、板载 MCU 尚未接入</strong>的场景。</p>
+<p>产品架构中的服务器 BMC 负责整机管理与按需查询，板载 MCU 负责持续监控和卡级管理，cur-proj 提供芯片状态并执行芯片级操作。计划用第二台 HAPS 上的 cur-proj RTL 模拟 MCU 所需的接口和软件行为。实际 MCU 选型为 GD32F527，当前阶段先在 HAPS 上完成管理角色与接口层。</p>
+<p>硬件角色固定如下，具体板卡编号从实际配置读取。</p>
+<table>
+<thead>
+<tr>
+<th>台架节点</th>
+<th>本阶段角色</th>
+<th>软件职责</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>i.MX93 Linux</td>
+<td>BMC Host</td>
+<td>配置 MCTP 网络，向卡侧端点发管理请求、接收结果</td>
+</tr>
+<tr>
+<td>原有 HAPS</td>
+<td>cur-proj DUT</td>
+<td>保持芯片端管理服务，增加 SPIS 管理命令入口</td>
+</tr>
+<tr>
+<td>新增 HAPS</td>
+<td>MCU 模拟端</td>
+<td>运行 baremetal + MCTP&#x2F;PLDM，承担卡级监控、外部请求处理和 SPIM 访问</td>
+</tr>
+<tr>
+<td>本地操作台</td>
+<td>台架控制</td>
+<td>三路独立 UART&#x2F;picocom 分别连接以上三个节点</td>
+</tr>
+</tbody></table>
+<p><strong>用户已确认 SPIM&#x2F;SPIS 的 baremetal 底层驱动 ready。新增工作的重点是驱动上面的帧协议、事务状态机、资源访问适配和管理服务接入。</strong> 先定位并验证既有 HAL 的调用与完成契约，复用现有实现。若发现阻碍接入的驱动缺陷，实施范围明确的修复，并给出针对性验证。</p>
+<p>本阶段按两个里程碑推进。</p>
+<ol>
+<li><strong>SPI 代理闭环</strong>。在等效 R_LINK 不贴装配置下，Host 管理 MCU 模拟端，模拟端通过 SPI 访问 cur-proj，完成查询、控制、周期监控及待取通知处理。</li>
+<li><strong>共享总线协同</strong>。在等效 R_LINK 贴装配置下，三个节点共用 SMBus。MCU 模拟端通过 MCTP 主动查询 cur-proj，同时响应 Host 的卡级请求，完善来源识别、回包映射和仲裁恢复。</li>
+</ol>
+<p>每个里程碑分别给出可运行配置、验证结果和未完成项。保持现有双端 SMBus&#x2F;I3C 回归入口可用。</p>
+<h2 id="2-两种模式的通信契约"><a href="#2-两种模式的通信契约" class="headerlink" title="2. 两种模式的通信契约"></a>2. 两种模式的通信契约</h2><h3 id="2-1-代理模式-·-等效-R-LINK-不贴装"><a href="#2-1-代理模式-·-等效-R-LINK-不贴装" class="headerlink" title="2.1 代理模式 · 等效 R_LINK 不贴装"></a>2.1 代理模式 · 等效 R_LINK 不贴装</h3><figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br></pre></td><td class="code"><pre><span class="line">i.MX93 BMC Host</span><br><span class="line">    ↕ PLDM over MCTP over SMBus</span><br><span class="line">MCU 模拟端</span><br><span class="line">    ↕ 卡内 SPI 管理协议，模拟端 SPIM 发起</span><br><span class="line">cur-proj DUT 的 SPIS 管理服务</span><br><span class="line"></span><br><span class="line">cur-proj DUT GPIO OUT → MCU 模拟端 IRQ IN → 模拟端发起 SPI 取数</span><br></pre></td></tr></table></figure>
+
+<p>Host 的卡侧管理入口是 MCU 模拟端。模拟端负责解释外部请求，将资源访问映射为 SPI 操作，并生成对外响应。cur-proj 芯片资源由 MCU 对外建模，内部 SPI 使用本项目定义的管理协议。</p>
+<p>本模式中，等效 R_LINK 开路将 DUT 的 SMBus&#x2F;I3C 外口与 Host 主干隔开。MCU 模拟端的 I²C&#x2F;SMBus 始终接在 Host 一侧，SPI 连接保持 SPIM→SPIS 的角色关系。</p>
+<h3 id="2-2-共享模式-·-等效-R-LINK-贴装"><a href="#2-2-共享模式-·-等效-R-LINK-贴装" class="headerlink" title="2.2 共享模式 · 等效 R_LINK 贴装"></a>2.2 共享模式 · 等效 R_LINK 贴装</h3><p>三个节点共享同一组 SCL&#x2F;SDA，形成以下三条业务路径。</p>
+<ul>
+<li>Host ↔ MCU 模拟端，卡级查询和管理。</li>
+<li>Host ↔ cur-proj，芯片级按需查询与授权控制。</li>
+<li>MCU 模拟端 ↔ cur-proj，周期监控与授权本地管理。</li>
+</ul>
+<p>MCU 模拟端在应用层同时承担 Requester 和 Responder。每个 MCTP over SMBus 端点需要主写发送与 Target 接收能力。SPI&#x2F;GPIO 管理通路在该运行模式下保持空闲。</p>
+<p>三端共享运行按 SMBus 建模。现有 I3C 回归在相应独立配置下执行，进入该配置前使 MCU 模拟端退出共享总线主动访问。</p>
+<p>R_LINK 模式由板级接线&#x2F;装配等效配置和软件运行配置共同确定。软件模式切换应要求当前事务正常收尾并重新进入服务，避免活动事务中改变后端。</p>
+<h2 id="3-先调查现有接口，再实施接入"><a href="#3-先调查现有接口，再实施接入" class="headerlink" title="3. 先调查现有接口，再实施接入"></a>3. 先调查现有接口，再实施接入</h2><p>先阅读工程约定、构建配置、相关源文件和已有测试，给出简短的实施计划，然后持续完成可执行工作。以下描述作为查找线索，具体以当前代码为准。</p>
+<h3 id="3-1-既有软件基础"><a href="#3-1-既有软件基础" class="headerlink" title="3.1 既有软件基础"></a>3.1 既有软件基础</h3><p>Host 通常使用 <code>mctp-pldm-request</code> &#x2F; libpldm，经 AF_MCTP 进入内核 MCTP，配置侧使用 mctp-tools&#x2F;netlink。芯片端主要模块包括</p>
+<ul>
+<li><code>bmc_endpoint_manager</code>，统一启动、选择后端、接管和停止。</li>
+<li><code>bmc_smbus.c</code>，SMBus 前台服务与主写响应。</li>
+<li><code>bmc_service.c</code>，I3C RX&#x2F;TX&#x2F;IBI 状态机。</li>
+<li><code>chip_endpoint.c</code>，协议适配、PEC、消息分派与 TX 副本队列。</li>
+<li>libmctp 和 libpldm，MCTP 核心、Control 与 PLDM 编解码。</li>
+</ul>
+<p>现有版本曾使用单实例、单活动后端、串行收发、固定 SMBus peer。调查当前实现，明确这些约束是否仍存在及本次如何修改。</p>
+<h3 id="3-2-必须查清的-SPI-HAL-契约"><a href="#3-2-必须查清的-SPI-HAL-契约" class="headerlink" title="3.2 必须查清的 SPI HAL 契约"></a>3.2 必须查清的 SPI HAL 契约</h3><p>对 SPIM 与 SPIS 分别确认下列事项，并列出真实函数名和文件位置。</p>
+<table>
+<thead>
+<tr>
+<th>调查项</th>
+<th>需要得到的结论</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>初始化</td>
+<td>实例、引脚复用、时钟、CPOL&#x2F;CPHA、数据位宽、速率和片选配置</td>
+</tr>
+<tr>
+<td>收发接口</td>
+<td>同步&#x2F;异步、轮询&#x2F;IRQ&#x2F;DMA、最大长度、是否全双工及长度单位</td>
+</tr>
+<tr>
+<td>CS 边界</td>
+<td>CS 由谁驱动，跨调用如何保持或释放，SPIS 如何识别一帧结束</td>
+</tr>
+<tr>
+<td>完成语义</td>
+<td>哪个事件表明实际收发完成，如何取得实际长度和硬件错误</td>
+</tr>
+<tr>
+<td>缓冲寿命</td>
+<td>驱动是否复制数据，调用者需要保留缓冲到何时</td>
+</tr>
+<tr>
+<td>从机准备</td>
+<td>RX&#x2F;TX 如何 arm，响应发布前需要哪些内存&#x2F;硬件可见性保证</td>
+</tr>
+<tr>
+<td>异常收尾</td>
+<td>超时、短帧、FIFO 残留、片选提前撤销和复位如何恢复</td>
+</tr>
+<tr>
+<td>可观测性</td>
+<td>可复用的状态、trace、计数器和底层测试入口</td>
+</tr>
+</tbody></table>
+<p>确认两台 HAPS 的电压域、共地、引脚映射和已接通的信号。把缺少实物连接的验证项记录为待台架条件，其余软件、构建和模型测试继续完成。</p>
+<h2 id="4-软件结构与两端交付物"><a href="#4-软件结构与两端交付物" class="headerlink" title="4. 软件结构与两端交付物"></a>4. 软件结构与两端交付物</h2><p>两端统一使用公共组件 <strong><code>chip_mgmt_service</code></strong>，共享源码、请求&#x2F;结果模型、上层 API 和完成契约。每套固件持有自己的服务实例、请求状态和后端上下文，通过角色宏在初始化时注册所选后端。具体文件组织与现有工程保持一致。</p>
+<p><img src="/2026/12/12/mcu-spi-management-development-brief/management-service.png" alt="软件分层图 · 统一管理服务组件"></p>
+<h3 id="4-1-MCU-模拟端"><a href="#4-1-MCU-模拟端" class="headerlink" title="4.1 MCU 模拟端"></a>4.1 MCU 模拟端</h3><p>形成一套可独立构建和启动的模拟端固件，启动输出包括软件角色、模式、版本和关键地址配置。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line">外部 DUT 资源请求适配 ─┐</span><br><span class="line">主动采样 / 本地控制   ├→ chip_mgmt_service → backend_ops(ctx)</span><br><span class="line">GPIO 待取任务         ─┘                         ├─ 共享模式的 MCTP Requester 后端</span><br><span class="line">                                                └─ 代理模式的 SPI 后端 → SPIM HAL</span><br></pre></td></tr></table></figure>
+
+<p>外部 DUT 资源请求、MCU 主动采样和本地控制使用 <code>chip_mgmt_submit()</code>，由 <code>chip_mgmt_poll()</code> 推进完成。卡级缓存作为调用方保存采样结果与有效性。服务能够表达已受理、执行中、成功、确定失败及执行结果待确认等状态，协议适配层按相应命令语义生成外部响应。</p>
+<h3 id="4-2-cur-proj-DUT"><a href="#4-2-cur-proj-DUT" class="headerlink" title="4.2 cur-proj DUT"></a>4.2 cur-proj DUT</h3><p>在原固件中增加 SPI 从端适配，形成以下关系。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">MCTP/PLDM 资源请求适配 ─┐</span><br><span class="line">SPIS 命令适配入口      ─┴→ chip_mgmt_service → backend_ops(ctx)</span><br><span class="line">                                                       ↓</span><br><span class="line">                                               local_resource_ops</span><br><span class="line">                                                       ↓</span><br><span class="line">                                              本地芯片资源 / 操作</span><br></pre></td></tr></table></figure>
+
+<p>两个入口解析、校验并转换为公共请求，调用与 MCU 相同的服务 API。公共服务通过 <code>local_resource_ops</code> 访问本地资源，保留现有芯片访问与操作执行逻辑。MCTP 和 SPIS 入口分别维护协议来源及响应返回上下文。</p>
+<p>对芯片管理通路分别定义启停条件。共享模式运行 SMBus 管理服务，代理模式运行 SPIS 管理服务。若 HAL 或服务单实例限制影响配置，使用明确的构建&#x2F;运行角色管理。</p>
+<h3 id="4-3-公共架构与后端回调"><a href="#4-3-公共架构与后端回调" class="headerlink" title="4.3 公共架构与后端回调"></a>4.3 公共架构与后端回调</h3><p>先查找并复用现有接口，将两端的统一访问 API 与公共管理逻辑收敛为同一份 <code>chip_mgmt_service</code>。角色差异在初始化装配、请求入口和资源后端中表达，公共服务按统一操作表推进。</p>
+<p>公共服务覆盖资源标识、请求&#x2F;结果模型、参数及能力检查、访问策略、有限请求调度、deadline 和前台完成分派。协议帧编解码由对应适配层承担，共用相同协议的入口&#x2F;后端复用编解码源码。</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">同一份 chip_mgmt_service 源码</span><br><span class="line">    ├─ MCU 角色实例 → backend_ops(ctx) → SPI 远程后端或 MCTP 远程后端</span><br><span class="line">    └─ DUT 角色实例 → backend_ops(ctx) → local_resource_ops</span><br></pre></td></tr></table></figure>
+
+<p>上层按逻辑操作和资源 ID 发起访问。模式选择、SPI 帧号、MCTP Tag&#x2F;IID 和物理地址在适配层及配置中维护。逻辑操作 ID 与线上事务标识之间建立明确映射。</p>
+<p>端点身份由各自的协议服务处理。MCU 的 EID、GetTID、能力以及卡级资源在 MCU 本地终止，明确映射到 DUT 的资源才进入远端访问后端。协议适配层为异步响应保存必要的来源、Tag、IID、Type&#x2F;Command 和端点代次，复制所需请求字段，并在响应时校验上下文仍有效。</p>
+<p>三个后端实现同一套操作表并传递显式上下文，包括 DUT 的 <code>local_resource_ops</code>。公共服务提供一致的初始化、提交、轮询和能力入口。接口形态可参考下例，具体类型及错误码沿用项目约定。</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">typedef</span> <span class="title function_">void</span> <span class="params">(*mgmt_complete_fn)</span><span class="params">(<span class="type">void</span> *user,</span></span><br><span class="line"><span class="params">                                 <span class="type">const</span> <span class="keyword">struct</span> mgmt_result *result)</span>;</span><br><span class="line"></span><br><span class="line"><span class="class"><span class="keyword">struct</span> <span class="title">mgmt_backend_ops</span> &#123;</span></span><br><span class="line">    <span class="type">int</span> (*submit)(<span class="type">void</span> *ctx,</span><br><span class="line">                  <span class="type">const</span> <span class="keyword">struct</span> mgmt_request *request,</span><br><span class="line">                  mgmt_complete_fn complete,</span><br><span class="line">                  <span class="type">void</span> *user);</span><br><span class="line">    <span class="type">void</span> (*poll)(<span class="type">void</span> *ctx, <span class="type">uint64_t</span> now_us);</span><br><span class="line">    <span class="type">int</span> (*get_capabilities)(<span class="type">void</span> *ctx, <span class="keyword">struct</span> mgmt_capabilities *caps);</span><br><span class="line">&#125;;</span><br><span class="line"></span><br><span class="line"><span class="type">int</span> <span class="title function_">chip_mgmt_init</span><span class="params">(<span class="keyword">struct</span> chip_mgmt_service *service,</span></span><br><span class="line"><span class="params">                   <span class="type">const</span> <span class="keyword">struct</span> mgmt_backend_ops *ops,</span></span><br><span class="line"><span class="params">                   <span class="type">void</span> *backend_ctx)</span>;</span><br><span class="line"><span class="type">int</span> <span class="title function_">chip_mgmt_submit</span><span class="params">(<span class="keyword">struct</span> chip_mgmt_service *service,</span></span><br><span class="line"><span class="params">                     <span class="type">const</span> <span class="keyword">struct</span> mgmt_request *request,</span></span><br><span class="line"><span class="params">                     mgmt_complete_fn complete,</span></span><br><span class="line"><span class="params">                     <span class="type">void</span> *user)</span>;</span><br><span class="line"><span class="type">void</span> <span class="title function_">chip_mgmt_poll</span><span class="params">(<span class="keyword">struct</span> chip_mgmt_service *service, <span class="type">uint64_t</span> now_us)</span>;</span><br><span class="line"><span class="type">int</span> <span class="title function_">chip_mgmt_get_capabilities</span><span class="params">(<span class="keyword">struct</span> chip_mgmt_service *service,</span></span><br><span class="line"><span class="params">                               <span class="keyword">struct</span> mgmt_capabilities *caps)</span>;</span><br></pre></td></tr></table></figure>
+
+<p>公共入口完成通用检查和调度，再调用所选后端。操作表集中在后端边界，普通模块内部沿用直接调用。公共头文件使用协议无关的请求、结果和资源类型，平台 HAL 的具体对象由后端上下文保存。后端产生结果后，由公共服务在前台统一派发完成通知，避免服务与后端重复完成同一请求。</p>
+<p>两端共用 SPI 帧定义和编解码，主端与从端分别实现时钟发起、接收受理和响应发布。角色特有的监控任务、缓存策略和 Requester 调度由相应服务负责。</p>
+<h3 id="4-4-统一-API-的行为契约"><a href="#4-4-统一-API-的行为契约" class="headerlink" title="4.4 统一 API 的行为契约"></a>4.4 统一 API 的行为契约</h3><p>以下契约以公共 <code>chip_mgmt_*</code> API 为边界。后端的内部完成通知先更新服务状态，调用方的完成回调统一由公共服务在前台派发。逐项定义以下行为。</p>
+<ol>
+<li><strong>受理和完成分开。</strong> 建议 <code>submit</code> 返回 0 表示已受理，之后产生一次完成回调。参数非法、容量不足等在进入执行责任范围前返回负错误码，表示本次未受理且无完成回调。已经可能触达远端的请求通过已受理路径完成，错误结果允许包含执行状态待确认。</li>
+<li><strong>回调上下文固定。</strong> 管理层完成回调在裸机前台 <code>poll</code> 中触发。即便本地资源可立即读取，也延迟到前台完成阶段交付。底层 ISR 只记录完成事件与必要数据，使上层无需针对同步、异步或中断回调分别处理。</li>
+<li><strong>数据寿命明确。</strong> 优先把受理请求的必要字段和有界载荷复制到内部请求槽。完成结果至少在回调期间有效，调用方需要长期保存时复制到自己的对象。若沿用工程已有借用模式，所有后端采用同一契约并明确释放条件。</li>
+<li><strong>错误和提交状态一致。</strong> 结果能够区分参数&#x2F;能力错误、传输失败、芯片执行失败和执行结果待确认。超时后的实际提交状态按 SPI 或 MCTP 对应事务处理，软件完成通知和芯片动作提交次数分别验收。</li>
+<li><strong>缓存行为显式。</strong> 请求能表达允许缓存或要求刷新，结果携带必要的采样时间与有效性。各后端遵守相同的读数语义，无法满足时返回可识别的状态。</li>
+<li><strong>能力与边界可查询。</strong> 按配置公布支持操作、资源和长度上限。每个后端对未支持能力返回统一错误。上层按能力选择功能，传输帧的包长在后端处理。</li>
+<li><strong>停止与迟到完成受控。</strong> 停止时先终结已受理请求或完成规定的收尾，再释放上下文。应用超时之后，仍被驱动借用的内部缓冲保持有效，直到实际硬件收尾。用会话代次或现有等效机制识别复位前的迟到事件，保证回调与对象寿命一致。</li>
+</ol>
+<p>可以先限制为一个活动操作及有限待处理队列，容量、繁忙、deadline 和公平性规则通过统一接口体现。保持实现规模与实际业务需求匹配。</p>
+<h3 id="4-5-构建与角色配置复用"><a href="#4-5-构建与角色配置复用" class="headerlink" title="4.5 构建与角色配置复用"></a>4.5 构建与角色配置复用</h3><p>用角色宏确定本固件为 MCU 模拟端或 cur-proj DUT，并在构建时检查角色唯一性。角色宏集中作用于初始化装配和角色功能选择，公共服务的提交&#x2F;轮询路径通过已注册的操作表执行。示意如下，最终宏名映射到现有构建体系。</p>
+<figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">if</span> defined(CONFIG_ROLE_MCU)</span></span><br><span class="line">    ops = select_remote_backend(link_mode);</span><br><span class="line">    backend_ctx = &amp;remote_ctx;</span><br><span class="line"><span class="meta">#<span class="keyword">elif</span> defined(CONFIG_ROLE_cur-proj)</span></span><br><span class="line">    ops = &amp;local_resource_ops;</span><br><span class="line">    backend_ctx = &amp;local_ctx;</span><br><span class="line"><span class="meta">#<span class="keyword">endif</span></span></span><br><span class="line"></span><br><span class="line">chip_mgmt_init(&amp;service, ops, backend_ctx);</span><br></pre></td></tr></table></figure>
+
+<p>角色与访问模式分别配置。MCU 角色在 R_LINK 贴装模式选择 MCTP Requester 后端，在不贴装模式选择 SPI 后端。DUT 角色注册本地资源后端，按模式启用 MCTP 或 SPIS 请求入口。切换后端前按统一停止契约收尾活动请求。</p>
+<p>集中维护身份、接口实例、资源映射和监控参数。两端各自的 MCTP&#x2F;PLDM 身份由本端协议服务处理，MCU 的卡级缓存与监控任务通过公共服务获取 DUT 资源。</p>
+<p>输出一张公共模块与角色模块清单，标明编译进哪套固件、依赖哪些平台接口。后续接入 GD32F527 时，裸机平台与 HAL 适配层承接芯片差异，上层资源、管理和监控代码通过相同契约复用。</p>
+<h2 id="5-定义并实现最小可用的卡内-SPI-协议"><a href="#5-定义并实现最小可用的卡内-SPI-协议" class="headerlink" title="5. 定义并实现最小可用的卡内 SPI 协议"></a>5. 定义并实现最小可用的卡内 SPI 协议</h2><p>先提交可审阅的帧格式与状态说明，再按此实现两端。常规、可逆的实现选择由你结合 HAL 自主确定，并在交付中记录选择依据。</p>
+<h3 id="5-1-事务模型"><a href="#5-1-事务模型" class="headerlink" title="5.1 事务模型"></a>5.1 事务模型</h3><p>SPI 事务始终由 MCU 模拟端发起。SPIS 处理命令和生成响应需要时间，采用与 HAL 能力匹配的以下流程。</p>
+<ol>
+<li>模拟端发送完整命令，DUT 校验并受理。</li>
+<li>DUT 在前台调用芯片服务，生成稳定响应。</li>
+<li>模拟端通过有界状态查询或已定义的就绪机制确认可取。</li>
+<li>模拟端发起新的 SPI 读取事务，提供 CS&#x2F;SCLK 取回结果。</li>
+<li>根据事务提交和结果确认语义，回收相应请求&#x2F;响应资源。</li>
+</ol>
+<p>定义 BUSY、无响应可取、错误帧、半帧、超长帧、旧响应和短读的处理。SPIS 在命令接收阶段的 MISO 填充值、读取阶段主端发送的 dummy 字节及其计数口径要写清楚。</p>
+<h3 id="5-2-帧中至少能够表达的信息"><a href="#5-2-帧中至少能够表达的信息" class="headerlink" title="5.2 帧中至少能够表达的信息"></a>5.2 帧中至少能够表达的信息</h3><ul>
+<li>帧识别与版本、操作码、事务标识、目标资源、有效载荷长度。</li>
+<li>响应的对应事务标识、结果码、实际数据长度及必要的执行状态。</li>
+<li>帧完整性检查。优先复用工程已有校验实现，明确算法、初值、覆盖范围、字节序和黄金向量。</li>
+<li>所有字段的字节序、最大帧长、对齐、填充及非法长度处理。</li>
+</ul>
+<p>使用显式编码&#x2F;解码访问帧字段，检查整数溢出和缓冲边界。由两端共享的定义或生成方式维护操作码、状态和长度，避免分别手工维护出不同版本。</p>
+<h3 id="5-3-最小操作集"><a href="#5-3-最小操作集" class="headerlink" title="5.3 最小操作集"></a>5.3 最小操作集</h3><table>
+<thead>
+<tr>
+<th>能力</th>
+<th>实现要求</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>识别与能力查询</td>
+<td>能区分 MCU 模拟端和 DUT，返回协议版本、支持操作与长度上限</td>
+</tr>
+<tr>
+<td>只读资源访问</td>
+<td>选择现有、读后无副作用的真实芯片状态或计数，支持按资源标识读取</td>
+</tr>
+<tr>
+<td>可验证控制</td>
+<td>使用已有安全测试资源或测试 scratch 资源，能够读取结果并观察提交次数</td>
+</tr>
+<tr>
+<td>事务结果查询</td>
+<td>可确认某条控制是否受理、执行、完成或已经失效</td>
+</tr>
+<tr>
+<td>待取数据&#x2F;事件</td>
+<td>能读出待取状态与数据，并完成规定的确认</td>
+</tr>
+</tbody></table>
+<p>测试资源应与真实资源在名称、能力和日志中明确标识。首个闭环至少经过真实 SPIM&#x2F;SPIS 硬件和 DUT 服务，Host 返回值能够与 DUT 原值对账。</p>
+<h3 id="5-4-重试与提交边界"><a href="#5-4-重试与提交边界" class="headerlink" title="5.4 重试与提交边界"></a>5.4 重试与提交边界</h3><p>分别处理以下故障点。</p>
+<ul>
+<li>完整命令尚未接收，帧校验失败或 CS 提前撤销，DUT 尚未提交操作。</li>
+<li>DUT 已提交操作，SPI 响应丢失或读取被中断。</li>
+<li>MCU 已取得结果，外部 MCTP&#x2F;PLDM 响应丢失。</li>
+<li>MCU 或 DUT 在处理中复位，新会话重新建立。</li>
+</ul>
+<p>只读操作可按预算重试。有副作用操作使用可核对的事务标识、结果缓存或状态回读，重复查询返回同一条操作的结果。建立事务标识在同一会话中的唯一性，并定义复位&#x2F;代次变化后的失效规则。</p>
+<p>跨复位的去重能力以实际持久化机制为依据。无法确认是否已提交时，向调用方返回可识别的待确认状态，并通过规定的查询&#x2F;恢复路径处理。结果表与去重缓存应有容量上限，淘汰与标识复用规则需要保证旧请求不会误命中新事务。</p>
+<h2 id="6-接入外部-MCTP-PLDM-与卡级监控"><a href="#6-接入外部-MCTP-PLDM-与卡级监控" class="headerlink" title="6. 接入外部 MCTP&#x2F;PLDM 与卡级监控"></a>6. 接入外部 MCTP&#x2F;PLDM 与卡级监控</h2><h3 id="6-1-完成真实的-Host→SPI→DUT→Host-业务"><a href="#6-1-完成真实的-Host→SPI→DUT→Host-业务" class="headerlink" title="6.1 完成真实的 Host→SPI→DUT→Host 业务"></a>6.1 完成真实的 Host→SPI→DUT→Host 业务</h3><p>选择现有业务入口接入芯片访问接口。当前只有 PLDM Base 时，先确认项目对资源查询的既定方案，然后实现完成首个业务闭环所需的最小命令集。</p>
+<p>优先沿标准 PLDM 监控方式提供一个真实可查询资源。采用 Type 2 时，按所选规范版本实现该资源所需的 PDR&#x2F;能力查询和读数命令，并核对数据类型、单位、状态及完整响应。若工程已有明确的 OEM 管理通道，可复用其资源访问约定，并在能力声明、工具和文档中标明用途。</p>
+<p>Base 的 GetTID&#x2F;GetTypes 等查询反映 MCU 模拟端自身身份与能力。验收另选一条确实调用 SPI 的资源操作，并证明它到达 cur-proj。标准命令和类型位图以实际实现为依据，新增字段及命令编码须校核采用的规范。</p>
+<h3 id="6-2-周期监控与缓存"><a href="#6-2-周期监控与缓存" class="headerlink" title="6.2 周期监控与缓存"></a>6.2 周期监控与缓存</h3><p>MCU 模拟端启动后，按可配置周期主动采集 DUT，更新卡级状态。</p>
+<ul>
+<li>明确每个资源的来源、数据类型、单位、采样时间和有效期。</li>
+<li>BMC 查询复用同一资源访问和缓存规则，规定何时可返回缓存、何时刷新。</li>
+<li>SPI 故障或 DUT 离线后，使资源状态正确反映不可用或陈旧。</li>
+<li>保存最近成功时间、最近失败原因和必要的累计计数。</li>
+<li>使用有界轮询和任务分步推进，保证外部协议及 UART CLI 持续获得服务。</li>
+</ul>
+<p>先实现最少资源和可配置监控任务。所选底层接口若为同步阻塞，给出最坏占用与协议响应预算，并采用可轮询&#x2F;异步或有界分步的适配方案。</p>
+<h3 id="6-3-GPIO-待取通知"><a href="#6-3-GPIO-待取通知" class="headerlink" title="6.3 GPIO 待取通知"></a>6.3 GPIO 待取通知</h3><p>沿用既定方向 DUT GPIO OUT→MCU IRQ IN。实际极性、保持方式、引脚和清除时机从硬件与驱动配置中确定。</p>
+<p>推荐在数据已稳定入队后置通知，MCU 收到 IRQ 后登记待取任务，由前台发起 SPI 读取。确认数据已取走后更新通知状态，并处理取数期间又有新数据的情况。用序号、产生&#x2F;消费计数或队列状态对账，规定合并与溢出行为。</p>
+<p>若台架尚未接好 GPIO，可先用同一个待取服务的周期状态查询验证 SPI 数据路径，并把 GPIO 引脚级验证列为待完成。外部 PLDM 主动事件按已选协议能力独立接入。</p>
+<h2 id="7-完善共享-SMBus-下的-MCU-Requester-Responder"><a href="#7-完善共享-SMBus-下的-MCU-Requester-Responder" class="headerlink" title="7. 完善共享 SMBus 下的 MCU Requester&#x2F;Responder"></a>7. 完善共享 SMBus 下的 MCU Requester&#x2F;Responder</h2><p>完成 SPI 代理里程碑后，在三端共享配置中完善以下机制。</p>
+<h3 id="7-1-地址、身份与回包来源"><a href="#7-1-地址、身份与回包来源" class="headerlink" title="7.1 地址、身份与回包来源"></a>7.1 地址、身份与回包来源</h3><p>集中列出三端物理地址、EID、TID 和配置入口。已有双端配置可能为 Host 物理地址 <code>0x30</code>、DUT <code>0x40</code>，Host EID 8、DUT EID 9、DUT TID 1。实际值从当前实现核对，新节点分配避免冲突。</p>
+<p>BMC Host 统一配置&#x2F;确认端点身份，台架可用明确的配置步骤或已有编排实现。MCU 使用分配给自己的身份查询 DUT。</p>
+<p>把 DUT 的固定 peer 回包扩展为随请求保留并使用正确来源物理地址。处理封装中的 source 字段、源 EID、会话和回包上下文，并检查驱动及绑定层的地址表示方式。两端回复都应回到正确请求方。</p>
+<h3 id="7-2-事务与调度"><a href="#7-2-事务与调度" class="headerlink" title="7.2 事务与调度"></a>7.2 事务与调度</h3><ul>
+<li>MCU 具备发送请求、分配 Tag&#x2F;IID、匹配响应和释放上下文的完整 Requester 生命周期。</li>
+<li>明确最大未完成请求数、来源隔离、忙返回、队列上限和公平服务策略。</li>
+<li>现有串行端点采用有限排队或受控背压完成接入，根据当前状态处理收到的新包。</li>
+<li>每个已接受包保持有效，直到被消费或产生明确可统计的拒绝结果。</li>
+<li>检查请求和响应方向、重组 key、超时清理以及 SetEID 后旧上下文处理。</li>
+<li>主写失去仲裁后释放总线并恢复 Target 接收，再按有界策略调度重试。</li>
+</ul>
+<p>初版可以通过明确的串行调度控制并发上限，但三条业务路径都要能够在真实台架上独立完成。对外说明实际支持的并发条件。</p>
+<h3 id="7-3-副作用权限"><a href="#7-3-副作用权限" class="headerlink" title="7.3 副作用权限"></a>7.3 副作用权限</h3><p>普通无副作用读可供 Host 和 MCU 使用。对读清、清告警、配置、复位等操作，定义所有者与执行协调。测试应能观察允许操作提交一次、未获执行权的操作按既定规则返回，并验证监控任务在维护期间的行为。</p>
+<h2 id="8-裸机生命周期与诊断"><a href="#8-裸机生命周期与诊断" class="headerlink" title="8. 裸机生命周期与诊断"></a>8. 裸机生命周期与诊断</h2><p>两套固件通过构建角色或清晰的运行配置区分。地址、模式、SPI 参数、采样周期和超时归入统一配置，合理复用工程既有 CLI。</p>
+<p>至少提供以下观察能力。</p>
+<ul>
+<li>当前角色、运行模式、软件版本、接口参数与身份。</li>
+<li>服务启动&#x2F;就绪&#x2F;停止&#x2F;错误状态。</li>
+<li>当前 SPI 操作、事务标识、长度、错误、提交&#x2F;响应状态。</li>
+<li>周期监控的最近结果、时间戳、缓存有效性及失败计数。</li>
+<li>GPIO 待取状态、数据产生&#x2F;读取&#x2F;确认计数。</li>
+<li>MCTP&#x2F;PLDM 请求、响应、忙、丢弃、超时与队列峰值。</li>
+</ul>
+<p>ISR 完成必要的数据搬运和事件记录，前台推进协议、业务与 SPI 状态机。明确 RX&#x2F;TX 缓冲、队列和去重结果的拥有者及释放条件。停止或复位时先处理活动硬件、IRQ&#x2F;DMA 和回调，再回收仍可能被访问的数据。</p>
+<p>沿用现有正常完成才消费 TX 队头的语义。重试保留的数据、实际传输长度和本代会话需要一致，避免缓冲覆盖、重复出队或旧结果误交付。</p>
+<h2 id="9-分阶段实现与验收"><a href="#9-分阶段实现与验收" class="headerlink" title="9. 分阶段实现与验收"></a>9. 分阶段实现与验收</h2><h3 id="9-1-建议实施顺序"><a href="#9-1-建议实施顺序" class="headerlink" title="9.1 建议实施顺序"></a>9.1 建议实施顺序</h3><ol>
+<li>核对现有双端基线及 ready 的 SPIM&#x2F;SPIS HAL，列出两端文件与真实 API。</li>
+<li>定义 SPI 帧、命令和事务状态，增加必要的纯软件黄金向量与错误帧测试。</li>
+<li>接好最小硬件事务，验证 MCU SPIM 提交请求、DUT SPIS 收取并生成响应、MCU 主动读取结果。</li>
+<li>将 DUT 管理资源接入公共服务，将 MCU 芯片访问接入 SPI 后端，完成一条外部业务闭环。</li>
+<li>接入监控任务、缓存、控制提交确认和 GPIO 待取流程。</li>
+<li>完善三端共享模式的 Requester、按来源回包及调度，执行专项验证。</li>
+<li>回归现有双端 SMBus&#x2F;I3C 路线，完成交付。</li>
+</ol>
+<p>每个步骤完成后运行与改动相匹配的构建和测试，出现失败先定位并修复可恢复问题，再继续后续工作。</p>
+<p>后端接入时，用可控的测试后端验证统一 API 契约，再让相同的上层业务测试分别运行在已实现的本地、SPI 和 MCTP 后端。差异通过能力与明确结果状态表达。</p>
+<h3 id="9-2-最低验收用例"><a href="#9-2-最低验收用例" class="headerlink" title="9.2 最低验收用例"></a>9.2 最低验收用例</h3><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>场景与激励</th>
+<th>必须观察到的结果</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>V01</td>
+<td>三节点固件&#x2F;系统启动</td>
+<td>三路 picocom 明确对应对象，版本、角色和配置可辨认</td>
+</tr>
+<tr>
+<td>V02</td>
+<td>原双端回归</td>
+<td>现有 SMBus 查询成功，独立 I3C 配置的既有回包与正常完成路径成功</td>
+</tr>
+<tr>
+<td>V03</td>
+<td>代理模式身份发现</td>
+<td>Host 访问 MCU 模拟端的 EID&#x2F;TID 与能力正确，DUT 资源经 MCU 提供</td>
+</tr>
+<tr>
+<td>V04</td>
+<td>SPI 真实只读资源</td>
+<td>在 DUT 改变可控状态，从 Host 查询后得到对应值；同轮能关联 SPI 操作和 DUT 原值</td>
+</tr>
+<tr>
+<td>V05</td>
+<td>SPI 控制与回读</td>
+<td>Host 下发合法控制后 DUT 提交一次，后续回读一致，非法值无副作用</td>
+</tr>
+<tr>
+<td>V06</td>
+<td>BMC 静默时的自主监控</td>
+<td>至少跨越多个采样周期，模拟端持续发起 DUT 访问并更新缓存</td>
+</tr>
+<tr>
+<td>V07</td>
+<td>缓存与离线</td>
+<td>新鲜、过期刷新、刷新失败均产生符合契约的状态和数据</td>
+</tr>
+<tr>
+<td>V08</td>
+<td>帧与长度边界</td>
+<td>最小、最大、越界、坏校验、非法版本&#x2F;操作码、CS 提前撤销得到规定结果，下一合法事务恢复</td>
+</tr>
+<tr>
+<td>V09</td>
+<td>响应延迟与短读</td>
+<td>DUT 未就绪时主端有界等待&#x2F;查询，完整响应被稳定保留至正确读取&#x2F;确认</td>
+</tr>
+<tr>
+<td>V10</td>
+<td>提交后丢响应</td>
+<td>遮断 SPI 或外部回包后按契约重查&#x2F;重试，DUT 的非幂等动作提交次数符合预期</td>
+</tr>
+<tr>
+<td>V11</td>
+<td>任一端复位</td>
+<td>旧事务与新会话区分，错误和缓存可解释，重建后完成真实查询</td>
+</tr>
+<tr>
+<td>V12</td>
+<td>GPIO 待取</td>
+<td>数据先就绪再通知，MCU 发起 SPI 取数，取数期间新增数据可对账；未接线时单列待验证</td>
+</tr>
+<tr>
+<td>V13</td>
+<td>共享模式三路径</td>
+<td>Host↔MCU、Host↔DUT、MCU↔DUT 都有真实请求和正确响应</td>
+</tr>
+<tr>
+<td>V14</td>
+<td>共享模式来源交错</td>
+<td>两个请求方使用可区分资源、相同 IID&#x2F;Tag 交错访问，回包和数据归属正确</td>
+</tr>
+<tr>
+<td>V15</td>
+<td>仲裁与忙</td>
+<td>真实仲裁丢失与仅检测总线忙分别记录，失仲裁节点释放驱动、恢复接收并最终得到服务</td>
+</tr>
+<tr>
+<td>V16</td>
+<td>稳定运行与收尾</td>
+<td>混合监控、Host 查询、控制和待取事件，统计完成&#x2F;失败&#x2F;超时、队列峰值与最终占用，收尾后仍能完成新业务</td>
+</tr>
+<tr>
+<td>V17</td>
+<td>同一组件与 API 切换后端</td>
+<td>同一组上层测试通过 chip_mgmt_service 分别访问本地、SPI、MCTP 后端，数据、有效性、错误、提交和回调时序符合统一契约</td>
+</tr>
+<tr>
+<td>V18</td>
+<td>受理、回调与生命周期</td>
+<td>未受理请求无回调，已受理请求完成通知一次，回调只在前台触发；覆盖超时、停止、复位和迟到事件</td>
+</tr>
+<tr>
+<td>V19</td>
+<td>公共源码与角色配置</td>
+<td>两套固件编入同一份 chip_mgmt_service 源码，角色宏在初始化时分别注册远程或本地 ops；各端上下文独立，未支持能力产生统一结果</td>
+</tr>
+</tbody></table>
+<p>V14 应通过等待策略使不同来源上下文确实交叠。V15 中，同拍、同目标、同长度事务的赢家可能由 source 地址首个差异位决定。需要覆盖双方失仲裁时，可设计不同合法 Byte Count 并互换长短请求，以驱动 1、采到 0、仲裁丢失标志及输出释放为命中依据。</p>
+<p>稳定性运行先采用能在当前仿真速度下完成的明确规模，给出 seed、流量比例、总线速率和时间基准。后续扩大次数时复用相同的对账与收尾判据。</p>
+<h2 id="10-最终交付内容"><a href="#10-最终交付内容" class="headerlink" title="10. 最终交付内容"></a>10. 最终交付内容</h2><p>请提供可审阅的源码改动、构建结果与一份实施报告，至少包含</p>
+<ol>
+<li>两套固件的构建入口、角色和模式配置，以及实际修改的文件与职责。</li>
+<li>现有 SPI HAL 的真实接口及本次适配方式。</li>
+<li>SPI 协议定义、字段表、错误码、事务状态机与校验黄金向量。</li>
+<li>Host 请求到 MCU、SPI、DUT 资源再返回的调用链和完成条件。</li>
+<li>身份分配、公共资源映射、采样&#x2F;缓存、GPIO 握手和副作用处理约定。</li>
+<li>Host 实际命令、三路 UART 对应、运行前提和两种模式的接线条件。</li>
+<li>测试列表、每项结果、同轮两端&#x2F;三端日志以及适用的构建产物哈希。</li>
+<li>已完成、待台架条件、待补验证和仍存在的实现限制。</li>
+<li>chip_mgmt_service 公共源码与角色模块清单、角色宏及后端注册方式、独立实例&#x2F;上下文的生命周期、统一 API 契约及后端一致性测试结果。</li>
+</ol>
+<p>实现类任务持续推进到能够构建和验证的交付状态。对阻碍正确性或需要项目决定的真实问题，说明具体依赖与可选方案，同时完成其他独立工作。报告中的 PASS 与对应实验条件、版本和观测结果关联。</p>
+</article>
+<div class="article-footer">
+    <section id="license">
+      <div class="header"><span>许可协议</span></div>
+      <div class="body"><p>本文采用 <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">署名-非商业性使用-相同方式共享 4.0 国际</a> 许可协议，转载请注明出处。</p>
+</div>
+    </section>
+    
+
+</div>
+
+<div class="related-wrap" id="read-next"><section class="body"><div class="item" id="prev"></div><div class="item" id="next"><div class="note">较早文章</div><a href="/2026/12/12/imx93-dual-binding-management-stack/">i.MX93—cur-proj 双端 MCTP/PLDM 软件架构与实现说明</a></div></section></div>
+
+
+
+
+
+
+<footer class="page-footer footnote"><hr><div class="text"><p>本站由 <a href="/">Luyuan</a> 使用 <a target="_blank" rel="noopener" href="https://github.com/xaoxuu/hexo-theme-stellar/tree/1.33.1">Stellar 1.33.1</a> 主题创建。<br>本博客所有文章除特别声明外，均采用 <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> 许可协议，转载请注明出处。</p>
+</div></footer>
+<div class="main-mask" onclick="sidebar.dismiss()"></div></div><aside class="l_right">
+<div class="widgets">
+
+<widget class="widget-wrapper toc" id="data-toc" collapse="auto"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E4%BB%BB%E5%8A%A1%E8%83%8C%E6%99%AF%E4%B8%8E%E6%9C%AC%E9%98%B6%E6%AE%B5%E7%9B%AE%E6%A0%87"><span class="toc-text">1. 任务背景与本阶段目标</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E4%B8%A4%E7%A7%8D%E6%A8%A1%E5%BC%8F%E7%9A%84%E9%80%9A%E4%BF%A1%E5%A5%91%E7%BA%A6"><span class="toc-text">2. 两种模式的通信契约</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#2-1-%E4%BB%A3%E7%90%86%E6%A8%A1%E5%BC%8F-%C2%B7-%E7%AD%89%E6%95%88-R-LINK-%E4%B8%8D%E8%B4%B4%E8%A3%85"><span class="toc-text">2.1 代理模式 · 等效 R_LINK 不贴装</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#2-2-%E5%85%B1%E4%BA%AB%E6%A8%A1%E5%BC%8F-%C2%B7-%E7%AD%89%E6%95%88-R-LINK-%E8%B4%B4%E8%A3%85"><span class="toc-text">2.2 共享模式 · 等效 R_LINK 贴装</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E5%85%88%E8%B0%83%E6%9F%A5%E7%8E%B0%E6%9C%89%E6%8E%A5%E5%8F%A3%EF%BC%8C%E5%86%8D%E5%AE%9E%E6%96%BD%E6%8E%A5%E5%85%A5"><span class="toc-text">3. 先调查现有接口，再实施接入</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#3-1-%E6%97%A2%E6%9C%89%E8%BD%AF%E4%BB%B6%E5%9F%BA%E7%A1%80"><span class="toc-text">3.1 既有软件基础</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#3-2-%E5%BF%85%E9%A1%BB%E6%9F%A5%E6%B8%85%E7%9A%84-SPI-HAL-%E5%A5%91%E7%BA%A6"><span class="toc-text">3.2 必须查清的 SPI HAL 契约</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E8%BD%AF%E4%BB%B6%E7%BB%93%E6%9E%84%E4%B8%8E%E4%B8%A4%E7%AB%AF%E4%BA%A4%E4%BB%98%E7%89%A9"><span class="toc-text">4. 软件结构与两端交付物</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#4-1-MCU-%E6%A8%A1%E6%8B%9F%E7%AB%AF"><span class="toc-text">4.1 MCU 模拟端</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-2-cur-proj-DUT"><span class="toc-text">4.2 cur-proj DUT</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-3-%E5%85%AC%E5%85%B1%E6%9E%B6%E6%9E%84%E4%B8%8E%E5%90%8E%E7%AB%AF%E5%9B%9E%E8%B0%83"><span class="toc-text">4.3 公共架构与后端回调</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-4-%E7%BB%9F%E4%B8%80-API-%E7%9A%84%E8%A1%8C%E4%B8%BA%E5%A5%91%E7%BA%A6"><span class="toc-text">4.4 统一 API 的行为契约</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#4-5-%E6%9E%84%E5%BB%BA%E4%B8%8E%E8%A7%92%E8%89%B2%E9%85%8D%E7%BD%AE%E5%A4%8D%E7%94%A8"><span class="toc-text">4.5 构建与角色配置复用</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-%E5%AE%9A%E4%B9%89%E5%B9%B6%E5%AE%9E%E7%8E%B0%E6%9C%80%E5%B0%8F%E5%8F%AF%E7%94%A8%E7%9A%84%E5%8D%A1%E5%86%85-SPI-%E5%8D%8F%E8%AE%AE"><span class="toc-text">5. 定义并实现最小可用的卡内 SPI 协议</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#5-1-%E4%BA%8B%E5%8A%A1%E6%A8%A1%E5%9E%8B"><span class="toc-text">5.1 事务模型</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-2-%E5%B8%A7%E4%B8%AD%E8%87%B3%E5%B0%91%E8%83%BD%E5%A4%9F%E8%A1%A8%E8%BE%BE%E7%9A%84%E4%BF%A1%E6%81%AF"><span class="toc-text">5.2 帧中至少能够表达的信息</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-3-%E6%9C%80%E5%B0%8F%E6%93%8D%E4%BD%9C%E9%9B%86"><span class="toc-text">5.3 最小操作集</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#5-4-%E9%87%8D%E8%AF%95%E4%B8%8E%E6%8F%90%E4%BA%A4%E8%BE%B9%E7%95%8C"><span class="toc-text">5.4 重试与提交边界</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#6-%E6%8E%A5%E5%85%A5%E5%A4%96%E9%83%A8-MCTP-PLDM-%E4%B8%8E%E5%8D%A1%E7%BA%A7%E7%9B%91%E6%8E%A7"><span class="toc-text">6. 接入外部 MCTP&#x2F;PLDM 与卡级监控</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#6-1-%E5%AE%8C%E6%88%90%E7%9C%9F%E5%AE%9E%E7%9A%84-Host%E2%86%92SPI%E2%86%92DUT%E2%86%92Host-%E4%B8%9A%E5%8A%A1"><span class="toc-text">6.1 完成真实的 Host→SPI→DUT→Host 业务</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-2-%E5%91%A8%E6%9C%9F%E7%9B%91%E6%8E%A7%E4%B8%8E%E7%BC%93%E5%AD%98"><span class="toc-text">6.2 周期监控与缓存</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#6-3-GPIO-%E5%BE%85%E5%8F%96%E9%80%9A%E7%9F%A5"><span class="toc-text">6.3 GPIO 待取通知</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#7-%E5%AE%8C%E5%96%84%E5%85%B1%E4%BA%AB-SMBus-%E4%B8%8B%E7%9A%84-MCU-Requester-Responder"><span class="toc-text">7. 完善共享 SMBus 下的 MCU Requester&#x2F;Responder</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#7-1-%E5%9C%B0%E5%9D%80%E3%80%81%E8%BA%AB%E4%BB%BD%E4%B8%8E%E5%9B%9E%E5%8C%85%E6%9D%A5%E6%BA%90"><span class="toc-text">7.1 地址、身份与回包来源</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#7-2-%E4%BA%8B%E5%8A%A1%E4%B8%8E%E8%B0%83%E5%BA%A6"><span class="toc-text">7.2 事务与调度</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#7-3-%E5%89%AF%E4%BD%9C%E7%94%A8%E6%9D%83%E9%99%90"><span class="toc-text">7.3 副作用权限</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#8-%E8%A3%B8%E6%9C%BA%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%E4%B8%8E%E8%AF%8A%E6%96%AD"><span class="toc-text">8. 裸机生命周期与诊断</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#9-%E5%88%86%E9%98%B6%E6%AE%B5%E5%AE%9E%E7%8E%B0%E4%B8%8E%E9%AA%8C%E6%94%B6"><span class="toc-text">9. 分阶段实现与验收</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#9-1-%E5%BB%BA%E8%AE%AE%E5%AE%9E%E6%96%BD%E9%A1%BA%E5%BA%8F"><span class="toc-text">9.1 建议实施顺序</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#9-2-%E6%9C%80%E4%BD%8E%E9%AA%8C%E6%94%B6%E7%94%A8%E4%BE%8B"><span class="toc-text">9.2 最低验收用例</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#10-%E6%9C%80%E7%BB%88%E4%BA%A4%E4%BB%98%E5%86%85%E5%AE%B9"><span class="toc-text">10. 最终交付内容</span></a></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
+</div></aside><div class='float-panel'>
+  <button type='button' style='display:none' class='laptop-only rightbar-toggle mobile' onclick='sidebar.rightbar()'>
+    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
+  </button>
+  <button type='button' style='display:none' class='mobile-only leftbar-toggle mobile' onclick='sidebar.leftbar()'>
+    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 11c0-3.771 0-5.657 1.172-6.828C4.343 3 6.229 3 10 3h4c3.771 0 5.657 0 6.828 1.172C22 5.343 22 7.229 22 11v2c0 3.771 0 5.657-1.172 6.828C19.657 21 17.771 21 14 21h-4c-3.771 0-5.657 0-6.828-1.172C2 18.657 2 16.771 2 13z"/><path id="sep" stroke-linecap="round" d="M5.5 10h6m-5 4h4m4.5 7V3"/></g></svg>
+  </button>
+</div>
+</div><div class="scripts">
+
+
+<script type="text/javascript">
+  window.canonical = {"originalHost":null,"officialHosts":["localhost"],"encoded":""};
+  const ctx = {
+    date_suffix: {
+      just: `刚刚`,
+      min: `分钟前`,
+      hour: `小时前`,
+      day: `天前`,
+    },
+    root : `/`,
+    tag_plugins: {
+      chat: Object.assign({"api":"https://siteinfo.listentothewind.cn/api/v1"}),
+    }
+  };
+
+  // required plugins (only load if needs)
+  if (`local_search`) {
+    ctx.search = {};
+    ctx.search.service = `local_search`;
+    if (ctx.search.service == 'local_search') {
+      let service_obj = Object.assign({}, `{"field":"all","path":"/search.json","content":true,"skip_search":null,"sort":"-date"}`);
+      ctx.search[ctx.search.service] = service_obj;
+    }
+  }
+  const def = {
+    avatar: `https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/avatar/round/3442075.svg`,
+    cover: `https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/cover/76b86c0226ffd.svg`,
+    loading: `https://api.iconify.design/eos-icons:three-dots-loading.svg?color=%231cd0fd`,
+  };
+  const deps = {
+    jquery: `/js/vendor/jquery-3.7.1.min.js`,
+    marked: `https://gcore.jsdelivr.net/npm/marked@13.0/lib/marked.umd.min.js`,
+    lazyload: `/%5Bobject%20Object%5D`
+  }
+  
+
+</script>
+
+<script type="text/javascript">
+  
+  function RunItem() {
+    this.list = []; // 存放回调函数
+    this.start = () => {
+      for (var i = 0; i < this.list.length; i++) {
+        this.list[i].run();
+      }
+    };
+    this.push = (fn, name, setRequestAnimationFrame = true) => {
+      let myfn = fn
+      if (setRequestAnimationFrame) {
+        myfn = () => {
+          utils.requestAnimationFrame(fn)
+        }
+      }
+      var f = new Item(myfn, name);
+      this.list.push(f);
+    };
+    this.remove = (name) => {
+      for (let index = 0; index < this.list.length; index++) {
+        const e = this.list[index];
+        if (e.name == name) {
+          this.list.splice(index, 1);
+        }
+      }
+    }
+    // 构造一个可以run的对象
+    function Item(fn, name) {
+      // 函数名称
+      this.name = name || fn.name;
+      // run方法
+      this.run = () => {
+        try {
+          fn()
+        } catch (error) {
+          console.log(error);
+        }
+      };
+    }
+  }
+
+  const utils = {
+    // 懒加载 css https://github.com/filamentgroup/loadCSS
+    css: (href, before, media, attributes) => {
+      var doc = window.document;
+      var ss = doc.createElement("link");
+      var ref;
+      if (before) {
+        ref = before;
+      } else {
+        var refs = (doc.body || doc.getElementsByTagName("head")[0]).childNodes;
+        ref = refs[refs.length - 1];
+      }
+      var sheets = doc.styleSheets;
+      if (attributes) {
+        for (var attributeName in attributes) {
+          if (attributes.hasOwnProperty(attributeName)) {
+            ss.setAttribute(attributeName, attributes[attributeName]);
+          }
+        }
+      }
+      ss.rel = "stylesheet";
+      ss.href = href;
+      ss.media = "only x";
+      function ready(cb) {
+        if (doc.body) {
+          return cb();
+        }
+        setTimeout(function () {
+          ready(cb);
+        });
+      }
+      ready(function () {
+        ref.parentNode.insertBefore(ss, before ? ref : ref.nextSibling);
+      });
+      var onloadcssdefined = function (cb) {
+        var resolvedHref = ss.href;
+        var i = sheets.length;
+        while (i--) {
+          if (sheets[i].href === resolvedHref) {
+            return cb();
+          }
+        }
+        setTimeout(function () {
+          onloadcssdefined(cb);
+        });
+      };
+      function loadCB() {
+        if (ss.addEventListener) {
+          ss.removeEventListener("load", loadCB);
+        }
+        ss.media = media || "all";
+      }
+      if (ss.addEventListener) {
+        ss.addEventListener("load", loadCB);
+      }
+      ss.onloadcssdefined = onloadcssdefined;
+      onloadcssdefined(loadCB);
+      return ss;
+    },
+
+    js: (src, opt) => new Promise((resolve, reject) => {
+      var script = document.createElement('script');
+      if (src.startsWith('/')) {
+        src = ctx.root + src.substring(1);
+      }
+      script.src = src;
+      if (opt) {
+        for (let key of Object.keys(opt)) {
+          script[key] = opt[key]
+        }
+      } else {
+        // 默认异步，如果需要同步，第二个参数传入 {} 即可
+        script.async = true
+      }
+      script.onerror = reject
+      script.onload = script.onreadystatechange = function () {
+        const loadState = this.readyState
+        if (loadState && loadState !== 'loaded' && loadState !== 'complete') return
+        script.onload = script.onreadystatechange = null
+        resolve()
+      }
+      document.head.appendChild(script)
+    }),
+
+    jq: (fn) => {
+      if (typeof jQuery === 'undefined') {
+        utils.js(deps.jquery).then(fn)
+      } else {
+        fn()
+      }
+    },
+
+    onLoading: (el) => {
+      if (el) {
+        $(el).append('<div class="loading-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="2em" height="2em" preserveAspectRatio="xMidYMid meet" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path stroke-dasharray="60" stroke-dashoffset="60" stroke-opacity=".3" d="M12 3C16.9706 3 21 7.02944 21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3Z"><animate fill="freeze" attributeName="stroke-dashoffset" dur="1.3s" values="60;0"/></path><path stroke-dasharray="15" stroke-dashoffset="15" d="M12 3C16.9706 3 21 7.02944 21 12"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.3s" values="15;0"/><animateTransform attributeName="transform" dur="1.5s" repeatCount="indefinite" type="rotate" values="0 12 12;360 12 12"/></path></g></svg></div>');
+      }
+    },
+    onLoadSuccess: (el) => {
+      if (el) {
+        $(el).find('.loading-wrap').remove();
+      }
+    },
+    onLoadFailure: (el) => {
+      if (el) {
+        $(el).find('.loading-wrap svg').remove();
+        $(el).find('.loading-wrap').append('<svg xmlns="http://www.w3.org/2000/svg" width="2em" height="2em" preserveAspectRatio="xMidYMid meet" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path stroke-dasharray="60" stroke-dashoffset="60" d="M12 3L21 20H3L12 3Z"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.5s" values="60;0"/></path><path stroke-dasharray="6" stroke-dashoffset="6" d="M12 10V14"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.6s" dur="0.2s" values="6;0"/></path></g><circle cx="12" cy="17" r="1" fill="currentColor" fill-opacity="0"><animate fill="freeze" attributeName="fill-opacity" begin="0.8s" dur="0.4s" values="0;1"/></circle></svg>');
+        $(el).find('.loading-wrap').addClass('error');
+      }
+    },
+    request: (el, url, callback, onFailure) => {
+      const maxRetry = 3;
+      let retryCount = 0;
+
+      return new Promise((resolve, reject) => {
+        const load = () => {
+          utils.onLoading?.(el);
+
+          let timedOut = false;
+          const timeout = setTimeout(() => {
+            timedOut = true;
+            console.warn('[request] 超时:', url);
+
+            if (++retryCount >= maxRetry) {
+              utils.onLoadFailure?.(el);
+              onFailure?.();
+              reject('请求超时');
+            } else {
+              setTimeout(load, 1000);
+            }
+          }, 5000);
+
+          fetch(url).then(resp => {
+            if (timedOut) return;
+            clearTimeout(timeout);
+
+            if (!resp.ok) throw new Error('响应失败');
+            return resp;
+          }).then(data => {
+            if (timedOut) return;
+            utils.onLoadSuccess?.(el);
+            callback(data);
+            resolve(data);
+          }).catch(err => {
+            clearTimeout(timeout);
+            console.warn('[request] 错误:', err);
+
+            if (++retryCount >= maxRetry) {
+              utils.onLoadFailure?.(el);
+              onFailure?.();
+              reject(err);
+            } else {
+              setTimeout(load, 1000);
+            }
+          });
+        };
+
+        load();
+      });
+    },
+    requestWithoutLoading: (url, options = {}, maxRetry = 2, timeout = 5000) => {
+      return new Promise((resolve, reject) => {
+        let retryCount = 0;
+
+        const tryRequest = () => {
+          let timedOut = false;
+          const timer = setTimeout(() => {
+            timedOut = true;
+            if (++retryCount > maxRetry) reject('timeout');
+            else tryRequest();
+          }, timeout);
+
+          fetch(url, options)
+            .then(resp => {
+              clearTimeout(timer);
+              if (!resp.ok) throw new Error('bad response');
+              resolve(resp);
+            })
+            .catch(err => {
+              clearTimeout(timer);
+              if (++retryCount > maxRetry) reject(err);
+              else setTimeout(tryRequest, 500);
+            });
+        };
+
+        tryRequest();
+      });
+    },
+    /********************** requestAnimationFrame ********************************/
+    // 1、requestAnimationFrame 会把每一帧中的所有 DOM 操作集中起来，在一次重绘或回流中就完成，并且重绘或回流的时间间隔紧紧跟随浏览器的刷新频率，一般来说，这个频率为每秒60帧。
+    // 2、在隐藏或不可见的元素中，requestAnimationFrame 将不会进行重绘或回流，这当然就意味着更少的的 cpu，gpu 和内存使用量。
+    requestAnimationFrame: (fn) => {
+      if (!window.requestAnimationFrame) {
+        window.requestAnimationFrame = window.requestAnimationFrame || window.mozRequestAnimationFrame || window.webkitRequestAnimationFrame;
+      }
+      window.requestAnimationFrame(fn)
+    },
+    dark: {},
+  };
+
+  // utils.dark.mode 当前模式 dark or light
+  // utils.dark.toggle() 暗黑模式触发器
+  // utils.dark.push(callBack[,"callBackName"]) 传入触发器回调函数
+  utils.dark.method = {
+    toggle: new RunItem(),
+  };
+  utils.dark = Object.assign(utils.dark, {
+    push: utils.dark.method.toggle.push,
+  });
+</script>
+<script>
+  const sidebar = {
+    leftbar: () => {
+      if (l_body) {
+        l_body.toggleAttribute('leftbar');
+        l_body.removeAttribute('rightbar');
+      }
+    },
+    rightbar: () => {
+      if (l_body) {
+        l_body.toggleAttribute('rightbar');
+        l_body.removeAttribute('leftbar');
+      }
+    },
+    dismiss: () => {
+      if (l_body) {
+        l_body.removeAttribute('leftbar');
+        l_body.removeAttribute('rightbar');
+      }
+    },
+    toggleTOC: () => {
+      document.querySelector('#data-toc').classList.toggle('collapse');
+    }
+  }
+</script>
+<script type="text/javascript">
+  (() => {
+    const tagSwitchers = document.querySelectorAll('.tag-subtree.parent-tag > a > .tag-switcher-wrapper')
+    for (const tagSwitcher of tagSwitchers) {
+      tagSwitcher.addEventListener('click', (e) => {
+        const parent = e.target.closest('.tag-subtree.parent-tag')
+        parent.classList.toggle('expanded')
+        e.preventDefault()
+      })
+    }
+
+    // Get active tag from query string, then activate it.
+    const urlParams = new URLSearchParams(window.location.search)
+    const activeTag = urlParams.get('tag')
+    if (activeTag) {
+      let tag = document.querySelector(`.tag-subtree[data-tag="${activeTag}"]`)
+      if (tag) {
+        tag.querySelector('a').classList.add('active')
+        
+        while (tag) {
+          tag.classList.add('expanded')
+          tag = tag.parentElement.closest('.tag-subtree.parent-tag')
+        }
+      }
+    }
+  })()
+</script>
+
+<script async src="https://gcore.jsdelivr.net/npm/vanilla-lazyload@19.1/dist/lazyload.min.js"></script>
+<script>
+  // https://www.npmjs.com/package/vanilla-lazyload
+  // Set the options globally
+  // to make LazyLoad self-initialize
+  window.lazyLoadOptions = {
+    elements_selector: ".lazy",
+    callback_loaded: (el) => {
+      el.classList.add('loaded');
+      const wrapper = el.closest('.lazy-box');
+      const icon = wrapper?.querySelector('.lazy-icon');
+      if (icon) icon.remove();
+    }
+  };
+  // Listen to the initialization event
+  // and get the instance of LazyLoad
+  window.addEventListener(
+    "LazyLoad::Initialized",
+    function (event) {
+      window.lazyLoadInstance = event.detail.instance;
+    },
+    false
+  );
+  document.addEventListener('DOMContentLoaded', function () {
+    window.lazyLoadInstance?.update();
+  });
+
+  window.wrapLazyloadImages = (container) => {
+    if (typeof container === 'string') {
+      container = document.querySelector(container);
+    }
+    if (!container) return;
+    
+    const images = container.querySelectorAll('img');
+    images.forEach((img) => {
+      if (img.classList.contains('lazy')) return;
+
+      const src = img.getAttribute('src');
+      if (!src) return;
+
+      const wrapper = document.createElement('div');
+      wrapper.className = 'lazy-box';
+
+      const newImg = img.cloneNode();
+      newImg.removeAttribute('src');
+      newImg.setAttribute('data-src', src);
+      newImg.classList.add('lazy');
+
+      const icon = document.createElement('div');
+      icon.className = 'lazy-icon';
+      if (def.loading) {
+        icon.style.backgroundImage = `url("${def.loading}")`;
+      }
+
+      wrapper.appendChild(newImg);
+      wrapper.appendChild(icon);
+
+      img.replaceWith(wrapper);
+    });
+
+    // 通知 LazyLoad 更新
+    if (window.lazyLoadInstance?.update) {
+      window.lazyLoadInstance.update();
+    }
+  }
+  
+</script>
+
+<!-- required -->
+<script src="/js/main.js?v=1.33.1" defer></script>
+
+<script type="text/javascript">
+  const applyTheme = (theme) => {
+    if (theme === 'auto') {
+      document.documentElement.removeAttribute('data-theme')
+    } else {
+      document.documentElement.setAttribute('data-theme', theme)
+    }
+
+    // applyThemeToGiscus(theme)
+  }
+
+  // FIXME: 这会导致无法使用 preferred_color_scheme 以外的主题
+  const applyThemeToGiscus = (theme) => {
+    // theme = theme === 'auto' ? 'preferred_color_scheme' : theme
+    const cmt = document.getElementById('giscus')
+    if (cmt) {
+      // This works before giscus load.
+      cmt.setAttribute('data-theme', theme)
+    }
+
+    const iframe = document.querySelector('#comments > section.giscus > iframe')
+    if (iframe) {
+      // This works after giscus loaded.
+      const src = iframe.src
+      const newSrc = src.replace(/theme=[\w]+/, `theme=${theme}`)
+      iframe.src = newSrc
+    }
+  }
+
+  const switchTheme = () => {
+    // light -> dark -> auto -> light -> ...
+    const currentTheme = document.documentElement.getAttribute('data-theme')
+    let newTheme;
+    switch (currentTheme) {
+      case 'light':
+        newTheme = 'dark'
+        break
+      case 'dark':
+        newTheme = 'auto'
+        break
+      default:
+        newTheme = 'light'
+    }
+    applyTheme(newTheme)
+    window.localStorage.setItem('Stellar.theme', newTheme)
+    utils.dark.mode = newTheme === 'auto' ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : newTheme;
+    utils.dark.method.toggle.start();
+
+    const messages = {
+      light: `切换到浅色模式`,
+      dark: `切换到深色模式`,
+      auto: `切换到跟随系统配色`,
+    }
+    hud?.toast?.(messages[newTheme])
+  }
+
+  (() => {
+    // Apply user's preferred theme, if any.
+    const theme = window.localStorage.getItem('Stellar.theme')
+    if (theme !== null) {
+      applyTheme(theme)
+    } else {
+      utils.dark.mode = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    utils.dark.method.toggle.start();
+  })()
+</script>
+
+
+<!-- optional -->
+
+
+
+<script defer>
+  window.addEventListener('DOMContentLoaded', (event) => {
+    ctx.services = Object.assign({}, JSON.parse(`{"mdrender":{"js":"/js/services/mdrender.js"},"siteinfo":{"js":"/js/services/siteinfo.js","api":null},"ghinfo":{"js":"/js/services/ghinfo.js"},"rating":{"js":"/js/services/rating.js","api":"https://star-vote.xaox.cc/api/rating"},"vote":{"js":"/js/services/vote.js","api":"https://star-vote.xaox.cc/api/vote"},"sites":{"js":"/js/services/sites.js"},"friends":{"js":"/js/services/friends.js"},"friends_and_posts":{"js":"/js/services/friends_and_posts.js"},"timeline":{"js":"/js/services/timeline.js"},"fcircle":{"js":"/js/services/fcircle.js"},"weibo":{"js":"/js/services/weibo.js"},"memos":{"js":"/js/services/memos.js"},"voice":{"js":"/js/plugins/voice.js"},"video":{"js":"/js/plugins/video.js"},"download-file":{"js":"/js/plugins/download-file.js"},"twikoo":{"js":"/js/services/twikoo_latest_comment.js"},"waline":{"js":"/js/services/waline_latest_comment.js"},"artalk":{"js":"/js/services/artalk_latest_comment.js"},"giscus":{"js":"/js/services/giscus_latest_comment.js"},"contributors":{"edit_this_page":{"_posts/":null,"wiki/stellar/":"https://github.com/xaoxuu/hexo-theme-stellar-docs/blob/main/"},"js":"/js/services/contributors.js"}}`));
+    for (let id of Object.keys(ctx.services)) {
+      const js = ctx.services[id].js;
+      if (id == 'siteinfo') {
+        ctx.cardlinks = document.querySelectorAll('a.link-card[cardlink]');
+        if (ctx.cardlinks?.length > 0) {
+          utils.js(js, { defer: true }).then(function () {
+            setCardLink(ctx.cardlinks);
+          });
+        }
+      } else if (id == 'voice') {
+        ctx.voiceAudios = document.querySelectorAll('.voice>audio');
+        if (ctx.voiceAudios?.length > 0) {
+          utils.js(js, { defer: true }).then(function () {
+            createVoiceDom(ctx.voiceAudios);
+          });
+        }
+      } else if (id == 'video') {
+        ctx.videos = document.querySelectorAll('.video>video');
+        if (ctx.videos?.length > 0) {
+          utils.js(js, { defer: true }).then(function () {
+            videoEvents(ctx.videos);
+          });
+        }
+      } else if (id == 'download-file') {
+        ctx.files = document.querySelectorAll('.file');
+        if (ctx.files?.length > 0) {
+          utils.js(js, { defer: true }).then(function () {
+            downloadFileEvent(ctx.files);
+          });
+        }
+      } else {
+        const els = document.getElementsByClassName(`ds-${id}`);
+        if (els?.length > 0) {
+          utils.jq(() => {
+            if (id == 'timeline' || 'memos' || 'marked') {
+              utils.js(deps.marked).then(function () {
+                utils.js(js, { defer: true });
+              });
+            } else {
+              utils.js(js, { defer: true });
+            }
+          });
+        }
+      }
+    }
+
+    // chat iphone time
+    let phoneTimes = document.querySelectorAll('.chat .status-bar .time');
+
+    if (phoneTimes.length > 0) {
+      NowTime();
+      var date = new Date();
+      var sec = date.getSeconds();
+      var firstAdjustInterval = setInterval(firstAdjustTime, 1000 * (60 - sec));
+    }
+
+    function firstAdjustTime() {
+      NowTime();
+      clearInterval(firstAdjustInterval);
+      setInterval(NowTime, 1000 * 60);
+    }
+
+    function NowTime() {
+      for (let i = 0; i < phoneTimes.length; ++i) {
+        var timeSpan = phoneTimes[i];
+        var date = new Date();
+        var hour = date.getHours();
+        var min = date.getMinutes();
+        timeSpan.innerHTML = check(hour) + ":" + check(min);
+      }
+    };
+
+    function check(val) {
+      if (val < 10) {
+        return ("0" + val);
+      }
+      return (val);
+    }
+
+    // chat quote
+    const chat_quote_obverser = new IntersectionObserver((entries, observer) => {
+      entries.filter((entry) => { return entry.isIntersecting }).sort((a, b) => a.intersectionRect.y !== b.intersectionRect.y ? a.intersectionRect.y - b.intersectionRect.y : a.intersectionRect.x - b.intersectionRect.x).forEach((entry, index) => {
+          observer.unobserve(entry.target);
+          setTimeout(() => {
+            entry.target.classList.add('quote-blink');
+            setTimeout(() => {
+              entry.target.classList.remove('quote-blink');
+            }, 1000);
+          }, Math.max(100, 16) * (index + 1));
+        });
+    });
+
+    var chatQuotes = document.querySelectorAll(".chat .talk .quote");
+    chatQuotes.forEach((quote) => {
+      quote.addEventListener('click', function () {
+        var chatCellDom = document.getElementById("quote-" + quote.getAttribute("quotedCellTag"));
+        if (chatCellDom) {
+          var chatDiv = chatCellDom.parentElement;
+          var mid = chatDiv.clientHeight / 2;
+          var offsetTop = chatCellDom.offsetTop;
+          if (offsetTop > mid - chatCellDom.clientHeight / 2) {
+            chatDiv.scrollTo({
+              top: chatCellDom.offsetTop - mid + chatCellDom.clientHeight / 2,
+              behavior: "smooth"
+            });
+          } else {
+            chatDiv.scrollTo({
+              top: 0,
+              behavior: "smooth"
+            });
+          }
+          chat_quote_obverser.observe(chatCellDom);
+        }
+      });
+    });
+  });
+</script>
+
+<script>
+  window.addEventListener('DOMContentLoaded', (event) => {
+    ctx.search = {
+      path: `/search.json`,
+    }
+    utils.js('/js/search/local-search.js', { defer: true });
+  });
+</script><script>
+  window.FPConfig = {
+    delay: 0,
+    ignoreKeywords: [],
+    maxRPS: 5,
+    hoverDelay: 25
+  };
+</script>
+<script defer src="https://gcore.jsdelivr.net/npm/flying-pages@2/flying-pages.min.js"></script><script>
+  ctx.fancybox = {
+    selector: `.timenode p>img`,
+    css: `https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css`,
+    js: `https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.umd.js`
+  };
+  var selector = '[data-fancybox]:not(.error), .with-fancybox .atk-content img:not([atk-emoticon])';
+  if (ctx.fancybox.selector) {
+    selector += `, ${ctx.fancybox.selector}`
+  }
+  var needFancybox = document.querySelectorAll(selector).length !== 0;
+  if (!needFancybox) {
+    const memos = document.getElementsByClassName('ds-memos');
+    if (memos != undefined && memos.length > 0) {
+      needFancybox = true;
+    }
+    const fancybox = document.getElementsByClassName('with-fancybox');
+    if (fancybox != undefined && fancybox.length > 0) {
+      needFancybox = true;
+    }
+  }
+  if (needFancybox) {
+    utils.css(ctx.fancybox.css);
+    utils.js(ctx.fancybox.js, { defer: true }).then(function () {
+      Fancybox.bind(selector, {
+        hideScrollbar: false,
+        Thumbs: {
+          autoStart: false,
+        },
+        caption: (fancybox, slide) => {
+          return slide.triggerEl.alt || slide.triggerEl.dataset.caption || null
+        }
+      });
+    })
+  }
+</script>
+<script>
+  window.addEventListener('DOMContentLoaded', (event) => {
+    const swiper_api = document.getElementById('swiper-api');
+    if (swiper_api != undefined) {
+      utils.css(`https://unpkg.com/swiper@10.3/swiper-bundle.min.css`);
+      utils.js(`https://unpkg.com/swiper@10.3/swiper-bundle.min.js`, { defer: true }).then(function () {
+        const effect = swiper_api.getAttribute('effect') || '';
+        var swiper = new Swiper('.swiper#swiper-api', {
+          slidesPerView: 'auto',
+          spaceBetween: 8,
+          centeredSlides: true,
+          effect: effect,
+          rewind: true,
+          pagination: {
+            el: '.swiper-pagination',
+            clickable: true,
+          },
+          navigation: {
+            nextEl: '.swiper-button-next',
+            prevEl: '.swiper-button-prev',
+          },
+        });
+      })
+    }
+  });
+</script>
+<script defer type="text/javascript" src="https://unpkg.com/mermaid@11.12.3/dist/mermaid.min.js"></script>
+<script>
+  window.addEventListener('DOMContentLoaded', (event) => {
+    var mermaid_config = {
+      startOnLoad: true,
+      theme:
+        "auto" == "auto" &&
+          window.matchMedia("(prefers-color-scheme: dark)").matches
+          ? "dark"
+          : "default",
+      logLevel: 3,
+      themeVariables: {
+        darkMode: true
+      },
+      flowchart: {
+        useMaxWidth: false,
+        htmlLabels: true,
+        curve: "linear"
+      },
+      gantt: {
+        axisFormat: "%Y/%m/%d"
+      },
+      sequence: {
+        actorMargin: 50
+      }
+    }
+    mermaid.initialize(mermaid_config);
+  });
+</script><script>
+  document.addEventListener('DOMContentLoaded', function () {
+    window.codeElements = document.querySelectorAll('.code');
+    if (window.codeElements.length > 0) {
+      ctx.copycode = {
+        default_text: `Copy`,
+        success_text: `Copied`,
+        toast: `复制成功`,
+      };
+      utils.js('/js/plugins/copycode.js');
+    }
+  });
+</script>
+
+
+<!-- inject -->
+
+
+</div><!-- hexo injector body_end start --><script defer src="/js/engineering.js?v=20261127-1"></script><!-- hexo injector body_end end --></body></html>
