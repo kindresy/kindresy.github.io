@@ -1,0 +1,1069 @@
+
+<!DOCTYPE html><html lang="zh-CN">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="hexo-theme" content="https://github.com/xaoxuu/hexo-theme-stellar/tree/1.33.1" theme-name="Stellar" theme-version="1.33.1">
+  
+  
+  <meta name="generator" content="Hexo 8.1.1">
+  <meta http-equiv='x-dns-prefetch-control' content='on' />
+  
+  <meta name="renderer" content="webkit">
+  <meta name="force-rendering" content="webkit">
+  <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
+  <meta name="HandheldFriendly" content="True" >
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000">
+  <meta name="theme-color" content="#f9fafb">
+  <title>SylicBoot 板级移植：从主机 Mock 到真实 HAL - 庐山东林的晚钟</title>
+
+  
+    <meta name="description" content="代码边界核心只编译 src&#x2F;*.c 和 include&#x2F;，依赖标准整数、布尔和长度类型。所有运行时状态均由调用者或当前调用栈持有，没有可写全局状态、堆分配、线程、文件系统或串口打印。不同实例不得共用同一块暂存区和同一个非重入外设。不要把 mock&#x2F;、升级写入服务或 Python 测试桥加入量产启动路径。    层 职责 主要落点    启动编排 消费请求、时钟、介质顺序、双镜像、失败出口、检查点">
+<meta property="og:type" content="article">
+<meta property="og:title" content="SylicBoot 板级移植：从主机 Mock 到真实 HAL">
+<meta property="og:url" content="https://www.coffepattern.top/2026/12/16/sylicboot-board-porting/">
+<meta property="og:site_name" content="庐山东林的晚钟">
+<meta property="og:description" content="代码边界核心只编译 src&#x2F;*.c 和 include&#x2F;，依赖标准整数、布尔和长度类型。所有运行时状态均由调用者或当前调用栈持有，没有可写全局状态、堆分配、线程、文件系统或串口打印。不同实例不得共用同一块暂存区和同一个非重入外设。不要把 mock&#x2F;、升级写入服务或 Python 测试桥加入量产启动路径。    层 职责 主要落点    启动编排 消费请求、时钟、介质顺序、双镜像、失败出口、检查点">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-16T02:58:00.000Z">
+<meta property="article:modified_time" content="2026-12-16T03:24:17.458Z">
+<meta property="article:author" content="Luyuan">
+<meta property="article:tag" content="bootrom">
+<meta property="article:tag" content="sylicboot">
+<meta property="article:tag" content="tutorial">
+<meta name="twitter:card" content="summary">
+  
+  
+  
+  <meta name="keywords" content="tutorial,bootrom,sylicboot">
+
+  <!-- feed -->
+  
+
+  <link rel="stylesheet" href="/css/main.css?v=1.33.1">
+
+
+  
+    <link rel="shortcut icon" href="/images/evening-bell.svg">
+  
+
+  
+
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Luyuan","sameAs":[]},"dateCreated":"2026-12-16T10:58:00+08:00","dateModified":"2026-12-16T11:24:17+08:00","datePublished":"2026-12-16T10:58:00+08:00","description":"","headline":"SylicBoot 板级移植：从主机 Mock 到真实 HAL","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.coffepattern.top/2026/12/16/sylicboot-board-porting/"},"publisher":{"@type":"Organization","name":"Luyuan","sameAs":[]},"url":"https://www.coffepattern.top/2026/12/16/sylicboot-board-porting/","keywords":"tutorial, bootrom, sylicboot","image":[]}</script>
+  
+<!-- hexo injector head_end start --><link rel="stylesheet" href="/css/engineering.css?v=20261127-2"><!-- hexo injector head_end end --></head>
+<body>
+
+<div class="l_body content" id="start" layout="post" type="tech" ><aside class="l_left"><div class="sidebg"></div><div class="leftbar-container">
+
+
+<header class="header"><div class="logo-wrap"><a class="avatar" href="/about/"><div class="bg" style="opacity:0;background-image:url(https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/avatar/round/rainbow64@3x.webp);"></div><img no-lazy class="avatar" src="/images/water_lihu.png" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></a><a class="title" href="/"><div class="main">庐山东林的晚钟</div><div class="sub cap">协议、驱动与调试现场</div></a></div></header>
+
+<div class="nav-area">
+
+<nav class="menu dis-select"></nav>
+</div>
+<div class="widgets">
+<div class="search-wrapper" id="search-wrapper"><form class="search-form"><a class="search-button" onclick="document.getElementById(&quot;search-input&quot;).focus();"><svg t="1705074644177" viewBox="0 0 1025 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1560" width="200" height="200"><path d="M1008.839137 935.96571L792.364903 719.491476a56.783488 56.783488 0 0 0-80.152866 0 358.53545 358.53545 0 1 1 100.857314-335.166073 362.840335 362.840335 0 0 1-3.689902 170.145468 51.248635 51.248635 0 1 0 99.217358 26.444296 462.057693 462.057693 0 1 0-158.255785 242.303546l185.930047 185.725053a51.248635 51.248635 0 0 0 72.568068 0 51.248635 51.248635 0 0 0 0-72.978056z" p-id="1561"></path><path d="M616.479587 615.969233a50.428657 50.428657 0 0 0-61.498362-5.534852 174.655348 174.655348 0 0 1-177.525271 3.484907 49.403684 49.403684 0 0 0-58.833433 6.76482l-3.074918 2.869923a49.403684 49.403684 0 0 0 8.609771 78.10292 277.767601 277.767601 0 0 0 286.992355-5.739847 49.403684 49.403684 0 0 0 8.404776-76.667958z" p-id="1562"></path></svg></a><input type="text" class="search-input" id="search-input" placeholder="站内搜索"></form><div id="search-result"></div><div class="search-no-result">没有找到内容！</div></div>
+
+
+<widget class="widget-wrapper engineering-related">
+  <div class="widget-header"><span class="name">处理器架构 · 阅读顺序</span></div>
+  <ol>
+    
+      <li><a href="/2026/11/30/riscv-architecture-interrupt-basics/">从一个串口字符认识 RISC-V：谁在跑程序，谁来接中断？</a></li>
+    
+      <li><a href="/2026/11/30/riscv-aia-interrupt-path/">跟一笔 RISC-V 外部中断：从 APLIC 的输入到 hart 的 IMSIC</a></li>
+    
+      <li><a href="/2026/11/30/arm-gic-interrupt-walkthrough/">UART 收到一个字节后，Arm GIC 怎样通知 CPU？</a></li>
+    
+      <li><a href="/2026/11/30/arm-gic-vs-riscv-aia/">同一笔中断，Arm GIC 和 RISC-V AIA 各自怎么送？</a></li>
+    
+      <li><a href="/2026/11/30/zephyr-riscv-uart-interrupt-stack/">Zephyr 已经收到了 A，为什么按回车才回复？</a></li>
+    
+      <li><a href="/2026/11/30/linux-riscv-aplic-imsic-uart-interrupt/">串口收到一个 A，Linux 怎么知道？</a></li>
+    
+      <li><a href="/2026/11/30/cache-admission-sram-observation/">关掉 L1D 和 L2 后，CPU 到底从哪里读到数据？</a></li>
+    
+      <li><a href="/2026/12/16/sylicboot-integration-tests/">启动链测试设计</a></li>
+    
+      <li><a href="/2026/12/16/sylicboot-download/">第 7 章　主机下载与故障恢复</a></li>
+    
+      <li><a href="/2026/12/16/sylicboot-macro/">启动宏解释器</a></li>
+    
+      <li><a href="/2026/12/16/sylicboot-crypto/">主机真实密码算法集成测试</a></li>
+    
+      <li><a href="/2026/12/16/sylicboot-ab-recovery/">A/B 启动、升级与断电恢复</a></li>
+    
+      <li><a href="/2026/12/16/sylicboot-flash-negotiation/">SPI NOR 发现与读协议协商</a></li>
+    
+      <li><a href="/2026/12/16/sylicboot-flash-sfdp/">SPI NOR 器件发现与 SFDP 解析</a></li>
+    
+      <li><a href="/2026/12/16/sylicboot-user-guide/">SylicBoot 使用手册</a></li>
+    
+      <li><a href="/2026/12/16/sylicboot-features/">SylicBoot 特性分析与实现</a></li>
+    
+      <li><a href="/2026/12/16/sylicboot-architecture/">SylicBoot 软件架构</a></li>
+    
+      <li><a href="/2026/12/16/sylicboot-design/">SylicBoot BootROM 设计方案</a></li>
+    
+      <li><a href="/2026/12/16/sylicboot-board-porting/" aria-current="page">SylicBoot 板级移植：从主机 Mock 到真实 HAL</a></li>
+    
+      <li><a href="/2026/12/16/sylicboot-guide/">SylicBoot 文档导航：从第一轮启动回放开始</a></li>
+    
+  </ol>
+</widget>
+
+<widget class="widget-wrapper engineering-utilities"><a href="/categories/">所有专题</a><a href="/archives/">归档</a><a href="/tags/">标签</a></widget>
+</div>
+
+</div></aside><div class="l_main" id="main">
+
+
+
+
+
+<nav class="engineering-nav" aria-label="主导航">
+  
+    <a href="/">首页</a>
+  
+    <a href="/categories/">技术专题</a>
+  
+    <a href="/engineering/">工程记录</a>
+  
+    <a href="/categories/life-record/">生活</a>
+  
+    <a href="/about/">关于</a>
+  
+  <button type="button" data-site-search aria-label="打开站内搜索" title="搜索文章">
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+  </button>
+</nav>
+
+
+<div class="article banner top">
+  <div class="content">
+    <div class="top bread-nav footnote"><div class="left"><div class="flex-row" id="breadcrumb"><a class="cap breadcrumb" href="/">主页</a>
+<span class="sep"></span><a class="cap breadcrumb" href="/">文章</a><span class="sep"></span><a class="cap breadcrumb-link" href="/categories/embedded-tech/">嵌入式开发</a> <span class="sep"></span> <a class="cap breadcrumb-link" href="/categories/embedded-tech/processor-architecture/">处理器架构</a></div>
+<div class="engineering-dates">
+  <span>发布于 2026-12-16</span>
+  
+</div>
+</div></div>
+    
+    <div class="bottom only-title">
+      
+      <div class="text-area">
+        <h1 class="text title"><span>SylicBoot 板级移植：从主机 Mock 到真实 HAL</span></h1>
+        
+      </div>
+    </div>
+    
+  </div>
+  </div>
+
+  <div class="engineering-reading-tools">
+    <span>教程</span>
+    <button type="button" data-reading-width aria-pressed="false">宽屏阅读</button>
+  </div>
+
+<article class="md-text content"><h2 id="代码边界"><a href="#代码边界" class="headerlink" title="代码边界"></a>代码边界</h2><p>核心只编译 <code>src/*.c</code> 和 <code>include/</code>，依赖标准整数、布尔和长度类型。所有运行时状态均由调用者或当前调用栈持有，没有可写全局状态、堆分配、线程、文件系统或串口打印。不同实例不得共用同一块暂存区和同一个非重入外设。不要把 <code>mock/</code>、升级写入服务或 Python 测试桥加入量产启动路径。</p>
+<table>
+<thead>
+<tr>
+<th>层</th>
+<th>职责</th>
+<th>主要落点</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>启动编排</td>
+<td>消费请求、时钟、介质顺序、双镜像、失败出口、检查点</td>
+<td>src&#x2F;br_boot.c</td>
+</tr>
+<tr>
+<td>镜像</td>
+<td>线格式、半开区间、头与载荷认证顺序、等待内存</td>
+<td>src&#x2F;br_image.c</td>
+</tr>
+<tr>
+<td>外设时序</td>
+<td>复位顺序、SD 等待、卡时钟、速率能力</td>
+<td>src&#x2F;br_ctrl.c</td>
+</tr>
+<tr>
+<td>SPI NOR</td>
+<td>识别器件、解析 SFDP、制定传输计划、同槽恢复</td>
+<td>src&#x2F;br_sfdp.c、br_flash.c、br_image.c</td>
+</tr>
+<tr>
+<td>可变行为</td>
+<td>受限指令、阶段补丁、下载协议、A&#x2F;B 记录</td>
+<td>src&#x2F;br_macro.c、br_download.c、br_ab.c</td>
+</tr>
+<tr>
+<td>平台</td>
+<td>真实寄存器、超时基准、介质、密码引擎、缓存和分支</td>
+<td>include&#x2F;br_boot.h 中的 br_hal</td>
+</tr>
+</tbody></table>
+<h2 id="最小调用形态"><a href="#最小调用形态" class="headerlink" title="最小调用形态"></a>最小调用形态</h2><figure class="highlight c"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br></pre></td><td class="code"><pre><span class="line"><span class="meta">#<span class="keyword">include</span> <span class="string">&quot;br_boot.h&quot;</span></span></span><br><span class="line"></span><br><span class="line"><span class="comment">/* 大对象放在链接脚本指定的专有 SRAM 区。这里只展示 C 接入关系。 */</span></span><br><span class="line"><span class="type">static</span> br_workspace work;</span><br><span class="line"><span class="type">static</span> br_report report;</span><br><span class="line"><span class="type">static</span> <span class="type">uint8_t</span> staging[BOARD_STAGING_BYTES];</span><br><span class="line"></span><br><span class="line">br_status <span class="title function_">board_boot</span><span class="params">(<span class="type">const</span> br_hal *board)</span> &#123;</span><br><span class="line">    work.stage = staging;</span><br><span class="line">    work.size = <span class="keyword">sizeof</span> staging;</span><br><span class="line">    <span class="keyword">return</span> br_boot(board, &amp;work, &amp;report);</span><br><span class="line">&#125;</span><br></pre></td></tr></table></figure>
+
+<p>板级启动文件要先建立栈、初始化数据段、清除需要清零的区域，再调用上述入口。br_boot 返回 BR_ERR_INVALID 表明调用契约错误，可能尚未安装 halt，调用者仍需进入安全停机路径。有效 HAL 上，成功 handoff 在真板不应返回。失败时 halt 应进入平台定义的终止路径。测试允许两者返回以检查结果。</p>
+<h2 id="按执行顺序移植"><a href="#按执行顺序移植" class="headerlink" title="按执行顺序移植"></a>按执行顺序移植</h2><ol>
+<li><strong>最小环境</strong>。实现 snapshot_and_clear，读取可信 OTP 策略、引脚、模式与镜像请求后一次性清除请求。不要清除持久的 SELECTED。上电冷复位后不要信任 CURRENT 字段。此时必须已有可用的参考计时源。timeout_us 表示单次操作预算，不能直接当整机启动 SLA。</li>
+<li><strong>时钟与补丁</strong>。pll 每次只做一次有界锁定尝试。超时时重试，仍超时才尝试时钟补丁并再判断一次。其他错误直接终止。safe_sources 默认全禁，只有实测过参考时钟的源才能加入。platform_ready 完成总线、MMU、缓存和片上内存准备。早期补丁若需要映射或外设，其依赖必须先由平台保证。各阶段的补丁字和读取位置由平台提供。</li>
+<li><strong>端口与会话</strong>。在 open 内调用 br_ctrl_init 或等价驱动，使用板级受控分区表提供容量、两个 BI 偏移和单镜像位置。失败的 open 自己撤销部分初始化。存储 read 成功即表示精确读满，短读必须报错。UART&#x2F;USB 使用 br_dl_config，传输长度上限也必须给出。close 收尾并使 DMA 静止。固定配置路径在兼容读头后由 switch_bus 应用通过 br_ctrl_validate 的参数。SPI 自动协商路径由 br_flash_ops 接管。参考时钟分支禁止未经确认的提速。</li>
+<li><strong>隔离与重试</strong>。save(false) 在端口前置补丁之前，save(true) 在端口后置补丁及 BI 选择之后。切槽只恢复内层快照，保留端口初始化。换源先关闭再恢复外层快照。每个层次只有一个快照，下一次保存可覆盖上一次。不可逆写入、OTP 编程、任意可执行地址、密钥区和自身工作区必须从镜像宏允许范围排除。无法恢复时返回错误，停止启动。</li>
+<li><strong>认证</strong>。check_hash 以状态码报告引擎故障，布尔输出只表示摘要相等性。authenticate 必须先校验证书或公钥的外部信任根，不能信任镜像自带的公钥。区分头和载荷两个签名域。版本下限来自受保护存储，核心仅读取、不自动抬高。更新下限必须与成功提交和恢复策略协调。密钥管理、加密参数和 IV 的认证绑定需另行定义。</li>
+<li><strong>内存及移交</strong>。头缓冲区、指令、report、栈、DMA、最终运行区与暂存区须互不破坏。HAL 不得在验证后修改受保护字节。预留头缓冲区是 4416 字节，暂存区需容纳整个有效载荷。外部 DDR 未就绪前先在可用内存中暂存。辅助核可由授权宏触发，wait_ram 必须等待真实就绪并设超时。handoff 在校验和解密都成功后搬运，按架构要求同步缓存和屏障，设置运行环境，最后跳转。真板不返回时暂存区的清理也由 handoff 负责。核心在可返回的出口及重试前清零工作区，不清除 HAL 私有缓冲区。</li>
+<li><strong>诊断</strong>。checkpoint 回调应同步拷贝事件，禁止保存指向环形缓冲区槽的长期指针。now_us 是可回绕的 32 位微秒时基。事件标记阶段入口，随后同阶段非 OK 事件才表示失败。br_event_at 按全局序号读取，早于最近 64 条的返回 NULL。日志不得输出密钥、明文或完整地址。多来源都失败时，后续空介质不会覆盖前面发生的非空错误。</li>
+</ol>
+<h2 id="参考控制器的可调点"><a href="#参考控制器的可调点" class="headerlink" title="参考控制器的可调点"></a>参考控制器的可调点</h2><p>br_ctrl_init 在 SD 首选时允许等待插卡，回退 SD 时只查询一次。卡状态和卡时钟探测同时受无符号时间差与轮询次数约束。每次 step 必须是有界操作，单个回调阻塞无法被外层循环抢占。冻结时钟的第二道限制不能取代真板看门狗。SPI、USB、UART 的门控与复位、存储卡系统域与发送域分离为动作枚举，芯片具体极性由 step 解释。SD 最大四线，eMMC 宽度仍要取器件与控制器的共同能力。控制器失步、介质真实读写和 DDR 训练需另做板上测试。</p>
+<h2 id="接入-SPI-NOR-自动协商"><a href="#接入-SPI-NOR-自动协商" class="headerlink" title="接入 SPI NOR 自动协商"></a>接入 SPI NOR 自动协商</h2><p>在 SPI 的 <code>open</code> 中将 <code>port-&gt;flash</code> 指向生命周期覆盖整个会话的 <a target="_blank" rel="noopener" href="https://github.com/kindresy/sylicboot/blob/8eef18c0693f3e2cbcf037367e0dd5c4348de061/include/br_flash.h">br_flash_ops</a>。旧驱动将该指针置空时仍使用 <code>switch_bus</code>，其他介质不应挂载此接口。核心入口仍要求 HAL 提供 <code>switch_bus</code>。可以参照 <a target="_blank" rel="noopener" href="https://github.com/kindresy/sylicboot/blob/8eef18c0693f3e2cbcf037367e0dd5c4348de061/mock/br_mock.c">mock_flash_enable</a> 和 <a href="/2026/12/16/sylicboot-flash-sfdp/">示例参数</a> 准备板级实现。</p>
+<ol>
+<li><strong>兼容读头</strong>。在 <code>open</code> 中将器件和控制器从热复位残留状态恢复为已验证的低速单线读法，时钟不超过 <code>compat_hz</code> 及硬件上限。用 <code>media.capacity</code> 给出从地址 0 起的可信启动窗口。它包括 BI、头部、两个槽和辅助数据。超出 16 MiB 需有四字节专用读命令。若器件仅支持四字节读，必须在读取 BI 前把单线 <code>13h</code> 配置应用到设备。禁止将地址截为低 24 位。</li>
+<li><strong>发现</strong>。所有回调使用 <code>probe.ctx</code>。实现 <code>read_id</code> 和可选的 <code>read_sfdp</code>，读满才返回成功。设备无 SFDP 时可在首次查询返回 <code>BR_ERR_EMPTY</code>。硬件读错和超时必须如实上报。用可信表或 <code>sfdp_max_hz</code> 给出经验证的高速上限。未知器件只开放基础读时，仍需由平台保证实际容量覆盖整个窗口。</li>
+<li><strong>协商</strong>。控制器和板级分别提供协议掩码、时钟上限，并声明地址能力、模式位、可用的 QE 方法和等待周期上限。<code>request</code> 只读出已授权的宏请求，频率以 Hz 计，协议集合必须包含 <code>BR_F111</code>。镜像不得借宏绕过 HAL 直接重配 Flash。具体验收向量见 <a href="/2026/12/16/sylicboot-flash-negotiation/">FLASH 单元测试</a>。</li>
+<li><strong>应用</strong>。<code>apply</code> 依据 <code>protocol</code> 分别配置命令、地址、数据阶段及模式位，实际分频结果必须不高于 <code>hz</code>。确认器件允许该频点与等待周期。按器件和板级策略解释 QER，按需检查 QE 的有效状态。未经授权禁止改写非易失配置。控制器或器件未就绪时不得把切换报告为成功。</li>
+<li><strong>恢复</strong>。<code>flash-&gt;restore</code> 要求停止 DMA、清除残留数据、恢复兼容读法，并保留已验证头和宏结果。即使 <code>apply</code> 中途失败也须能恢复。每个回调自行限时。恢复失败终止本轮启动。切槽还要由 <code>hal-&gt;restore(true)</code> 恢复读头时的地址模式，换源及交接前由 <code>close</code> 收尾。</li>
+<li><strong>验收</strong>。对照 <code>br_report.flash_device</code>、<code>flash_last</code>、<code>flash_attempts</code> 和 <code>flash_retries</code>，复核对应的总线波形。事件中的 <code>spi_hz</code> 是软件请求上限，实测频率取决于时钟树。计数仅覆盖载荷尝试，不包含 BI 前的单线准备。</li>
+</ol>
+<h2 id="参考线格式-BOR1"><a href="#参考线格式-BOR1" class="headerlink" title="参考线格式 BOR1"></a>参考线格式 BOR1</h2><p>SylicBoot 使用 BOR1。移植到其他平台时必须核对字段布局与密码策略，<strong>不保证与其他镜像格式二进制兼容</strong>。整数小端，偏移与长度按字节。解析器不直接把输入转换为 C 结构体。头部起始 8 字节只读一次，余下部分读入受限快照。</p>
+<table>
+<thead>
+<tr>
+<th>偏移</th>
+<th>长度</th>
+<th>意义</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>0</td>
+<td>4</td>
+<td>ASCII BOR1</td>
+</tr>
+<tr>
+<td>4</td>
+<td>4</td>
+<td>头总长度，含可选尾部，4 字节对齐</td>
+</tr>
+<tr>
+<td>8</td>
+<td>4</td>
+<td>低三位依次为加密、头摘要、载荷摘要，其余必须为零</td>
+</tr>
+<tr>
+<td>12</td>
+<td>4</td>
+<td>宏起点，固定为 104</td>
+</tr>
+<tr>
+<td>16、20</td>
+<td>各 4</td>
+<td>载荷相对当前槽的偏移、非零长度，密文须按 16 字节对齐</td>
+</tr>
+<tr>
+<td>24、28</td>
+<td>各 4</td>
+<td>模拟 32 位加载地址和入口，4 字节对齐，入口至少容纳一个完整指令字</td>
+</tr>
+<tr>
+<td>32、36</td>
+<td>各 4</td>
+<td>版本号和必须为零的保留字</td>
+</tr>
+<tr>
+<td>40</td>
+<td>64</td>
+<td>公钥材料。真实算法测试采用 P-256 的 X 和 Y</td>
+</tr>
+<tr>
+<td>104</td>
+<td>4 至 4096</td>
+<td>至少一个 END，宏长度由总长减去固定区及可选尾部得到</td>
+</tr>
+<tr>
+<td>随后</td>
+<td>按存在条件排列</td>
+<td>头摘要 32、载荷摘要 32、头签名 64、载荷签名 64。两项签名只由设备安全策略决定</td>
+</tr>
+</tbody></table>
+<p>头摘要覆盖固定区和宏区，载荷摘要覆盖介质中的实际载荷。头签名覆盖固定区、宏区及存在的摘要。载荷签名覆盖同一份已签头内容与实际载荷，两个签名使用独立域。具体测试编码见 <a href="/2026/12/16/sylicboot-crypto/">真实密码算法测试</a>。量产平台应结合自身信任策略决定是否允许任何非安全启动与明文执行。</p>
+<h2 id="上板前仍需验证"><a href="#上板前仍需验证" class="headerlink" title="上板前仍需验证"></a>上板前仍需验证</h2><ul>
+<li>CPU 复位向量、目标链接脚本、真实 ROM 限额、优化等级及最坏栈深度。</li>
+<li>控制器时序、真实器件启动分区位置与访问范围、串口线速、USB 枚举和异常重连。</li>
+<li>真实信任根、OTP 生命周期、反回滚计数更新及密钥隔离。普通 CRC 不具备身份认证能力。</li>
+<li>独立擦除区、存储器写缓存持久化、坏块处理，以及真实切电条件下重新上电选举。</li>
+<li>DDR 并行准备、缓存一致性、DMA 隔离、跳转指令和异常终止路径。Mock 中的模拟耗时不能作为启动性能数据。</li>
+</ul>
+<hr>
+<p><a target="_blank" rel="noopener" href="https://github.com/kindresy/sylicboot/blob/8eef18c0693f3e2cbcf037367e0dd5c4348de061/PORTING.md">原文与代码 · kindresy&#x2F;SylicBoot</a> · <a href="/2026/12/16/sylicboot-guide/">返回 SylicBoot 文档导航</a></p>
+</article>
+<div class="article-footer">
+    <section id="license">
+      <div class="header"><span>许可协议</span></div>
+      <div class="body"><p>本文采用 <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">署名-非商业性使用-相同方式共享 4.0 国际</a> 许可协议，转载请注明出处。</p>
+</div>
+    </section>
+    
+
+</div>
+
+<div class="related-wrap" id="read-next"><section class="body"><div class="item" id="prev"><div class="note">较新文章</div><a href="/2026/12/16/sylicboot-guide/">SylicBoot 文档导航：从第一轮启动回放开始</a></div><div class="item" id="next"><div class="note">较早文章</div><a href="/2026/12/16/sylicboot-design/">SylicBoot BootROM 设计方案</a></div></section></div>
+
+
+
+
+
+
+<footer class="page-footer footnote"><hr><div class="text"><p>本站由 <a href="/">Luyuan</a> 使用 <a target="_blank" rel="noopener" href="https://github.com/xaoxuu/hexo-theme-stellar/tree/1.33.1">Stellar 1.33.1</a> 主题创建。<br>本博客所有文章除特别声明外，均采用 <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> 许可协议，转载请注明出处。</p>
+</div></footer>
+<div class="main-mask" onclick="sidebar.dismiss()"></div></div><aside class="l_right">
+<div class="widgets">
+
+<widget class="widget-wrapper toc" id="data-toc" collapse="auto"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%BB%A3%E7%A0%81%E8%BE%B9%E7%95%8C"><span class="toc-text">代码边界</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%9C%80%E5%B0%8F%E8%B0%83%E7%94%A8%E5%BD%A2%E6%80%81"><span class="toc-text">最小调用形态</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8C%89%E6%89%A7%E8%A1%8C%E9%A1%BA%E5%BA%8F%E7%A7%BB%E6%A4%8D"><span class="toc-text">按执行顺序移植</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E6%8E%A7%E5%88%B6%E5%99%A8%E7%9A%84%E5%8F%AF%E8%B0%83%E7%82%B9"><span class="toc-text">参考控制器的可调点</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E6%8E%A5%E5%85%A5-SPI-NOR-%E8%87%AA%E5%8A%A8%E5%8D%8F%E5%95%86"><span class="toc-text">接入 SPI NOR 自动协商</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%8F%82%E8%80%83%E7%BA%BF%E6%A0%BC%E5%BC%8F-BOR1"><span class="toc-text">参考线格式 BOR1</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E4%B8%8A%E6%9D%BF%E5%89%8D%E4%BB%8D%E9%9C%80%E9%AA%8C%E8%AF%81"><span class="toc-text">上板前仍需验证</span></a></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
+</div></aside><div class='float-panel'>
+  <button type='button' style='display:none' class='laptop-only rightbar-toggle mobile' onclick='sidebar.rightbar()'>
+    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
+  </button>
+  <button type='button' style='display:none' class='mobile-only leftbar-toggle mobile' onclick='sidebar.leftbar()'>
+    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 11c0-3.771 0-5.657 1.172-6.828C4.343 3 6.229 3 10 3h4c3.771 0 5.657 0 6.828 1.172C22 5.343 22 7.229 22 11v2c0 3.771 0 5.657-1.172 6.828C19.657 21 17.771 21 14 21h-4c-3.771 0-5.657 0-6.828-1.172C2 18.657 2 16.771 2 13z"/><path id="sep" stroke-linecap="round" d="M5.5 10h6m-5 4h4m4.5 7V3"/></g></svg>
+  </button>
+</div>
+</div><div class="scripts">
+
+
+<script type="text/javascript">
+  window.canonical = {"originalHost":null,"officialHosts":["localhost"],"encoded":""};
+  const ctx = {
+    date_suffix: {
+      just: `刚刚`,
+      min: `分钟前`,
+      hour: `小时前`,
+      day: `天前`,
+    },
+    root : `/`,
+    tag_plugins: {
+      chat: Object.assign({"api":"https://siteinfo.listentothewind.cn/api/v1"}),
+    }
+  };
+
+  // required plugins (only load if needs)
+  if (`local_search`) {
+    ctx.search = {};
+    ctx.search.service = `local_search`;
+    if (ctx.search.service == 'local_search') {
+      let service_obj = Object.assign({}, `{"field":"all","path":"/search.json","content":true,"skip_search":null,"sort":"-date"}`);
+      ctx.search[ctx.search.service] = service_obj;
+    }
+  }
+  const def = {
+    avatar: `https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/avatar/round/3442075.svg`,
+    cover: `https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/cover/76b86c0226ffd.svg`,
+    loading: `https://api.iconify.design/eos-icons:three-dots-loading.svg?color=%231cd0fd`,
+  };
+  const deps = {
+    jquery: `/js/vendor/jquery-3.7.1.min.js`,
+    marked: `https://gcore.jsdelivr.net/npm/marked@13.0/lib/marked.umd.min.js`,
+    lazyload: `/%5Bobject%20Object%5D`
+  }
+  
+
+</script>
+
+<script type="text/javascript">
+  
+  function RunItem() {
+    this.list = []; // 存放回调函数
+    this.start = () => {
+      for (var i = 0; i < this.list.length; i++) {
+        this.list[i].run();
+      }
+    };
+    this.push = (fn, name, setRequestAnimationFrame = true) => {
+      let myfn = fn
+      if (setRequestAnimationFrame) {
+        myfn = () => {
+          utils.requestAnimationFrame(fn)
+        }
+      }
+      var f = new Item(myfn, name);
+      this.list.push(f);
+    };
+    this.remove = (name) => {
+      for (let index = 0; index < this.list.length; index++) {
+        const e = this.list[index];
+        if (e.name == name) {
+          this.list.splice(index, 1);
+        }
+      }
+    }
+    // 构造一个可以run的对象
+    function Item(fn, name) {
+      // 函数名称
+      this.name = name || fn.name;
+      // run方法
+      this.run = () => {
+        try {
+          fn()
+        } catch (error) {
+          console.log(error);
+        }
+      };
+    }
+  }
+
+  const utils = {
+    // 懒加载 css https://github.com/filamentgroup/loadCSS
+    css: (href, before, media, attributes) => {
+      var doc = window.document;
+      var ss = doc.createElement("link");
+      var ref;
+      if (before) {
+        ref = before;
+      } else {
+        var refs = (doc.body || doc.getElementsByTagName("head")[0]).childNodes;
+        ref = refs[refs.length - 1];
+      }
+      var sheets = doc.styleSheets;
+      if (attributes) {
+        for (var attributeName in attributes) {
+          if (attributes.hasOwnProperty(attributeName)) {
+            ss.setAttribute(attributeName, attributes[attributeName]);
+          }
+        }
+      }
+      ss.rel = "stylesheet";
+      ss.href = href;
+      ss.media = "only x";
+      function ready(cb) {
+        if (doc.body) {
+          return cb();
+        }
+        setTimeout(function () {
+          ready(cb);
+        });
+      }
+      ready(function () {
+        ref.parentNode.insertBefore(ss, before ? ref : ref.nextSibling);
+      });
+      var onloadcssdefined = function (cb) {
+        var resolvedHref = ss.href;
+        var i = sheets.length;
+        while (i--) {
+          if (sheets[i].href === resolvedHref) {
+            return cb();
+          }
+        }
+        setTimeout(function () {
+          onloadcssdefined(cb);
+        });
+      };
+      function loadCB() {
+        if (ss.addEventListener) {
+          ss.removeEventListener("load", loadCB);
+        }
+        ss.media = media || "all";
+      }
+      if (ss.addEventListener) {
+        ss.addEventListener("load", loadCB);
+      }
+      ss.onloadcssdefined = onloadcssdefined;
+      onloadcssdefined(loadCB);
+      return ss;
+    },
+
+    js: (src, opt) => new Promise((resolve, reject) => {
+      var script = document.createElement('script');
+      if (src.startsWith('/')) {
+        src = ctx.root + src.substring(1);
+      }
+      script.src = src;
+      if (opt) {
+        for (let key of Object.keys(opt)) {
+          script[key] = opt[key]
+        }
+      } else {
+        // 默认异步，如果需要同步，第二个参数传入 {} 即可
+        script.async = true
+      }
+      script.onerror = reject
+      script.onload = script.onreadystatechange = function () {
+        const loadState = this.readyState
+        if (loadState && loadState !== 'loaded' && loadState !== 'complete') return
+        script.onload = script.onreadystatechange = null
+        resolve()
+      }
+      document.head.appendChild(script)
+    }),
+
+    jq: (fn) => {
+      if (typeof jQuery === 'undefined') {
+        utils.js(deps.jquery).then(fn)
+      } else {
+        fn()
+      }
+    },
+
+    onLoading: (el) => {
+      if (el) {
+        $(el).append('<div class="loading-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="2em" height="2em" preserveAspectRatio="xMidYMid meet" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path stroke-dasharray="60" stroke-dashoffset="60" stroke-opacity=".3" d="M12 3C16.9706 3 21 7.02944 21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3Z"><animate fill="freeze" attributeName="stroke-dashoffset" dur="1.3s" values="60;0"/></path><path stroke-dasharray="15" stroke-dashoffset="15" d="M12 3C16.9706 3 21 7.02944 21 12"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.3s" values="15;0"/><animateTransform attributeName="transform" dur="1.5s" repeatCount="indefinite" type="rotate" values="0 12 12;360 12 12"/></path></g></svg></div>');
+      }
+    },
+    onLoadSuccess: (el) => {
+      if (el) {
+        $(el).find('.loading-wrap').remove();
+      }
+    },
+    onLoadFailure: (el) => {
+      if (el) {
+        $(el).find('.loading-wrap svg').remove();
+        $(el).find('.loading-wrap').append('<svg xmlns="http://www.w3.org/2000/svg" width="2em" height="2em" preserveAspectRatio="xMidYMid meet" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path stroke-dasharray="60" stroke-dashoffset="60" d="M12 3L21 20H3L12 3Z"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.5s" values="60;0"/></path><path stroke-dasharray="6" stroke-dashoffset="6" d="M12 10V14"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.6s" dur="0.2s" values="6;0"/></path></g><circle cx="12" cy="17" r="1" fill="currentColor" fill-opacity="0"><animate fill="freeze" attributeName="fill-opacity" begin="0.8s" dur="0.4s" values="0;1"/></circle></svg>');
+        $(el).find('.loading-wrap').addClass('error');
+      }
+    },
+    request: (el, url, callback, onFailure) => {
+      const maxRetry = 3;
+      let retryCount = 0;
+
+      return new Promise((resolve, reject) => {
+        const load = () => {
+          utils.onLoading?.(el);
+
+          let timedOut = false;
+          const timeout = setTimeout(() => {
+            timedOut = true;
+            console.warn('[request] 超时:', url);
+
+            if (++retryCount >= maxRetry) {
+              utils.onLoadFailure?.(el);
+              onFailure?.();
+              reject('请求超时');
+            } else {
+              setTimeout(load, 1000);
+            }
+          }, 5000);
+
+          fetch(url).then(resp => {
+            if (timedOut) return;
+            clearTimeout(timeout);
+
+            if (!resp.ok) throw new Error('响应失败');
+            return resp;
+          }).then(data => {
+            if (timedOut) return;
+            utils.onLoadSuccess?.(el);
+            callback(data);
+            resolve(data);
+          }).catch(err => {
+            clearTimeout(timeout);
+            console.warn('[request] 错误:', err);
+
+            if (++retryCount >= maxRetry) {
+              utils.onLoadFailure?.(el);
+              onFailure?.();
+              reject(err);
+            } else {
+              setTimeout(load, 1000);
+            }
+          });
+        };
+
+        load();
+      });
+    },
+    requestWithoutLoading: (url, options = {}, maxRetry = 2, timeout = 5000) => {
+      return new Promise((resolve, reject) => {
+        let retryCount = 0;
+
+        const tryRequest = () => {
+          let timedOut = false;
+          const timer = setTimeout(() => {
+            timedOut = true;
+            if (++retryCount > maxRetry) reject('timeout');
+            else tryRequest();
+          }, timeout);
+
+          fetch(url, options)
+            .then(resp => {
+              clearTimeout(timer);
+              if (!resp.ok) throw new Error('bad response');
+              resolve(resp);
+            })
+            .catch(err => {
+              clearTimeout(timer);
+              if (++retryCount > maxRetry) reject(err);
+              else setTimeout(tryRequest, 500);
+            });
+        };
+
+        tryRequest();
+      });
+    },
+    /********************** requestAnimationFrame ********************************/
+    // 1、requestAnimationFrame 会把每一帧中的所有 DOM 操作集中起来，在一次重绘或回流中就完成，并且重绘或回流的时间间隔紧紧跟随浏览器的刷新频率，一般来说，这个频率为每秒60帧。
+    // 2、在隐藏或不可见的元素中，requestAnimationFrame 将不会进行重绘或回流，这当然就意味着更少的的 cpu，gpu 和内存使用量。
+    requestAnimationFrame: (fn) => {
+      if (!window.requestAnimationFrame) {
+        window.requestAnimationFrame = window.requestAnimationFrame || window.mozRequestAnimationFrame || window.webkitRequestAnimationFrame;
+      }
+      window.requestAnimationFrame(fn)
+    },
+    dark: {},
+  };
+
+  // utils.dark.mode 当前模式 dark or light
+  // utils.dark.toggle() 暗黑模式触发器
+  // utils.dark.push(callBack[,"callBackName"]) 传入触发器回调函数
+  utils.dark.method = {
+    toggle: new RunItem(),
+  };
+  utils.dark = Object.assign(utils.dark, {
+    push: utils.dark.method.toggle.push,
+  });
+</script>
+<script>
+  const sidebar = {
+    leftbar: () => {
+      if (l_body) {
+        l_body.toggleAttribute('leftbar');
+        l_body.removeAttribute('rightbar');
+      }
+    },
+    rightbar: () => {
+      if (l_body) {
+        l_body.toggleAttribute('rightbar');
+        l_body.removeAttribute('leftbar');
+      }
+    },
+    dismiss: () => {
+      if (l_body) {
+        l_body.removeAttribute('leftbar');
+        l_body.removeAttribute('rightbar');
+      }
+    },
+    toggleTOC: () => {
+      document.querySelector('#data-toc').classList.toggle('collapse');
+    }
+  }
+</script>
+<script type="text/javascript">
+  (() => {
+    const tagSwitchers = document.querySelectorAll('.tag-subtree.parent-tag > a > .tag-switcher-wrapper')
+    for (const tagSwitcher of tagSwitchers) {
+      tagSwitcher.addEventListener('click', (e) => {
+        const parent = e.target.closest('.tag-subtree.parent-tag')
+        parent.classList.toggle('expanded')
+        e.preventDefault()
+      })
+    }
+
+    // Get active tag from query string, then activate it.
+    const urlParams = new URLSearchParams(window.location.search)
+    const activeTag = urlParams.get('tag')
+    if (activeTag) {
+      let tag = document.querySelector(`.tag-subtree[data-tag="${activeTag}"]`)
+      if (tag) {
+        tag.querySelector('a').classList.add('active')
+        
+        while (tag) {
+          tag.classList.add('expanded')
+          tag = tag.parentElement.closest('.tag-subtree.parent-tag')
+        }
+      }
+    }
+  })()
+</script>
+
+<script async src="https://gcore.jsdelivr.net/npm/vanilla-lazyload@19.1/dist/lazyload.min.js"></script>
+<script>
+  // https://www.npmjs.com/package/vanilla-lazyload
+  // Set the options globally
+  // to make LazyLoad self-initialize
+  window.lazyLoadOptions = {
+    elements_selector: ".lazy",
+    callback_loaded: (el) => {
+      el.classList.add('loaded');
+      const wrapper = el.closest('.lazy-box');
+      const icon = wrapper?.querySelector('.lazy-icon');
+      if (icon) icon.remove();
+    }
+  };
+  // Listen to the initialization event
+  // and get the instance of LazyLoad
+  window.addEventListener(
+    "LazyLoad::Initialized",
+    function (event) {
+      window.lazyLoadInstance = event.detail.instance;
+    },
+    false
+  );
+  document.addEventListener('DOMContentLoaded', function () {
+    window.lazyLoadInstance?.update();
+  });
+
+  window.wrapLazyloadImages = (container) => {
+    if (typeof container === 'string') {
+      container = document.querySelector(container);
+    }
+    if (!container) return;
+    
+    const images = container.querySelectorAll('img');
+    images.forEach((img) => {
+      if (img.classList.contains('lazy')) return;
+
+      const src = img.getAttribute('src');
+      if (!src) return;
+
+      const wrapper = document.createElement('div');
+      wrapper.className = 'lazy-box';
+
+      const newImg = img.cloneNode();
+      newImg.removeAttribute('src');
+      newImg.setAttribute('data-src', src);
+      newImg.classList.add('lazy');
+
+      const icon = document.createElement('div');
+      icon.className = 'lazy-icon';
+      if (def.loading) {
+        icon.style.backgroundImage = `url("${def.loading}")`;
+      }
+
+      wrapper.appendChild(newImg);
+      wrapper.appendChild(icon);
+
+      img.replaceWith(wrapper);
+    });
+
+    // 通知 LazyLoad 更新
+    if (window.lazyLoadInstance?.update) {
+      window.lazyLoadInstance.update();
+    }
+  }
+  
+</script>
+
+<!-- required -->
+<script src="/js/main.js?v=1.33.1" defer></script>
+
+<script type="text/javascript">
+  const applyTheme = (theme) => {
+    if (theme === 'auto') {
+      document.documentElement.removeAttribute('data-theme')
+    } else {
+      document.documentElement.setAttribute('data-theme', theme)
+    }
+
+    // applyThemeToGiscus(theme)
+  }
+
+  // FIXME: 这会导致无法使用 preferred_color_scheme 以外的主题
+  const applyThemeToGiscus = (theme) => {
+    // theme = theme === 'auto' ? 'preferred_color_scheme' : theme
+    const cmt = document.getElementById('giscus')
+    if (cmt) {
+      // This works before giscus load.
+      cmt.setAttribute('data-theme', theme)
+    }
+
+    const iframe = document.querySelector('#comments > section.giscus > iframe')
+    if (iframe) {
+      // This works after giscus loaded.
+      const src = iframe.src
+      const newSrc = src.replace(/theme=[\w]+/, `theme=${theme}`)
+      iframe.src = newSrc
+    }
+  }
+
+  const switchTheme = () => {
+    // light -> dark -> auto -> light -> ...
+    const currentTheme = document.documentElement.getAttribute('data-theme')
+    let newTheme;
+    switch (currentTheme) {
+      case 'light':
+        newTheme = 'dark'
+        break
+      case 'dark':
+        newTheme = 'auto'
+        break
+      default:
+        newTheme = 'light'
+    }
+    applyTheme(newTheme)
+    window.localStorage.setItem('Stellar.theme', newTheme)
+    utils.dark.mode = newTheme === 'auto' ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : newTheme;
+    utils.dark.method.toggle.start();
+
+    const messages = {
+      light: `切换到浅色模式`,
+      dark: `切换到深色模式`,
+      auto: `切换到跟随系统配色`,
+    }
+    hud?.toast?.(messages[newTheme])
+  }
+
+  (() => {
+    // Apply user's preferred theme, if any.
+    const theme = window.localStorage.getItem('Stellar.theme')
+    if (theme !== null) {
+      applyTheme(theme)
+    } else {
+      utils.dark.mode = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    utils.dark.method.toggle.start();
+  })()
+</script>
+
+
+<!-- optional -->
+
+
+
+<script defer>
+  window.addEventListener('DOMContentLoaded', (event) => {
+    ctx.services = Object.assign({}, JSON.parse(`{"mdrender":{"js":"/js/services/mdrender.js"},"siteinfo":{"js":"/js/services/siteinfo.js","api":null},"ghinfo":{"js":"/js/services/ghinfo.js"},"rating":{"js":"/js/services/rating.js","api":"https://star-vote.xaox.cc/api/rating"},"vote":{"js":"/js/services/vote.js","api":"https://star-vote.xaox.cc/api/vote"},"sites":{"js":"/js/services/sites.js"},"friends":{"js":"/js/services/friends.js"},"friends_and_posts":{"js":"/js/services/friends_and_posts.js"},"timeline":{"js":"/js/services/timeline.js"},"fcircle":{"js":"/js/services/fcircle.js"},"weibo":{"js":"/js/services/weibo.js"},"memos":{"js":"/js/services/memos.js"},"voice":{"js":"/js/plugins/voice.js"},"video":{"js":"/js/plugins/video.js"},"download-file":{"js":"/js/plugins/download-file.js"},"twikoo":{"js":"/js/services/twikoo_latest_comment.js"},"waline":{"js":"/js/services/waline_latest_comment.js"},"artalk":{"js":"/js/services/artalk_latest_comment.js"},"giscus":{"js":"/js/services/giscus_latest_comment.js"},"contributors":{"edit_this_page":{"_posts/":null,"wiki/stellar/":"https://github.com/xaoxuu/hexo-theme-stellar-docs/blob/main/"},"js":"/js/services/contributors.js"}}`));
+    for (let id of Object.keys(ctx.services)) {
+      const js = ctx.services[id].js;
+      if (id == 'siteinfo') {
+        ctx.cardlinks = document.querySelectorAll('a.link-card[cardlink]');
+        if (ctx.cardlinks?.length > 0) {
+          utils.js(js, { defer: true }).then(function () {
+            setCardLink(ctx.cardlinks);
+          });
+        }
+      } else if (id == 'voice') {
+        ctx.voiceAudios = document.querySelectorAll('.voice>audio');
+        if (ctx.voiceAudios?.length > 0) {
+          utils.js(js, { defer: true }).then(function () {
+            createVoiceDom(ctx.voiceAudios);
+          });
+        }
+      } else if (id == 'video') {
+        ctx.videos = document.querySelectorAll('.video>video');
+        if (ctx.videos?.length > 0) {
+          utils.js(js, { defer: true }).then(function () {
+            videoEvents(ctx.videos);
+          });
+        }
+      } else if (id == 'download-file') {
+        ctx.files = document.querySelectorAll('.file');
+        if (ctx.files?.length > 0) {
+          utils.js(js, { defer: true }).then(function () {
+            downloadFileEvent(ctx.files);
+          });
+        }
+      } else {
+        const els = document.getElementsByClassName(`ds-${id}`);
+        if (els?.length > 0) {
+          utils.jq(() => {
+            if (id == 'timeline' || 'memos' || 'marked') {
+              utils.js(deps.marked).then(function () {
+                utils.js(js, { defer: true });
+              });
+            } else {
+              utils.js(js, { defer: true });
+            }
+          });
+        }
+      }
+    }
+
+    // chat iphone time
+    let phoneTimes = document.querySelectorAll('.chat .status-bar .time');
+
+    if (phoneTimes.length > 0) {
+      NowTime();
+      var date = new Date();
+      var sec = date.getSeconds();
+      var firstAdjustInterval = setInterval(firstAdjustTime, 1000 * (60 - sec));
+    }
+
+    function firstAdjustTime() {
+      NowTime();
+      clearInterval(firstAdjustInterval);
+      setInterval(NowTime, 1000 * 60);
+    }
+
+    function NowTime() {
+      for (let i = 0; i < phoneTimes.length; ++i) {
+        var timeSpan = phoneTimes[i];
+        var date = new Date();
+        var hour = date.getHours();
+        var min = date.getMinutes();
+        timeSpan.innerHTML = check(hour) + ":" + check(min);
+      }
+    };
+
+    function check(val) {
+      if (val < 10) {
+        return ("0" + val);
+      }
+      return (val);
+    }
+
+    // chat quote
+    const chat_quote_obverser = new IntersectionObserver((entries, observer) => {
+      entries.filter((entry) => { return entry.isIntersecting }).sort((a, b) => a.intersectionRect.y !== b.intersectionRect.y ? a.intersectionRect.y - b.intersectionRect.y : a.intersectionRect.x - b.intersectionRect.x).forEach((entry, index) => {
+          observer.unobserve(entry.target);
+          setTimeout(() => {
+            entry.target.classList.add('quote-blink');
+            setTimeout(() => {
+              entry.target.classList.remove('quote-blink');
+            }, 1000);
+          }, Math.max(100, 16) * (index + 1));
+        });
+    });
+
+    var chatQuotes = document.querySelectorAll(".chat .talk .quote");
+    chatQuotes.forEach((quote) => {
+      quote.addEventListener('click', function () {
+        var chatCellDom = document.getElementById("quote-" + quote.getAttribute("quotedCellTag"));
+        if (chatCellDom) {
+          var chatDiv = chatCellDom.parentElement;
+          var mid = chatDiv.clientHeight / 2;
+          var offsetTop = chatCellDom.offsetTop;
+          if (offsetTop > mid - chatCellDom.clientHeight / 2) {
+            chatDiv.scrollTo({
+              top: chatCellDom.offsetTop - mid + chatCellDom.clientHeight / 2,
+              behavior: "smooth"
+            });
+          } else {
+            chatDiv.scrollTo({
+              top: 0,
+              behavior: "smooth"
+            });
+          }
+          chat_quote_obverser.observe(chatCellDom);
+        }
+      });
+    });
+  });
+</script>
+
+<script>
+  window.addEventListener('DOMContentLoaded', (event) => {
+    ctx.search = {
+      path: `/search.json`,
+    }
+    utils.js('/js/search/local-search.js', { defer: true });
+  });
+</script><script>
+  window.FPConfig = {
+    delay: 0,
+    ignoreKeywords: [],
+    maxRPS: 5,
+    hoverDelay: 25
+  };
+</script>
+<script defer src="https://gcore.jsdelivr.net/npm/flying-pages@2/flying-pages.min.js"></script><script>
+  ctx.fancybox = {
+    selector: `.timenode p>img`,
+    css: `https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css`,
+    js: `https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.umd.js`
+  };
+  var selector = '[data-fancybox]:not(.error), .with-fancybox .atk-content img:not([atk-emoticon])';
+  if (ctx.fancybox.selector) {
+    selector += `, ${ctx.fancybox.selector}`
+  }
+  var needFancybox = document.querySelectorAll(selector).length !== 0;
+  if (!needFancybox) {
+    const memos = document.getElementsByClassName('ds-memos');
+    if (memos != undefined && memos.length > 0) {
+      needFancybox = true;
+    }
+    const fancybox = document.getElementsByClassName('with-fancybox');
+    if (fancybox != undefined && fancybox.length > 0) {
+      needFancybox = true;
+    }
+  }
+  if (needFancybox) {
+    utils.css(ctx.fancybox.css);
+    utils.js(ctx.fancybox.js, { defer: true }).then(function () {
+      Fancybox.bind(selector, {
+        hideScrollbar: false,
+        Thumbs: {
+          autoStart: false,
+        },
+        caption: (fancybox, slide) => {
+          return slide.triggerEl.alt || slide.triggerEl.dataset.caption || null
+        }
+      });
+    })
+  }
+</script>
+<script>
+  window.addEventListener('DOMContentLoaded', (event) => {
+    const swiper_api = document.getElementById('swiper-api');
+    if (swiper_api != undefined) {
+      utils.css(`https://unpkg.com/swiper@10.3/swiper-bundle.min.css`);
+      utils.js(`https://unpkg.com/swiper@10.3/swiper-bundle.min.js`, { defer: true }).then(function () {
+        const effect = swiper_api.getAttribute('effect') || '';
+        var swiper = new Swiper('.swiper#swiper-api', {
+          slidesPerView: 'auto',
+          spaceBetween: 8,
+          centeredSlides: true,
+          effect: effect,
+          rewind: true,
+          pagination: {
+            el: '.swiper-pagination',
+            clickable: true,
+          },
+          navigation: {
+            nextEl: '.swiper-button-next',
+            prevEl: '.swiper-button-prev',
+          },
+        });
+      })
+    }
+  });
+</script>
+<script defer type="text/javascript" src="https://unpkg.com/mermaid@11.12.3/dist/mermaid.min.js"></script>
+<script>
+  window.addEventListener('DOMContentLoaded', (event) => {
+    var mermaid_config = {
+      startOnLoad: true,
+      theme:
+        "auto" == "auto" &&
+          window.matchMedia("(prefers-color-scheme: dark)").matches
+          ? "dark"
+          : "default",
+      logLevel: 3,
+      themeVariables: {
+        darkMode: true
+      },
+      flowchart: {
+        useMaxWidth: false,
+        htmlLabels: true,
+        curve: "linear"
+      },
+      gantt: {
+        axisFormat: "%Y/%m/%d"
+      },
+      sequence: {
+        actorMargin: 50
+      }
+    }
+    mermaid.initialize(mermaid_config);
+  });
+</script><script>
+  document.addEventListener('DOMContentLoaded', function () {
+    window.codeElements = document.querySelectorAll('.code');
+    if (window.codeElements.length > 0) {
+      ctx.copycode = {
+        default_text: `Copy`,
+        success_text: `Copied`,
+        toast: `复制成功`,
+      };
+      utils.js('/js/plugins/copycode.js');
+    }
+  });
+</script>
+
+
+<!-- inject -->
+
+
+</div><!-- hexo injector body_end start --><script defer src="/js/engineering.js?v=20261127-1"></script><!-- hexo injector body_end end --></body></html>

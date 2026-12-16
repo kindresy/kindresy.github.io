@@ -66,7 +66,7 @@
 
 <widget class="widget-wrapper engineering-related">
   <div class="widget-header"><span class="name">最近发布</span></div>
-  <ul><li><a href="/2026/12/12/mcu-spi-management-development-brief/">内部 AI 开发提示词 · MCU 模拟端与 SPI 管理适配</a></li><li><a href="/2026/12/12/imx93-dual-binding-management-stack/">i.MX93—cur-proj 双端 MCTP/PLDM 软件架构与实现说明</a></li><li><a href="/2026/12/12/mcu-spi-management-milestones/">MCU 模拟端与 SPI 管理适配 · 开发里程碑</a></li><li><a href="/2026/12/12/accelerator-card-management-wiring/">cur-proj 算力卡与服务器 BMC 的带外管理硬件设计</a></li><li><a href="/2026/12/12/pre-silicon-management-testcases/">cur-proj 硅前系统验证需求与用例 · MCTP / PLDM</a></li><li><a href="/2026/12/01/hevc-output-buffer-return/">H.265 解码器为什么对同一帧连打两条归还告警？</a></li></ul>
+  <ul><li><a href="/2026/12/16/sylicboot-guide/">SylicBoot 文档导航：从第一轮启动回放开始</a></li><li><a href="/2026/12/16/sylicboot-board-porting/">SylicBoot 板级移植：从主机 Mock 到真实 HAL</a></li><li><a href="/2026/12/16/sylicboot-design/">SylicBoot BootROM 设计方案</a></li><li><a href="/2026/12/16/sylicboot-architecture/">SylicBoot 软件架构</a></li><li><a href="/2026/12/16/sylicboot-features/">SylicBoot 特性分析与实现</a></li><li><a href="/2026/12/16/sylicboot-user-guide/">SylicBoot 使用手册</a></li></ul>
 </widget>
 <widget class="widget-wrapper engineering-utilities"><a href="/engineering/">工程记录</a><a href="/archives/">归档</a><a href="/tags/">标签</a></widget>
 </div>
@@ -99,6 +99,35 @@
   <section class="list-intro"><span class="eyebrow">标签</span><h1>tutorial</h1><p>在这里继续寻找相关的文章与实践记录。</p></section>
 
 <div class="post-list post engineering-post-list">
+  
+    <a class="post-card post" href="/2026/12/16/sylicboot-guide/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">教程</span><span>处理器架构</span></div>
+  <h2 class="post-title">SylicBoot 文档导航：从第一轮启动回放开始</h2>
+  <p class="engineering-excerpt">第一次看 BootROM，最容易把读失败、镜像损坏和验签失败当成一回事。SylicBoot 的启动回放可以把这三条路径放在一起看。想直接动手，可以先跑一遍使用手册里的主机测试。要移植到板上，再沿软件架构读到 HAL。
+SylicBoot …</p>
+  <div class="entry-meta"><span>2026-12-16</span></div>
+</article>
+</a>
+  
+    <a class="post-card post" href="/2026/12/16/sylicboot-board-porting/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">教程</span><span>处理器架构</span></div>
+  <h2 class="post-title">SylicBoot 板级移植：从主机 Mock 到真实 HAL</h2>
+  <p class="engineering-excerpt">代码边界核心只编译 src/*.c 和 include/，依赖标准整数、布尔和长度类型。所有运行时状态均由调用者或当前调用栈持有，没有可写全局状态、堆分配、线程、文件系统或串口打印。不同实例不得共用同一块暂存区和同一个非重入外设。不要把 …</p>
+  <div class="entry-meta"><span>2026-12-16</span></div>
+</article>
+</a>
+  
+    <a class="post-card post" href="/2026/12/16/sylicboot-user-guide/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">教程</span><span>处理器架构</span></div>
+  <h2 class="post-title">SylicBoot 使用手册</h2>
+  <p class="engineering-excerpt">SylicBoot 在本机执行 C11 启动核心。虚拟控制器、存储介质和 RAM 由 Mock 提供，程序不会读写本机的物理启动盘。第一次使用建议先跑基础回归，再对比两条启动轨迹，弄清楚何时可以切换备用镜像、何时必须停机。
+1. 从克隆到…</p>
+  <div class="entry-meta"><span>2026-12-16</span></div>
+</article>
+</a>
   
     <a class="post-card post" href="/2026/12/12/accelerator-card-management-wiring/">
 <article class="md-text engineering-entry">
@@ -160,33 +189,6 @@
   <div class="entry-kicker"><span class="article-type">教程</span><span>处理器架构</span></div>
   <h2 class="post-title">UART 收到一个字节后，Arm GIC 怎样通知 CPU？</h2>
   <p class="engineering-excerpt">从一个电平触发的串口中断读懂 GICv3 的 INTID、路由、应答与结束，再看 PCIe MSI 怎样经 ITS 送到处理器。</p>
-  <div class="entry-meta"><span>2026-11-30</span></div>
-</article>
-</a>
-  
-    <a class="post-card post" href="/2026/11/30/arm-gic-vs-riscv-aia/">
-<article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">教程</span><span>处理器架构</span></div>
-  <h2 class="post-title">同一笔中断，Arm GIC 和 RISC-V AIA 各自怎么送？</h2>
-  <p class="engineering-excerpt">把 UART 的一根线和网卡的一笔 MSI 放到两种架构里，沿编号、路由、领取和收尾逐项对照，再看多队列与虚拟机带来的取舍。</p>
-  <div class="entry-meta"><span>2026-11-30</span></div>
-</article>
-</a>
-  
-    <a class="post-card post" href="/2026/11/30/riscv-aia-interrupt-path/">
-<article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">教程</span><span>处理器架构</span></div>
-  <h2 class="post-title">跟一笔 RISC-V 外部中断：从 APLIC 的输入到 hart 的 IMSIC</h2>
-  <p class="engineering-excerpt">沿一条串口中断和一条核间通知，分清 APLIC source、目标 hart、interrupt file 和 EIID，辨认中断可能停在哪一步。</p>
-  <div class="entry-meta"><span>2026-11-30</span></div>
-</article>
-</a>
-  
-    <a class="post-card post" href="/2026/11/30/riscv-architecture-interrupt-basics/">
-<article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">教程</span><span>处理器架构</span></div>
-  <h2 class="post-title">从一个串口字符认识 RISC-V：谁在跑程序，谁来接中断？</h2>
-  <p class="engineering-excerpt">从一条加法指令讲起，顺着 UART 收到的字符 A 走过处理器、特权级、中断控制器和串口驱动，再回到被打断的程序。</p>
   <div class="entry-meta"><span>2026-11-30</span></div>
 </article>
 </a>

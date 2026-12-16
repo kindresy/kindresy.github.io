@@ -66,7 +66,7 @@
 
 <widget class="widget-wrapper engineering-related">
   <div class="widget-header"><span class="name">最近发布</span></div>
-  <ul><li><a href="/2026/12/12/mcu-spi-management-development-brief/">内部 AI 开发提示词 · MCU 模拟端与 SPI 管理适配</a></li><li><a href="/2026/12/12/imx93-dual-binding-management-stack/">i.MX93—cur-proj 双端 MCTP/PLDM 软件架构与实现说明</a></li><li><a href="/2026/12/12/mcu-spi-management-milestones/">MCU 模拟端与 SPI 管理适配 · 开发里程碑</a></li><li><a href="/2026/12/12/accelerator-card-management-wiring/">cur-proj 算力卡与服务器 BMC 的带外管理硬件设计</a></li><li><a href="/2026/12/12/pre-silicon-management-testcases/">cur-proj 硅前系统验证需求与用例 · MCTP / PLDM</a></li><li><a href="/2026/12/01/hevc-output-buffer-return/">H.265 解码器为什么对同一帧连打两条归还告警？</a></li></ul>
+  <ul><li><a href="/2026/12/16/sylicboot-guide/">SylicBoot 文档导航：从第一轮启动回放开始</a></li><li><a href="/2026/12/16/sylicboot-board-porting/">SylicBoot 板级移植：从主机 Mock 到真实 HAL</a></li><li><a href="/2026/12/16/sylicboot-design/">SylicBoot BootROM 设计方案</a></li><li><a href="/2026/12/16/sylicboot-architecture/">SylicBoot 软件架构</a></li><li><a href="/2026/12/16/sylicboot-features/">SylicBoot 特性分析与实现</a></li><li><a href="/2026/12/16/sylicboot-user-guide/">SylicBoot 使用手册</a></li></ul>
 </widget>
 <widget class="widget-wrapper engineering-utilities"><a href="/engineering/">工程记录</a><a href="/archives/">归档</a><a href="/tags/">标签</a></widget>
 </div>
@@ -100,6 +100,78 @@
 
 <div class="post-list post engineering-post-list">
   
+    <a class="post-card post" href="/2026/12/01/usb-unplug-download-progress/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">源码分析</span><span>USB</span></div>
+  <h2 class="post-title">USB 线拔了，镜像下载的进度为什么还在涨？</h2>
+  <p class="engineering-excerpt">顺着下载工具里的一行 OK 往回查，看分块计数、固定长度的应答和 USB 接收队列怎样凑出一次假成功。</p>
+  <div class="entry-meta"><span>2026-12-01</span></div>
+</article>
+</a>
+  
+    <a class="post-card post" href="/2026/12/01/decodehub-spi-waveform-to-event/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">源码分析</span><span>测试仪器与协议分析</span></div>
+  <h2 class="post-title">逻辑分析仪凭什么把这八个沿读成 0x5A？</h2>
+  <p class="engineering-excerpt">用一份公开的 SPI 波形，手算八个采样沿，再沿 DecodeHub 源码追到屏幕和 CSV 上的第一个字节。</p>
+  <div class="entry-meta"><span>2026-12-01</span></div>
+</article>
+</a>
+  
+    <a class="post-card post" href="/2026/11/30/linux-riscv-aplic-imsic-uart-interrupt/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">源码分析</span><span>处理器架构</span></div>
+  <h2 class="post-title">串口收到一个 A，Linux 怎么知道？</h2>
+  <p class="engineering-excerpt">给 QEMU 的串口发一个 A，沿 APLIC 和 IMSIC 看通知怎样到达 CPU，再回到 8250 驱动，看它从哪儿读出了字母。</p>
+  <div class="entry-meta"><span>2026-11-30</span></div>
+</article>
+</a>
+  
+    <a class="post-card post" href="/2026/11/30/zephyr-riscv-uart-interrupt-stack/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">源码分析</span><span>处理器架构</span></div>
+  <h2 class="post-title">Zephyr 已经收到了 A，为什么按回车才回复？</h2>
+  <p class="engineering-excerpt">给虚拟板发一个 A，为什么按下回车才看到回复？先看串口把字节存到了哪里，再沿 Zephyr 的源码找出处理这两个字符的函数。</p>
+  <div class="entry-meta"><span>2026-11-30</span></div>
+</article>
+</a>
+  
+    <a class="post-card post" href="/2026/11/30/usb-tx-pending-lifetime/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">源码分析</span><span>USB</span></div>
+  <h2 class="post-title">USB 发送已经完成，谁来回收最后一个请求？</h2>
+  <p class="engineering-excerpt">一次 Linux USB 驱动整理里，URB 回调、工作队列与文件关闭分别走到哪里，才算一笔发送真正结束。</p>
+  <div class="entry-meta"><span>2026-11-30</span></div>
+</article>
+</a>
+  
+    <a class="post-card post" href="/2026/11/27/mctp-pldm-linux-kernel-and-libraries/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">源码分析</span><span>MCTP 与 PLDM</span></div>
+  <h2 class="post-title">从一笔 GetTID 读懂 AF_MCTP、libmctp 与 libpldm</h2>
+  <p class="engineering-excerpt">从实板返回的六个字节出发，对照 Host 内核、裸机端点和两代请求工具，追一笔 PLDM 消息如何穿过 I3C。</p>
+  <div class="entry-meta"><span>2026-11-27</span></div>
+</article>
+</a>
+  
+    <a class="post-card post" href="/2026/11/27/i3c-host-target-architecture-regression/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">源码分析</span><span>I3C</span></div>
+  <h2 class="post-title">从手工收发到双端回归：I3C Host 与 Target 的设计和实现</h2>
+  <p class="engineering-excerpt">回看一套 i3c-host 与裸机 Target 验证框架：从字符设备、所有权和 FIFO，到 IBI 握手、复位恢复与历次回归的证据边界。</p>
+  <div class="entry-meta"><span>2026-11-27</span></div>
+</article>
+</a>
+  
+    <a class="post-card post" href="/2026/11/27/mctp-pldm-porting-software-architecture/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">源码分析</span><span>MCTP 与 PLDM</span></div>
+  <h2 class="post-title">MCTP/PLDM 移植后的双端软件架构：验收设计基线</h2>
+  <p class="engineering-excerpt">对照 Host 源码、Target 独立交付包和已有联调记录，梳理双端移植动作、软件分层、收发调用链、缓冲区所有权和后续验收边界。</p>
+  <div class="entry-meta"><span>2026-11-27</span><span class="evidence-badge">架构基线 · 范围已说明</span></div>
+</article>
+</a>
+  
     <a class="post-card post" href="/2026/11/27/pcie-cadence-core-architecture/">
 <article class="md-text engineering-entry">
   <div class="entry-kicker"><span class="article-type">源码分析</span><span>PCIe</span></div>
@@ -118,50 +190,10 @@
 </article>
 </a>
   
-    <a class="post-card post" href="/2026/03/23/pcie/pcie_fw/">
-<article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">源码分析</span><span>PCIe</span></div>
-  <h2 class="post-title">PCIe Endpoint 固件初始化实例</h2>
-  <p class="engineering-excerpt">pcie fw程序demo项目头文件名已脱敏，下面的 Current Proj_mcu.h 是占位名称，编译时需使用实际工程头文件。
-1234567891011121314151617181920212223242526272829303…</p>
-  <div class="entry-meta"><span>2026-03-23</span></div>
-</article>
-</a>
-  
-    <a class="post-card post" href="/2026/03/17/dma/axidma/">
-<article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">源码分析</span><span>DMA</span></div>
-  <h2 class="post-title">axidma硬件介绍与软件实现</h2>
-  <p class="engineering-excerpt">通用特性核心时钟与通道配置​独立的核心、从接口和主接口时钟​Independent core, slave interface and master interface clocks最多支持 32 个通道​Up to 32 channel…</p>
-  <div class="entry-meta"><span>2026-03-17</span></div>
-</article>
-</a>
-  
-    <a class="post-card post" href="/2026/03/10/low-speed/i2c_controller_1/">
-<article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">源码分析</span><span>I2C</span></div>
-  <h2 class="post-title">DW APB I2C Controller 第二篇</h2>
-  <p class="engineering-excerpt">简介本文主要是针对新思的I2C控制器的学习的第二篇文章
-本文涉及:Uboot下I2C控制器驱动实现分析
-OPS12345678910111213141516171819202122static const struct dm_i2c_op…</p>
-  <div class="entry-meta"><span>2026-03-10</span></div>
-</article>
-</a>
-  
-    <a class="post-card post" href="/2026/03/06/pcie/pcie_ep_demo/">
-<article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">源码分析</span><span>PCIe</span></div>
-  <h2 class="post-title">PCIe 加速卡驱动：结构与工作流程</h2>
-  <p class="engineering-excerpt">这是一个 Linux 内核 PCIe 设备驱动程序，用于与 Edge SoC 硬件（如 AI 加速卡&amp;#x2F;边缘计算设备）进行通信。下面记录工程的组成和接口。
-项目概述这是一个 Linux 内核模块 (LKM) 驱动程序，版本为 x6…</p>
-  <div class="entry-meta"><span>2026-03-06</span></div>
-</article>
-</a>
-  
 </div>
 
   <div class='paginator-wrap dis-select'>
-  <a class="extend prev" rel="prev" href="/tags/code-analysis/"></a><a class="page-number" href="/tags/code-analysis/">1</a><span class="page-number current">2</span><span class="extend next" rel="next"></span>
+  <a class="extend prev" rel="prev" href="/tags/code-analysis/"></a><a class="page-number" href="/tags/code-analysis/">1</a><span class="page-number current">2</span><a class="page-number" href="/tags/code-analysis/page/3/">3</a><a class="extend next" rel="next" href="/tags/code-analysis/page/3/"></a>
   </div>
 
 

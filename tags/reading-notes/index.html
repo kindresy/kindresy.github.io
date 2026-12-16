@@ -66,7 +66,7 @@
 
 <widget class="widget-wrapper engineering-related">
   <div class="widget-header"><span class="name">最近发布</span></div>
-  <ul><li><a href="/2026/12/12/mcu-spi-management-development-brief/">内部 AI 开发提示词 · MCU 模拟端与 SPI 管理适配</a></li><li><a href="/2026/12/12/imx93-dual-binding-management-stack/">i.MX93—cur-proj 双端 MCTP/PLDM 软件架构与实现说明</a></li><li><a href="/2026/12/12/mcu-spi-management-milestones/">MCU 模拟端与 SPI 管理适配 · 开发里程碑</a></li><li><a href="/2026/12/12/accelerator-card-management-wiring/">cur-proj 算力卡与服务器 BMC 的带外管理硬件设计</a></li><li><a href="/2026/12/12/pre-silicon-management-testcases/">cur-proj 硅前系统验证需求与用例 · MCTP / PLDM</a></li><li><a href="/2026/12/01/hevc-output-buffer-return/">H.265 解码器为什么对同一帧连打两条归还告警？</a></li></ul>
+  <ul><li><a href="/2026/12/16/sylicboot-guide/">SylicBoot 文档导航：从第一轮启动回放开始</a></li><li><a href="/2026/12/16/sylicboot-board-porting/">SylicBoot 板级移植：从主机 Mock 到真实 HAL</a></li><li><a href="/2026/12/16/sylicboot-design/">SylicBoot BootROM 设计方案</a></li><li><a href="/2026/12/16/sylicboot-architecture/">SylicBoot 软件架构</a></li><li><a href="/2026/12/16/sylicboot-features/">SylicBoot 特性分析与实现</a></li><li><a href="/2026/12/16/sylicboot-user-guide/">SylicBoot 使用手册</a></li></ul>
 </widget>
 <widget class="widget-wrapper engineering-utilities"><a href="/engineering/">工程记录</a><a href="/archives/">归档</a><a href="/tags/">标签</a></widget>
 </div>
@@ -99,6 +99,45 @@
   <section class="list-intro"><span class="eyebrow">标签</span><h1>reading-notes</h1><p>在这里继续寻找相关的文章与实践记录。</p></section>
 
 <div class="post-list post engineering-post-list">
+  
+    <a class="post-card post" href="/2026/12/16/sylicboot-design/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">阅读笔记</span><span>处理器架构</span></div>
+  <h2 class="post-title">SylicBoot BootROM 设计方案</h2>
+  <p class="engineering-excerpt">
+SylicBoot　　系统软件设计规范
+
+复位后，BootROM 建立最小运行环境，选择启动来源，验证并加载镜像，再将控制权交给下一阶段软件。设计的核心是让每次启动都有确定的镜像选择、错误出口和可追踪的执行状态。
+章节导航
+
+
+章节
+设…</p>
+  <div class="entry-meta"><span>2026-12-16</span></div>
+</article>
+</a>
+  
+    <a class="post-card post" href="/2026/12/16/sylicboot-integration-tests/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">阅读笔记</span><span>处理器架构</span></div>
+  <h2 class="post-title">启动链测试设计</h2>
+  <p class="engineering-excerpt">每条 BOOT 用例由 tests&amp;#x2F;test_boot.c 独立初始化，默认安全启动开启。下表是测试设计，实际结果见运行报告。
+
+
+
+编号
+依据章节
+输入和故障
+通过判据
+
+
+
+BOOT-01
+3.1–3.6
+6 种启动来源，始…</p>
+  <div class="entry-meta"><span>2026-12-16</span></div>
+</article>
+</a>
   
     <a class="post-card post" href="/2026/12/12/mcu-spi-management-development-brief/">
 <article class="md-text engineering-entry">

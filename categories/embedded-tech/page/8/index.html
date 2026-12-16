@@ -66,7 +66,7 @@
 
 <widget class="widget-wrapper engineering-related">
   <div class="widget-header"><span class="name">最近发布</span></div>
-  <ul><li><a href="/2026/12/12/mcu-spi-management-development-brief/">内部 AI 开发提示词 · MCU 模拟端与 SPI 管理适配</a></li><li><a href="/2026/12/12/imx93-dual-binding-management-stack/">i.MX93—cur-proj 双端 MCTP/PLDM 软件架构与实现说明</a></li><li><a href="/2026/12/12/mcu-spi-management-milestones/">MCU 模拟端与 SPI 管理适配 · 开发里程碑</a></li><li><a href="/2026/12/12/accelerator-card-management-wiring/">cur-proj 算力卡与服务器 BMC 的带外管理硬件设计</a></li><li><a href="/2026/12/12/pre-silicon-management-testcases/">cur-proj 硅前系统验证需求与用例 · MCTP / PLDM</a></li><li><a href="/2026/12/01/hevc-output-buffer-return/">H.265 解码器为什么对同一帧连打两条归还告警？</a></li></ul>
+  <ul><li><a href="/2026/12/16/sylicboot-guide/">SylicBoot 文档导航：从第一轮启动回放开始</a></li><li><a href="/2026/12/16/sylicboot-board-porting/">SylicBoot 板级移植：从主机 Mock 到真实 HAL</a></li><li><a href="/2026/12/16/sylicboot-design/">SylicBoot BootROM 设计方案</a></li><li><a href="/2026/12/16/sylicboot-architecture/">SylicBoot 软件架构</a></li><li><a href="/2026/12/16/sylicboot-features/">SylicBoot 特性分析与实现</a></li><li><a href="/2026/12/16/sylicboot-user-guide/">SylicBoot 使用手册</a></li></ul>
 </widget>
 <widget class="widget-wrapper engineering-utilities"><a href="/engineering/">工程记录</a><a href="/archives/">归档</a><a href="/tags/">标签</a></widget>
 </div>
@@ -100,79 +100,100 @@
 
 <div class="post-list post engineering-post-list">
   
-    <a class="post-card post" href="/2026/03/17/dma/axidma/">
-<article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">源码分析</span><span>DMA</span></div>
-  <h2 class="post-title">axidma硬件介绍与软件实现</h2>
-  <p class="engineering-excerpt">通用特性核心时钟与通道配置​独立的核心、从接口和主接口时钟​Independent core, slave interface and master interface clocks最多支持 32 个通道​Up to 32 channel…</p>
-  <div class="entry-meta"><span>2026-03-17</span></div>
-</article>
-</a>
-  
-    <a class="post-card post" href="/2026/03/10/low-speed/i2c_controller_1/">
-<article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">源码分析</span><span>I2C</span></div>
-  <h2 class="post-title">DW APB I2C Controller 第二篇</h2>
-  <p class="engineering-excerpt">简介本文主要是针对新思的I2C控制器的学习的第二篇文章
-本文涉及:Uboot下I2C控制器驱动实现分析
-OPS12345678910111213141516171819202122static const struct dm_i2c_op…</p>
-  <div class="entry-meta"><span>2026-03-10</span></div>
-</article>
-</a>
-  
-    <a class="post-card post" href="/2026/03/06/pcie/pcie_ep_demo/">
-<article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">源码分析</span><span>PCIe</span></div>
-  <h2 class="post-title">PCIe 加速卡驱动：结构与工作流程</h2>
-  <p class="engineering-excerpt">这是一个 Linux 内核 PCIe 设备驱动程序，用于与 Edge SoC 硬件（如 AI 加速卡&amp;#x2F;边缘计算设备）进行通信。下面记录工程的组成和接口。
-项目概述这是一个 Linux 内核模块 (LKM) 驱动程序，版本为 x6…</p>
-  <div class="entry-meta"><span>2026-03-06</span></div>
-</article>
-</a>
-  
-    <a class="post-card post" href="/2026/03/06/low-speed/i2c_controller/">
-<article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">教程</span><span>I2C</span></div>
-  <h2 class="post-title">DW APB I2C Controller</h2>
-  <p class="engineering-excerpt">简介本文主要是针对新思的I2C控制器的学习，翻译。
-本文涉及：chapter1，2，3。主要包括协议部分，操作模式以及编程方式，特性介绍，Timing参数以及计算方式，clocks&amp;amp;resets，DMA接口，控制器主要信号介绍。
-…</p>
-  <div class="entry-meta"><span>2026-03-06</span></div>
-</article>
-</a>
-  
-    <a class="post-card post" href="/2026/03/04/low-speed/i2c/">
-<article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">教程</span><span>I2C</span></div>
-  <h2 class="post-title">i2c_introduction</h2>
-  <p class="engineering-excerpt">参考文档官方标准文档NXP（原飞利浦半导体）官方规范​I2C-bus specification and user manualUM10204 Rev. 7.0 — 这是最权威的官方技术手册
-NXP I2C 资源中心​I2C-bus官方主…</p>
-  <div class="entry-meta"><span>2026-03-04</span></div>
-</article>
-</a>
-  
-    <a class="post-card post" href="/2026/03/03/pcie/pcie_introduction/">
+    <a class="post-card post" href="/2026/11/27/pcie-ltr-obff/">
 <article class="md-text engineering-entry">
   <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
-  <h2 class="post-title">PCIe 入门：拓扑、角色与三层协议</h2>
-  <p class="engineering-excerpt">从 PCI 的软件模型出发，理解 RC、Root Port、Endpoint、Switch，以及 Link、Lane 和三层协议。</p>
-  <div class="entry-meta"><span>2026-03-03</span></div>
+  <h2 class="post-title">LTR 与 OBFF：设备和平台怎样协商省电时机</h2>
+  <p class="engineering-excerpt">解释可容忍延迟和集中访问提示，理解整条路径上的支持条件与策略边界。</p>
+  <div class="entry-meta"><span>2026-11-27</span></div>
 </article>
 </a>
   
-    <a class="post-card post" href="/2026/03/02/mmc/sd_introduction/">
+    <a class="post-card post" href="/2026/11/27/pcie-power-aspm-pme/">
 <article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">教程</span><span>SD</span></div>
-  <h2 class="post-title">sd_introduction</h2>
-  <p class="engineering-excerpt">写在前面学习SD&amp;#x2F;SDIO&amp;#x2F;EMMC的第一步，首先是搞清楚他们之间的区别，摸清不同的技术路线之间的差异  SDIO 设备(WIFI, BT, GPS等)，SDCard和eMMc都挂在SDHCI控制器下, 三者都“共用同…</p>
-  <div class="entry-meta"><span>2026-03-02</span></div>
+  <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
+  <h2 class="post-title">PCIe 电源管理：D-state、ASPM、L1SS 与 PME</h2>
+  <p class="engineering-excerpt">把 Function 与 Link 的两套状态分开，理解进入低功耗、唤醒及操作系统协作。</p>
+  <div class="entry-meta"><span>2026-11-27</span></div>
+</article>
+</a>
+  
+    <a class="post-card post" href="/2026/11/27/pcie-slot-power-budget/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">教程</span><span>PCIe</span></div>
+  <h2 class="post-title">Slot Power Limit 与 Power Budgeting：功耗需求和额度怎样对接</h2>
+  <p class="engineering-excerpt">区分设备需求、插槽额度和动态分配，追踪消息、能力字段及固件策略。</p>
+  <div class="entry-meta"><span>2026-11-27</span></div>
+</article>
+</a>
+  
+    <a class="post-card post" href="/2026/11/26/i3c-mctp-regression-milestone-20261126/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">工程里程碑</span><span>MCTP 与 PLDM</span></div>
+  <h2 class="post-title">I3C 回归里程碑：7 项管理查询通过，连续分包仍停在第二包 NACK</h2>
+  <p class="engineering-excerpt">从 open 枚举基线追溯、MCTP 模式切换和 AF_MCTP 类型字节修正，到 7 项只读查询、69 字节边界与连续分包实验，记录 2026-11-26 的调试过程和未解决问题。</p>
+  <div class="entry-meta"><span>2026-11-26</span><span class="evidence-badge">基础查询通过 · 分包待回归</span></div>
+</article>
+</a>
+  
+    <a class="post-card post" href="/2026/11/25/axidma-basics/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">教程</span><span>DMA</span></div>
+  <h2 class="post-title">AXIDMA：从参数配置到数据校验</h2>
+  <p class="engineering-excerpt">从一笔 SRAM 搬运出发，理解 AXIDMA 参数、AXI 总线、单块与 LLI、外设握手、缓存同步和测试定位。</p>
+  <div class="entry-meta"><span>2026-11-25</span></div>
+</article>
+</a>
+  
+    <a class="post-card post" href="/2026/11/25/i3c-controller-guide/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">教程</span><span>I3C</span></div>
+  <h2 class="post-title">两根线，一笔事务：I3C 控制器学习手记</h2>
+  <p class="engineering-excerpt">从测试用例和一笔收发事务出发，理解 I3C Target 的队列、寄存器、完成条件和恢复流程。</p>
+  <div class="entry-meta"><span>2026-11-25</span></div>
+</article>
+</a>
+  
+    <a class="post-card post" href="/2026/11/25/i3c-target-study/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">教程</span><span>I3C</span></div>
+  <h2 class="post-title">DWC MIPI I3C Target 开发学习文档</h2>
+  <p class="engineering-excerpt">对照 DWC Databook 学习 Target 的初始化、收发、中断、IBI、Hot-Join 和错误恢复。</p>
+  <div class="entry-meta"><span>2026-11-25</span></div>
+</article>
+</a>
+  
+    <a class="post-card post" href="/2026/11/25/i3c-linux-driver/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">教程</span><span>I3C</span></div>
+  <h2 class="post-title">Linux I3C 驱动视角学习笔记</h2>
+  <p class="engineering-excerpt">把 I3C 协议动作对应到 Linux core、controller driver 和 device driver，梳理设备模型与常用 API。</p>
+  <div class="entry-meta"><span>2026-11-25</span></div>
+</article>
+</a>
+  
+    <a class="post-card post" href="/2026/11/25/i3c-basic-spec/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">教程</span><span>I3C</span></div>
+  <h2 class="post-title">MIPI I3C Basic v1.1.1 组内分享</h2>
+  <p class="engineering-excerpt">从 SDR、动态地址和 CCC 开始，梳理 I3C 协议，并记录 AST2600 QEMU 与 Linux 驱动调试过程。</p>
+  <div class="entry-meta"><span>2026-11-25</span></div>
+</article>
+</a>
+  
+    <a class="post-card post" href="/2026/11/25/mctp-pldm-i3c-milestone-20261125/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">工程里程碑</span><span>MCTP 与 PLDM</span></div>
+  <h2 class="post-title">MCTP/PLDM over I3C 移植里程碑：HOST 已就绪，首包停在地址 NACK</h2>
+  <p class="engineering-excerpt">记录裸机端点独立移植包、i.MX93 slim 内核回移、上板部署和首笔 Get Endpoint ID 失败的全过程。当前枚举与驱动绑定通过，MCTP/PLDM 端到端尚未打通。</p>
+  <div class="entry-meta"><span>2026-11-25</span><span class="evidence-badge">阶段记录 · 首包地址 NACK</span></div>
 </article>
 </a>
   
 </div>
 
   <div class='paginator-wrap dis-select'>
-  <a class="extend prev" rel="prev" href="/categories/embedded-tech/page/7/"></a><a class="page-number" href="/categories/embedded-tech/">1</a><span class="space">&hellip;</span><a class="page-number" href="/categories/embedded-tech/page/6/">6</a><a class="page-number" href="/categories/embedded-tech/page/7/">7</a><span class="page-number current">8</span><span class="extend next" rel="next"></span>
+  <a class="extend prev" rel="prev" href="/categories/embedded-tech/page/7/"></a><a class="page-number" href="/categories/embedded-tech/">1</a><span class="space">&hellip;</span><a class="page-number" href="/categories/embedded-tech/page/6/">6</a><a class="page-number" href="/categories/embedded-tech/page/7/">7</a><span class="page-number current">8</span><a class="page-number" href="/categories/embedded-tech/page/9/">9</a><a class="extend next" rel="next" href="/categories/embedded-tech/page/9/"></a>
   </div>
 
 

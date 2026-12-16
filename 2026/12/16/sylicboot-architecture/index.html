@@ -1,0 +1,1250 @@
+
+<!DOCTYPE html><html lang="zh-CN">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="hexo-theme" content="https://github.com/xaoxuu/hexo-theme-stellar/tree/1.33.1" theme-name="Stellar" theme-version="1.33.1">
+  
+  
+  <meta name="generator" content="Hexo 8.1.1">
+  <meta http-equiv='x-dns-prefetch-control' content='on' />
+  
+  <meta name="renderer" content="webkit">
+  <meta name="force-rendering" content="webkit">
+  <meta http-equiv="X-UA-Compatible" content="IE=Edge,chrome=1">
+  <meta name="HandheldFriendly" content="True" >
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000">
+  <meta name="theme-color" content="#f9fafb">
+  <title>SylicBoot 软件架构 - 庐山东林的晚钟</title>
+
+  
+    <meta name="description" content="SylicBoot 是一个同步执行的 C11 启动核心。平台从复位入口调用 br_boot()，核心选择镜像、检查可执行条件，最后把经过验证的字节和目标地址交给平台。一次启动最多调用一次 handoff。平台接手之后，即使移交返回错误，核心也不会再选其他镜像。 高速读出的数据有误时，好的镜像也可能校验失败。核心先在传输层处理可恢复的故障。SPI NOR 可在同一槽降速重读载荷，UART 和 USB">
+<meta property="og:type" content="article">
+<meta property="og:title" content="SylicBoot 软件架构">
+<meta property="og:url" content="https://www.coffepattern.top/2026/12/16/sylicboot-architecture/">
+<meta property="og:site_name" content="庐山东林的晚钟">
+<meta property="og:description" content="SylicBoot 是一个同步执行的 C11 启动核心。平台从复位入口调用 br_boot()，核心选择镜像、检查可执行条件，最后把经过验证的字节和目标地址交给平台。一次启动最多调用一次 handoff。平台接手之后，即使移交返回错误，核心也不会再选其他镜像。 高速读出的数据有误时，好的镜像也可能校验失败。核心先在传输层处理可恢复的故障。SPI NOR 可在同一槽降速重读载荷，UART 和 USB">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://www.coffepattern.top/2026/12/16/sylicboot-architecture/architecture-1.svg">
+<meta property="og:image" content="https://www.coffepattern.top/2026/12/16/sylicboot-architecture/architecture-2.svg">
+<meta property="og:image" content="https://www.coffepattern.top/2026/12/16/sylicboot-architecture/architecture-3.svg">
+<meta property="article:published_time" content="2026-12-16T02:56:00.000Z">
+<meta property="article:modified_time" content="2026-12-16T03:24:26.056Z">
+<meta property="article:author" content="Luyuan">
+<meta property="article:tag" content="bootrom">
+<meta property="article:tag" content="code-analysis">
+<meta property="article:tag" content="sylicboot">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://www.coffepattern.top/2026/12/16/sylicboot-architecture/architecture-1.svg">
+  
+  
+  
+  <meta name="keywords" content="code-analysis,bootrom,sylicboot">
+
+  <!-- feed -->
+  
+
+  <link rel="stylesheet" href="/css/main.css?v=1.33.1">
+
+
+  
+    <link rel="shortcut icon" href="/images/evening-bell.svg">
+  
+
+  
+
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Luyuan","sameAs":[]},"dateCreated":"2026-12-16T10:56:00+08:00","dateModified":"2026-12-16T11:24:26+08:00","datePublished":"2026-12-16T10:56:00+08:00","description":"","headline":"SylicBoot 软件架构","mainEntityOfPage":{"@type":"WebPage","@id":"https://www.coffepattern.top/2026/12/16/sylicboot-architecture/"},"publisher":{"@type":"Organization","name":"Luyuan","sameAs":[]},"url":"https://www.coffepattern.top/2026/12/16/sylicboot-architecture/","keywords":"code-analysis, bootrom, sylicboot","image":[]}</script>
+  
+<!-- hexo injector head_end start --><link rel="stylesheet" href="/css/engineering.css?v=20261127-2"><!-- hexo injector head_end end --></head>
+<body>
+
+<div class="l_body content" id="start" layout="post" type="tech" ><aside class="l_left"><div class="sidebg"></div><div class="leftbar-container">
+
+
+<header class="header"><div class="logo-wrap"><a class="avatar" href="/about/"><div class="bg" style="opacity:0;background-image:url(https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/avatar/round/rainbow64@3x.webp);"></div><img no-lazy class="avatar" src="/images/water_lihu.png" onerror="javascript:this.classList.add('error');this.src='https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/image/2659360.svg';"></a><a class="title" href="/"><div class="main">庐山东林的晚钟</div><div class="sub cap">协议、驱动与调试现场</div></a></div></header>
+
+<div class="nav-area">
+
+<nav class="menu dis-select"></nav>
+</div>
+<div class="widgets">
+<div class="search-wrapper" id="search-wrapper"><form class="search-form"><a class="search-button" onclick="document.getElementById(&quot;search-input&quot;).focus();"><svg t="1705074644177" viewBox="0 0 1025 1024" version="1.1" xmlns="http://www.w3.org/2000/svg" p-id="1560" width="200" height="200"><path d="M1008.839137 935.96571L792.364903 719.491476a56.783488 56.783488 0 0 0-80.152866 0 358.53545 358.53545 0 1 1 100.857314-335.166073 362.840335 362.840335 0 0 1-3.689902 170.145468 51.248635 51.248635 0 1 0 99.217358 26.444296 462.057693 462.057693 0 1 0-158.255785 242.303546l185.930047 185.725053a51.248635 51.248635 0 0 0 72.568068 0 51.248635 51.248635 0 0 0 0-72.978056z" p-id="1561"></path><path d="M616.479587 615.969233a50.428657 50.428657 0 0 0-61.498362-5.534852 174.655348 174.655348 0 0 1-177.525271 3.484907 49.403684 49.403684 0 0 0-58.833433 6.76482l-3.074918 2.869923a49.403684 49.403684 0 0 0 8.609771 78.10292 277.767601 277.767601 0 0 0 286.992355-5.739847 49.403684 49.403684 0 0 0 8.404776-76.667958z" p-id="1562"></path></svg></a><input type="text" class="search-input" id="search-input" placeholder="站内搜索"></form><div id="search-result"></div><div class="search-no-result">没有找到内容！</div></div>
+
+
+<widget class="widget-wrapper engineering-related">
+  <div class="widget-header"><span class="name">处理器架构 · 阅读顺序</span></div>
+  <ol>
+    
+      <li><a href="/2026/11/30/riscv-architecture-interrupt-basics/">从一个串口字符认识 RISC-V：谁在跑程序，谁来接中断？</a></li>
+    
+      <li><a href="/2026/11/30/riscv-aia-interrupt-path/">跟一笔 RISC-V 外部中断：从 APLIC 的输入到 hart 的 IMSIC</a></li>
+    
+      <li><a href="/2026/11/30/arm-gic-interrupt-walkthrough/">UART 收到一个字节后，Arm GIC 怎样通知 CPU？</a></li>
+    
+      <li><a href="/2026/11/30/arm-gic-vs-riscv-aia/">同一笔中断，Arm GIC 和 RISC-V AIA 各自怎么送？</a></li>
+    
+      <li><a href="/2026/11/30/zephyr-riscv-uart-interrupt-stack/">Zephyr 已经收到了 A，为什么按回车才回复？</a></li>
+    
+      <li><a href="/2026/11/30/linux-riscv-aplic-imsic-uart-interrupt/">串口收到一个 A，Linux 怎么知道？</a></li>
+    
+      <li><a href="/2026/11/30/cache-admission-sram-observation/">关掉 L1D 和 L2 后，CPU 到底从哪里读到数据？</a></li>
+    
+      <li><a href="/2026/12/16/sylicboot-integration-tests/">启动链测试设计</a></li>
+    
+      <li><a href="/2026/12/16/sylicboot-download/">第 7 章　主机下载与故障恢复</a></li>
+    
+      <li><a href="/2026/12/16/sylicboot-macro/">启动宏解释器</a></li>
+    
+      <li><a href="/2026/12/16/sylicboot-crypto/">主机真实密码算法集成测试</a></li>
+    
+      <li><a href="/2026/12/16/sylicboot-ab-recovery/">A/B 启动、升级与断电恢复</a></li>
+    
+      <li><a href="/2026/12/16/sylicboot-flash-negotiation/">SPI NOR 发现与读协议协商</a></li>
+    
+      <li><a href="/2026/12/16/sylicboot-flash-sfdp/">SPI NOR 器件发现与 SFDP 解析</a></li>
+    
+      <li><a href="/2026/12/16/sylicboot-user-guide/">SylicBoot 使用手册</a></li>
+    
+      <li><a href="/2026/12/16/sylicboot-features/">SylicBoot 特性分析与实现</a></li>
+    
+      <li><a href="/2026/12/16/sylicboot-architecture/" aria-current="page">SylicBoot 软件架构</a></li>
+    
+      <li><a href="/2026/12/16/sylicboot-design/">SylicBoot BootROM 设计方案</a></li>
+    
+      <li><a href="/2026/12/16/sylicboot-board-porting/">SylicBoot 板级移植：从主机 Mock 到真实 HAL</a></li>
+    
+      <li><a href="/2026/12/16/sylicboot-guide/">SylicBoot 文档导航：从第一轮启动回放开始</a></li>
+    
+  </ol>
+</widget>
+
+<widget class="widget-wrapper engineering-utilities"><a href="/categories/">所有专题</a><a href="/archives/">归档</a><a href="/tags/">标签</a></widget>
+</div>
+
+</div></aside><div class="l_main" id="main">
+
+
+
+
+
+<nav class="engineering-nav" aria-label="主导航">
+  
+    <a href="/">首页</a>
+  
+    <a href="/categories/">技术专题</a>
+  
+    <a href="/engineering/">工程记录</a>
+  
+    <a href="/categories/life-record/">生活</a>
+  
+    <a href="/about/">关于</a>
+  
+  <button type="button" data-site-search aria-label="打开站内搜索" title="搜索文章">
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+  </button>
+</nav>
+
+
+<div class="article banner top">
+  <div class="content">
+    <div class="top bread-nav footnote"><div class="left"><div class="flex-row" id="breadcrumb"><a class="cap breadcrumb" href="/">主页</a>
+<span class="sep"></span><a class="cap breadcrumb" href="/">文章</a><span class="sep"></span><a class="cap breadcrumb-link" href="/categories/embedded-tech/">嵌入式开发</a> <span class="sep"></span> <a class="cap breadcrumb-link" href="/categories/embedded-tech/processor-architecture/">处理器架构</a></div>
+<div class="engineering-dates">
+  <span>发布于 2026-12-16</span>
+  
+</div>
+</div></div>
+    
+    <div class="bottom only-title">
+      
+      <div class="text-area">
+        <h1 class="text title"><span>SylicBoot 软件架构</span></h1>
+        
+      </div>
+    </div>
+    
+  </div>
+  </div>
+
+  <div class="engineering-reading-tools">
+    <span>源码分析</span>
+    <button type="button" data-reading-width aria-pressed="false">宽屏阅读</button>
+  </div>
+
+<article class="md-text content"><p>SylicBoot 是一个同步执行的 C11 启动核心。平台从复位入口调用 <a target="_blank" rel="noopener" href="https://github.com/kindresy/sylicboot/blob/8eef18c0693f3e2cbcf037367e0dd5c4348de061/src/br_boot.c#L220"><code>br_boot()</code></a>，核心选择镜像、检查可执行条件，最后把经过验证的字节和目标地址交给平台。<strong>一次启动最多调用一次 <code>handoff</code></strong>。平台接手之后，即使移交返回错误，核心也不会再选其他镜像。</p>
+<p>高速读出的数据有误时，好的镜像也可能校验失败。核心先在传输层处理可恢复的故障。SPI NOR 可在同一槽降速重读载荷，UART 和 USB 可重发一个数据块。确认镜像损坏后才考虑换槽，介质故障则可能触发换源。每一步都要检查错误来自哪个阶段，以及驱动能否恢复到已知状态。</p>
+<h2 id="1-分层与依赖"><a href="#1-分层与依赖" class="headerlink" title="1. 分层与依赖"></a>1. 分层与依赖</h2><p><img src="/2026/12/16/sylicboot-architecture/architecture-1.svg" alt="模块分层与依赖"></p>
+<details><summary>查看 Mermaid 源码</summary>
+
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br></pre></td><td class="code"><pre><span class="line">flowchart TB</span><br><span class="line">    Entry[&quot;平台入口&quot;] --&gt; Boot[&quot;br_boot&lt;br/&gt;启动编排&quot;]</span><br><span class="line">    Boot --&gt; Image[&quot;br_try_image&lt;br/&gt;镜像处理&quot;]</span><br><span class="line">    Boot --&gt; Select[&quot;br_ab_select&lt;br/&gt;只读选择&quot;]</span><br><span class="line">    Boot --&gt; Macro[&quot;br_macro_run&lt;br/&gt;受限宏执行&quot;]</span><br><span class="line">    Boot --&gt; DL[&quot;br_dl&lt;br/&gt;下载会话&quot;]</span><br><span class="line">    Boot --&gt; Probe[&quot;br_flash_discover&lt;br/&gt;SPI NOR 能力发现&quot;]</span><br><span class="line">    Boot --&gt; Plan[&quot;br_flash_negotiate&lt;br/&gt;基础读与载荷读计划&quot;]</span><br><span class="line">    Image --&gt; Macro</span><br><span class="line">    Image --&gt; DL</span><br><span class="line">    Image --&gt; Plan</span><br><span class="line">    Boot --&gt; Flash[&quot;br_flash_ops&lt;br/&gt;可选 SPI NOR 接口&quot;]</span><br><span class="line">    Image --&gt; Flash</span><br><span class="line">    Probe --&gt; Flash</span><br><span class="line">    Boot --&gt; HAL[&quot;平台回调&lt;br/&gt;br_hal 及各模块接口&quot;]</span><br><span class="line">    Flash --&gt; HAL</span><br><span class="line">    Image --&gt; HAL</span><br><span class="line">    Macro --&gt; HAL</span><br><span class="line">    DL --&gt; HAL</span><br><span class="line">    Select --&gt; HAL</span><br><span class="line">    App[&quot;运行中的系统&quot;] --&gt; Update[&quot;br_ab_stage / br_ab_confirm&quot;]</span><br><span class="line">    Update --&gt; Store[&quot;br_ab_store&lt;br/&gt;独立的写入授权&quot;]</span><br><span class="line">    HAL -.-&gt; Board[&quot;板级驱动&quot;]</span><br><span class="line">    HAL -.-&gt; Mock[&quot;主机 Mock&quot;]</span><br><span class="line">    Board -.-&gt; Ctrl[&quot;可选控制器时序 br_ctrl&quot;]</span><br><span class="line">    Mock --&gt; Ctrl</span><br></pre></td></tr></table></figure>
+
+</details>
+
+<p>图中实线表示调用依赖，虚线表示可替换的适配关系。读写介质的权限在接口上分开。启动时交给选择器的 <a target="_blank" rel="noopener" href="https://github.com/kindresy/sylicboot/blob/8eef18c0693f3e2cbcf037367e0dd5c4348de061/include/br_ab.h"><code>br_ab_source</code></a> 只有读取能力。应用侧升级需要单独取得 <code>br_ab_store</code>，并由平台限定擦写范围。</p>
+<table>
+<thead>
+<tr>
+<th>模块</th>
+<th>负责的决定</th>
+<th>交给下层的操作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a target="_blank" rel="noopener" href="https://github.com/kindresy/sylicboot/blob/8eef18c0693f3e2cbcf037367e0dd5c4348de061/src/br_boot.c">启动编排</a></td>
+<td>采用哪份请求、尝试顺序、失败出口、何时关闭和移交</td>
+<td>平台准备、快照、端口操作、状态发布、停机</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://github.com/kindresy/sylicboot/blob/8eef18c0693f3e2cbcf037367e0dd5c4348de061/src/br_image.c">镜像处理</a></td>
+<td>解析 BOR1、判断范围、安排检查顺序、标记镜像损坏</td>
+<td>读取字节、摘要比较、认证、解密、内存就绪</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://github.com/kindresy/sylicboot/blob/8eef18c0693f3e2cbcf037367e0dd5c4348de061/src/br_sfdp.c">SPI NOR 能力发现</a></td>
+<td>解析器件标识和 SFDP，核对可信器件表，确定可用读指令</td>
+<td>在基础模式读取三字节 JEDEC ID 和指定偏移的 SFDP</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://github.com/kindresy/sylicboot/blob/8eef18c0693f3e2cbcf037367e0dd5c4348de061/src/br_flash.c">SPI NOR 读计划</a></td>
+<td>求器件、控制器、板级和镜像请求的交集，确定寻址方式与尝试顺序</td>
+<td>只计算计划。启动编排和镜像处理按阶段调用驱动应用配置</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://github.com/kindresy/sylicboot/blob/8eef18c0693f3e2cbcf037367e0dd5c4348de061/src/br_ab.c">双镜像</a></td>
+<td>选择有效记录、生成槽顺序、发布新一代记录</td>
+<td>有序读写与持久化，复位由调用方执行</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://github.com/kindresy/sylicboot/blob/8eef18c0693f3e2cbcf037367e0dd5c4348de061/src/br_macro.c">宏解释器</a></td>
+<td>预检整段程序、约束跳转和预算、执行条件分支</td>
+<td>核准每次访问，执行读写、映射、延时与搬运</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://github.com/kindresy/sylicboot/blob/8eef18c0693f3e2cbcf037367e0dd5c4348de061/src/br_download.c">下载协议</a></td>
+<td>协商速率、请求偏移、验证响应、按块重试</td>
+<td>整帧收发、切换速率和等待稳定</td>
+</tr>
+<tr>
+<td><a target="_blank" rel="noopener" href="https://github.com/kindresy/sylicboot/blob/8eef18c0693f3e2cbcf037367e0dd5c4348de061/src/br_ctrl.c">控制器辅助层</a></td>
+<td>设备初始化顺序、轮询边界和总线能力检查</td>
+<td>驱动解释每个动作对应的寄存器语义</td>
+</tr>
+</tbody></table>
+<p>核心没有可写的全局状态，不依赖堆、线程或文件系统。<a target="_blank" rel="noopener" href="https://github.com/kindresy/sylicboot/blob/8eef18c0693f3e2cbcf037367e0dd5c4348de061/src/internal.h">运行上下文 <code>br_run</code></a> 仅在一次调用内有效。并行实例必须隔离工作区、报告和 HAL 私有状态，同一物理外设还需要平台保证独占。</p>
+<h2 id="2-从复位到移交"><a href="#2-从复位到移交" class="headerlink" title="2. 从复位到移交"></a>2. 从复位到移交</h2><h3 id="平台准备与来源选择"><a href="#平台准备与来源选择" class="headerlink" title="平台准备与来源选择"></a>平台准备与来源选择</h3><p><a target="_blank" rel="noopener" href="https://github.com/kindresy/sylicboot/blob/8eef18c0693f3e2cbcf037367e0dd5c4348de061/src/br_boot.c#L80"><code>prepare()</code></a> 调用 <code>snapshot_and_clear</code>，一次性取得可信策略、启动引脚和请求，然后检查 RAM 窗口、单次等待预算与安全策略。只有锁相环超时才进入重试。常规尝试耗尽后，若时钟补丁可用，执行补丁并再尝试一次。仍超时时，只有 <code>safe_sources</code> 中明确允许的来源可在参考时钟下运行。随后处理 MMU 补丁和 <code>platform_ready</code>。</p>
+<p>有效的模式请求优先于启动引脚。请求低字节是模式，高字节是反码，枚举越界或校验失败时按引脚选择。镜像请求只参与首选来源的 A&#x2F;B 选槽，不随回退传给别的介质。</p>
+<table>
+<thead>
+<tr>
+<th>首选来源</th>
+<th>允许的尝试顺序</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SPI Flash、eMMC 用户区、eMMC 引导分区之一</td>
+<td>所选来源 → SD → USB</td>
+</tr>
+<tr>
+<td>SD</td>
+<td>SD → USB</td>
+</tr>
+<tr>
+<td>UART 或 USB</td>
+<td>仅所选接口</td>
+</tr>
+</tbody></table>
+<p>参考时钟下跳过某个来源不会改变其余来源的顺序，也不会把回退 SD 变成首选 SD。使用 <a target="_blank" rel="noopener" href="https://github.com/kindresy/sylicboot/blob/8eef18c0693f3e2cbcf037367e0dd5c4348de061/src/br_ctrl.c#L14"><code>br_ctrl_init()</code></a> 时，首选 SD 在预算内等待插卡，回退 SD 只检查一次。探测同时受时钟差和轮询次数限制。单个阻塞的 HAL 回调仍须自行保证退出。</p>
+<h3 id="可选的-SPI-NOR-路径"><a href="#可选的-SPI-NOR-路径" class="headerlink" title="可选的 SPI NOR 路径"></a>可选的 SPI NOR 路径</h3><p><code>br_hal.open</code> 填写 <a target="_blank" rel="noopener" href="https://github.com/kindresy/sylicboot/blob/8eef18c0693f3e2cbcf037367e0dd5c4348de061/include/br_boot.h"><code>br_port</code></a>。SPI 驱动可返回有效期至 <code>close</code> 的 <a target="_blank" rel="noopener" href="https://github.com/kindresy/sylicboot/blob/8eef18c0693f3e2cbcf037367e0dd5c4348de061/include/br_flash.h"><code>br_flash_ops</code></a> 指针。该接口的回调共用 <code>probe.ctx</code>，BI、镜像头和载荷仍由 <code>media.read</code> 读取。非 SPI 端口提供 <code>flash</code> 会触发 <code>BR_ERR_POLICY</code>。</p>
+<table>
+<thead>
+<tr>
+<th>端口</th>
+<th>读取 BI 和镜像头之前</th>
+<th>镜像宏执行后</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>SPI，<code>port.flash</code> 非空</td>
+<td>发现器件能力，为整个介质窗口确定基础读命令</td>
+<td>采样请求，生成读计划，逐档调用 <code>apply</code></td>
+</tr>
+<tr>
+<td>SPI，<code>port.flash</code> 为空，或其他本地存储</td>
+<td>沿用 <code>open</code> 和端口补丁建立的状态</td>
+<td>沿用 <code>switch_bus</code>，每个进入载荷阶段的镜像调用一次</td>
+</tr>
+<tr>
+<td>UART、USB</td>
+<td>建立下载会话，直接读取单镜像头</td>
+<td>继续按块下载，不调用本地总线切换接口</td>
+</tr>
+</tbody></table>
+<p><strong>先确定地址宽度，再读取 BI。</strong> <a target="_blank" rel="noopener" href="https://github.com/kindresy/sylicboot/blob/8eef18c0693f3e2cbcf037367e0dd5c4348de061/src/br_boot.c#L165"><code>discover()</code></a> 在端口后置补丁之后调用 <a target="_blank" rel="noopener" href="https://github.com/kindresy/sylicboot/blob/8eef18c0693f3e2cbcf037367e0dd5c4348de061/src/br_sfdp.c#L160"><code>br_flash_discover()</code></a>。有 SFDP 时解析基本参数表和可选的四字节指令表，核对匹配器件表的容量。缺少 SFDP 时按完整 ID 依次查板级表和内置表，均未命中时只允许三字节单线读。已识别的 SFDP 出现截断、格式错误或读取故障时直接返回错误。</p>
+<p>基础读按 <code>media.capacity</code> 覆盖的整个窗口规划。若窗口超过 16 MiB，或双方没有共用的三字节寻址方式，就必须支持专用四字节单线命令 <code>13h</code>，否则终止，避免高地址回绕。<code>open</code> 已建立的 <code>03h</code> 基础模式只有在需要四字节寻址或降低初始频率时才重新配置。</p>
+<p><strong>每个镜像单独确定载荷读速率。</strong> 镜像宏执行后，<a target="_blank" rel="noopener" href="https://github.com/kindresy/sylicboot/blob/8eef18c0693f3e2cbcf037367e0dd5c4348de061/src/br_image.c#L27"><code>payload()</code></a> 通过 <code>request</code> 采样授权范围内的请求，调用 <a target="_blank" rel="noopener" href="https://github.com/kindresy/sylicboot/blob/8eef18c0693f3e2cbcf037367e0dd5c4348de061/src/br_flash.c#L19"><code>br_flash_negotiate()</code></a>。协议取交集，速率取各方上限中的最小值。四线读还要求可信的器件频率上限、匹配的指令、模式周期与等待周期，以及平台可执行的 QE 策略。优先选择 <code>1-4-4</code>，不满足条件时再评估 <code>1-1-4</code>。同一计划最多尝试所选协议的最高允许速率、仍快于基础读的半速和 <code>1-1-1</code> 基础读。参考时钟下，或载荷既无摘要也无签名验证时，只生成基础读。详见 <a href="/2026/12/16/sylicboot-flash-negotiation/">SPI NOR 发现与读协议协商</a>。</p>
+<h3 id="两层快照与同槽传输恢复"><a href="#两层快照与同槽传输恢复" class="headerlink" title="两层快照与同槽传输恢复"></a>两层快照与同槽传输恢复</h3><p>以下示例中，A 的载荷确实已损坏。两次高速读取和一次基础读取都出现摘要不匹配。核心保留已打开的端口，恢复槽状态后转入 B。</p>
+<p><img src="/2026/12/16/sylicboot-architecture/architecture-2.svg" alt="启动重试与两层现场恢复"></p>
+<details><summary>查看 Mermaid 源码</summary>
+
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br></pre></td><td class="code"><pre><span class="line">sequenceDiagram</span><br><span class="line">    participant B as br_boot</span><br><span class="line">    participant H as 平台 HAL</span><br><span class="line">    participant S as br_ab_select</span><br><span class="line">    participant I as br_try_image</span><br><span class="line">    B-&gt;&gt;H: save(false) 保存端口外层状态</span><br><span class="line">    B-&gt;&gt;H: 前置补丁、open、后置补丁</span><br><span class="line">    B-&gt;&gt;H: 读取 ID 和 SFDP，按需配置基础读</span><br><span class="line">    B-&gt;&gt;S: 读取并选举 BI</span><br><span class="line">    S--&gt;&gt;B: 槽顺序 A、B</span><br><span class="line">    B-&gt;&gt;H: save(true) 保存槽内层状态</span><br><span class="line">    B-&gt;&gt;H: set_current(A)</span><br><span class="line">    B-&gt;&gt;I: 加载 A</span><br><span class="line">    I-&gt;&gt;H: 读取并检查头部，执行 A 的镜像宏</span><br><span class="line">    I-&gt;&gt;H: request 采样一次</span><br><span class="line">    loop 最高速、半速</span><br><span class="line">        I-&gt;&gt;H: apply、读取载荷、检查摘要</span><br><span class="line">        H--&gt;&gt;I: 摘要不匹配</span><br><span class="line">        I-&gt;&gt;I: 清除损坏标志，清零本次载荷</span><br><span class="line">        I-&gt;&gt;H: br_flash_ops.restore 恢复基础模式</span><br><span class="line">        H--&gt;&gt;I: OK，允许下一档</span><br><span class="line">    end</span><br><span class="line">    I-&gt;&gt;H: apply 基础档、读取载荷、检查摘要</span><br><span class="line">    H--&gt;&gt;I: 摘要仍不匹配</span><br><span class="line">    I--&gt;&gt;B: CORRUPT 且 damaged 为真</span><br><span class="line">    B-&gt;&gt;B: 清零头部与载荷暂存区</span><br><span class="line">    B-&gt;&gt;H: br_hal.restore(true) 恢复槽快照</span><br><span class="line">    B-&gt;&gt;H: set_current(B)</span><br><span class="line">    B-&gt;&gt;I: 加载 B，按 B 的请求重新协商</span><br><span class="line">    I--&gt;&gt;B: 返回成功，记录地址与长度</span><br><span class="line">    B-&gt;&gt;H: close</span><br><span class="line">    B-&gt;&gt;H: handoff</span><br></pre></td></tr></table></figure>
+
+</details>
+
+<ul>
+<li><strong>外层快照</strong>由 <a target="_blank" rel="noopener" href="https://github.com/kindresy/sylicboot/blob/8eef18c0693f3e2cbcf037367e0dd5c4348de061/src/br_boot.c#L184"><code>attempt()</code></a> 在前置补丁之前保存。换源时关闭已打开的会话和端口、清空工作区，再调用 <code>br_hal.restore(..., false)</code>。若 <code>open</code> 自身失败，驱动负责撤销已完成的部分初始化，核心不会对它再调用 <code>close</code>。</li>
+<li><strong>内层快照</strong>由 <a target="_blank" rel="noopener" href="https://github.com/kindresy/sylicboot/blob/8eef18c0693f3e2cbcf037367e0dd5c4348de061/src/br_boot.c#L136"><code>choose()</code></a> 在 BI 选举成功后保存。换槽时 <code>br_hal.restore(..., true)</code> 撤销当前槽的可逆变化，保留已打开的端口、端口补丁以及读取 BI 时的基础寻址方式。每个槽最多进入一次，B 可复用已发现的器件能力。</li>
+<li><strong>同槽传输恢复</strong>只调用 <code>br_flash_ops.restore(probe.ctx)</code>，无需再保存快照。驱动必须撤销部分生效的配置，将控制器和器件恢复到一致的基础读状态。核心保留头部和已执行的镜像宏，只重试载荷传输与可选的摘要比较。只有恢复成功才进入下一档。任何一层恢复失败均终止启动。</li>
+<li><strong>成功路径</strong>关闭会话和端口后移交，不执行恢复。最终停止也不保证回放快照，平台的 <code>halt</code> 负责使硬件进入安全状态。不得授权需要靠快照撤销的不可逆操作。</li>
+</ul>
+<h2 id="3-数据流与内存边界"><a href="#3-数据流与内存边界" class="headerlink" title="3. 数据流与内存边界"></a>3. 数据流与内存边界</h2><p>存储和主机下载共用 <a target="_blank" rel="noopener" href="https://github.com/kindresy/sylicboot/blob/8eef18c0693f3e2cbcf037367e0dd5c4348de061/src/br_image.c#L5"><code>fetch()</code></a>。本地端口提供按介质偏移取数的 <code>read</code>，下载端口通过 <a target="_blank" rel="noopener" href="https://github.com/kindresy/sylicboot/blob/8eef18c0693f3e2cbcf037367e0dd5c4348de061/src/br_download.c#L158"><code>br_dl_read()</code></a> 按文件偏移取数。下载端每块最多 256 字节，校验覆盖请求偏移和返回数据。块读取失败时，之前的块可能已经写入暂存区，调用方必须弃用整次结果。</p>
+<p><img src="/2026/12/16/sylicboot-architecture/architecture-3.svg" alt="镜像读取和内存数据流"></p>
+<details><summary>查看 Mermaid 源码</summary>
+
+<figure class="highlight plaintext"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br></pre></td><td class="code"><pre><span class="line">flowchart TD</span><br><span class="line">    Local[&quot;存储介质 read&quot;] --&gt; Fetch[&quot;fetch 按偏移读取&quot;]</span><br><span class="line">    Host[&quot;UART / USB 分块校验&quot;] --&gt; Fetch</span><br><span class="line">    Fetch --&gt; Head[&quot;header&lt;br/&gt;前 8 字节及剩余头部&quot;]</span><br><span class="line">    Head --&gt; Bounds[&quot;检查槽边界、格式、加载窗口和入口&quot;]</span><br><span class="line">    Bounds --&gt; AuthH[&quot;按策略校验头摘要、头签名与版本下限&quot;]</span><br><span class="line">    AuthH --&gt; VM[&quot;执行镜像宏&quot;]</span><br><span class="line">    VM --&gt; Path&#123;&quot;端口路径&quot;&#125;</span><br><span class="line">    Path --&gt;|SPI 已启用协商| Plan[&quot;采样请求并生成计划&quot;]</span><br><span class="line">    Plan --&gt; Apply[&quot;apply 当前档&quot;]</span><br><span class="line">    Path --&gt;|其余存储| Switch[&quot;switch_bus&quot;]</span><br><span class="line">    Path --&gt;|UART 或 USB| Data[&quot;读取载荷到 stage&quot;]</span><br><span class="line">    Switch --&gt; Data</span><br><span class="line">    Apply --&gt; Data</span><br><span class="line">    Fetch -.-&gt; Data</span><br><span class="line">    Data --&gt; Hash[&quot;按策略比较载荷摘要&quot;]</span><br><span class="line">    Apply --&gt;|配置 IO 或超时| Retry&#123;&quot;SPI 协商且还有下一档？&quot;&#125;</span><br><span class="line">    Data --&gt;|读取 IO 或超时| Retry</span><br><span class="line">    Hash --&gt;|实际不匹配| Retry</span><br><span class="line">    Retry --&gt;|否| Exit[&quot;返回镜像或来源层判定&quot;]</span><br><span class="line">    Retry --&gt;|是| Clean[&quot;清零本次载荷并恢复 SPI 基础模式&quot;]</span><br><span class="line">    Clean --&gt;|恢复成功| Next[&quot;推进一档&quot;]</span><br><span class="line">    Next --&gt; Apply</span><br><span class="line">    Clean --&gt;|恢复失败| Stop[&quot;返回 STATE，关闭端口并停机&quot;]</span><br><span class="line">    Hash --&gt;|引擎报错| Exit</span><br><span class="line">    Hash --&gt;|匹配或无摘要| AuthP[&quot;按策略验证载荷签名&quot;]</span><br><span class="line">    AuthP --&gt; Plain[&quot;加密时原地解密&quot;]</span><br><span class="line">    Plain --&gt; Wait[&quot;等待目标 RAM 就绪&quot;]</span><br><span class="line">    Wait --&gt; Close[&quot;关闭会话与端口&quot;]</span><br><span class="line">    Close --&gt; Jump[&quot;handoff 搬入目标区并转移控制&quot;]</span><br></pre></td></tr></table></figure>
+
+</details>
+
+<p><a target="_blank" rel="noopener" href="https://github.com/kindresy/sylicboot/blob/8eef18c0693f3e2cbcf037367e0dd5c4348de061/src/br_image.c#L83"><code>br_try_image()</code></a> 先将前 8 字节读入 <code>header</code>，取得总长后只读余下部分。镜像地址参与整数范围检查，核心不把这些地址转换为宿主指针。所有偏移与长度以字节计，宏内部按各指令定义解释数量。图中只展开载荷重读的异常分支，其他失败出口见第 4 节。</p>
+<table>
+<thead>
+<tr>
+<th>对象</th>
+<th>容量与有效期</th>
+<th>约束</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>br_workspace.header</code></td>
+<td>调用方保留 4416 字节</td>
+<td>固定前缀 104 字节，宏区 4 至 4096 字节，其后是可选摘要与签名。解析后不得被 DMA 或宏改写。</td>
+</tr>
+<tr>
+<td><code>br_workspace.stage</code></td>
+<td>至少容纳完整载荷，容量由调用方指定</td>
+<td>可写、不可执行、在外部 RAM 就绪前可用。与头部、栈、报告及目标区分开。</td>
+</tr>
+<tr>
+<td>目标 RAM</td>
+<td>由可信策略的 <code>ram_start</code> 和 <code>ram_size</code> 限定</td>
+<td>载荷整体必须落在窗口内，加载地址和入口均按 4 字节对齐，入口处至少剩余一个完整指令字。</td>
+</tr>
+<tr>
+<td><code>br_dl.frame</code></td>
+<td>会话私有，12 字节帧头加 256 字节数据</td>
+<td>收发回调返回时不得继续异步改写。发生错误时由适配器重新同步帧边界。</td>
+</tr>
+<tr>
+<td><code>br_report</code></td>
+<td>调用方持有，下一次有效调用重新初始化</td>
+<td>保留最近 64 个事件、启动来源、实际槽和计划等信息。成功启动双镜像后才可将计划用于健康提交。</td>
+</tr>
+</tbody></table>
+<p>摘要标志独立控制头部和载荷检查。是否必须验签由可信设备策略决定。安全模式下，认证回调必须验证外部信任根，并区分头和载荷的签名域。载荷签名同时绑定头部与存储中的载荷字节。版本下限在头部认证通过后检查。加密镜像先验证密文，再解密。非安全模式不提供签名保证，核心拒绝在这种模式下配置非零版本下限。详见<a href="/2026/12/16/sylicboot-board-porting/">镜像格式与移植说明</a>和<a href="/2026/12/16/sylicboot-crypto/">密码回调测试</a>。</p>
+<p>SPI 同槽重读前，核心清零 <code>stage</code> 中本次载荷长度覆盖的区域，保留 <code>header</code>。换槽或换源恢复快照前、模拟移交成功返回后和进入停机回调前，核心清零整个头部与载荷暂存区。无效入参会提前返回。真板移交成功后不再返回，平台必须在移交内部处理暂存区清理、缓存一致性、屏障和跳转。清零工作区不会自动清理栈、DMA 描述符或 HAL 私有缓冲区。</p>
+<h2 id="4-状态生命周期与失败决策"><a href="#4-状态生命周期与失败决策" class="headerlink" title="4. 状态生命周期与失败决策"></a>4. 状态生命周期与失败决策</h2><h3 id="双镜像的三种状态"><a href="#双镜像的三种状态" class="headerlink" title="双镜像的三种状态"></a>双镜像的三种状态</h3><table>
+<thead>
+<tr>
+<th>状态</th>
+<th>写入者</th>
+<th>失效或改变时机</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>selected</code></td>
+<td>应用侧健康提交</td>
+<td>介质上的持久默认值。写入待试镜像时保持不变。</td>
+</tr>
+<tr>
+<td><code>image_request</code></td>
+<td>应用侧根据升级动作设置</td>
+<td>通过热复位保留，下一次平台快照时消费，冷复位清除。</td>
+</tr>
+<tr>
+<td><code>current</code></td>
+<td>启动核心调用 <code>set_current</code></td>
+<td>每次准备尝试镜像时更新，包括第一次失败后选择第二槽。它不证明系统已健康启动。</td>
+</tr>
+</tbody></table>
+<p><a target="_blank" rel="noopener" href="https://github.com/kindresy/sylicboot/blob/8eef18c0693f3e2cbcf037367e0dd5c4348de061/src/br_ab.c#L186"><code>br_ab_stage()</code></a> 将已授权的新镜像写入非当前槽，读回核对后发布新一代 BI，保留默认选择并请求热复位。试运行的系统调用 <a target="_blank" rel="noopener" href="https://github.com/kindresy/sylicboot/blob/8eef18c0693f3e2cbcf037367e0dd5c4348de061/src/br_ab.c#L214"><code>br_ab_confirm()</code></a>，将本轮计划、实际槽和健康结果一起提交。失败时申请冷复位，成功时才改变默认选择。平台须将计划及实际槽传递给后续软件，处理复位请求，并单独管理可信版本下限。</p>
+<p>两份 BI 要占用独立的擦除单元。发布时先写数据并验证，再写提交字。最后一次应答丢失时，写入可能已生效，必须重新选举。CRC 可以发现意外损坏，无法认证更新来源。完整存储约束见 <a href="/2026/12/16/sylicboot-ab-recovery/">A&#x2F;B 机制</a>。</p>
+<h3 id="失败时如何选择下一步"><a href="#失败时如何选择下一步" class="headerlink" title="失败时如何选择下一步"></a>失败时如何选择下一步</h3><table>
+<thead>
+<tr>
+<th>观察到的结果</th>
+<th>核心动作</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>两份 BI 都无效，读取本身成功</td>
+<td>在平台指定的单镜像位置继续检查。BI 读取故障不会被解释为无记录。</td>
+</tr>
+<tr>
+<td>SPI 载荷还有下一档，<code>apply</code> 或读取返回 <code>IO</code>、<code>TIMEOUT</code>，或载荷摘要计算成功但不匹配</td>
+<td>清除 <code>damaged</code>，擦除本次载荷，恢复 SPI 基础模式。仅恢复成功才能降档。</td>
+</tr>
+<tr>
+<td>SPI 恢复失败</td>
+<td>记录 <code>BR_FLASH_RECOVER</code> 与驱动错误，返回 <code>BR_ERR_STATE</code>，关闭端口并停机，不换槽、不换源。</td>
+</tr>
+<tr>
+<td>镜像结构损坏、头摘要不匹配，或最后一档载荷摘要不匹配</td>
+<td>设置 <code>damaged</code>。有未试槽时恢复内层再试，否则结束本来源。</td>
+</tr>
+<tr>
+<td>存储读取失败且无可用重读档、摘要引擎报错或传输 CRC 错误</td>
+<td>不置 <code>damaged</code>。摘要引擎报错不触发 SPI 降速。下载模块可按预算重发，返回到来源层后按错误码决定是否换源。</td>
+</tr>
+<tr>
+<td>来源尝试返回 <code>IO</code>、<code>TIMEOUT</code>、<code>EMPTY</code> 或 <code>CORRUPT</code></td>
+<td>若还有来源，恢复外层后继续。最后一个来源为空时保留此前最近一次非空错误。</td>
+</tr>
+<tr>
+<td>认证失败、版本过低、解密失败</td>
+<td>返回 <code>SECURITY</code>，停止启动，不换槽、不换源。</td>
+</tr>
+<tr>
+<td>宏执行错误、地址策略不满足、快照或恢复失败</td>
+<td>终止。宏解释器返回的错误记入事件，镜像宏安全错误保留为 <code>SECURITY</code>，其他镜像宏错误归为 <code>POLICY</code>。</td>
+</tr>
+<tr>
+<td>关闭失败或移交异常返回</td>
+<td>关闭失败禁止移交，通常返回 <code>STATE</code>，已有的 <code>SECURITY</code> 或 <code>POLICY</code> 优先。移交错误直接停止。</td>
+</tr>
+</tbody></table>
+<p><a target="_blank" rel="noopener" href="https://github.com/kindresy/sylicboot/blob/8eef18c0693f3e2cbcf037367e0dd5c4348de061/src/br_boot.c#L31"><code>br_emit()</code></a> 同步发布事件。读取时用全局事件序号调用 <code>br_event_at</code>，已经被覆盖的序号返回空指针。定位失败时，从首次异常向后追踪恢复过程、<code>CLOSE</code> 与最终出口。<code>FALLBACK</code> 和 <code>RESTORE</code> 对应换槽或换源，<code>FLASH_RECOVER</code> 只记录 SPI 同槽传输恢复。</p>
+<p>SPI 协商路径中，<code>DISCOVER</code> 标记器件探测，<code>NEGOTIATE</code> 标记本槽载荷协商。只有这条路径的 <code>BUS</code> 事件带有 <code>spi_protocol</code> 和 <code>spi_hz</code>。它们记录尝试的配置，<code>BUS OK</code> 在 <code>apply</code> 之前发出，需结合后续失败事件或 <code>READ</code> 判断是否生效。<code>br_report.flash_device</code> 保留发现结果，<code>flash_last</code> 保留最近一次请求的载荷配置。<code>flash_attempts</code> 累计所有槽的载荷配置尝试，不计 BI 之前的基础读配置。<code>flash_retries</code> 只在传输恢复成功后递增。</p>
+<h2 id="5-HAL-移植与验证"><a href="#5-HAL-移植与验证" class="headerlink" title="5. HAL 移植与验证"></a>5. HAL 移植与验证</h2><p>从 <a target="_blank" rel="noopener" href="https://github.com/kindresy/sylicboot/blob/8eef18c0693f3e2cbcf037367e0dd5c4348de061/include/br_boot.h"><code>br_hal</code></a> 和 <a target="_blank" rel="noopener" href="https://github.com/kindresy/sylicboot/blob/8eef18c0693f3e2cbcf037367e0dd5c4348de061/include/br_boot.h"><code>br_workspace</code></a> 开始。复位代码须先建立有效栈和 C 数据环境。调用者还需处理无效入参导致的 <code>BR_ERR_INVALID</code>，此时核心可能尚未调用 <code>halt</code>。</p>
+<ol>
+<li><strong>平台策略</strong>。接入 <code>snapshot_and_clear</code>、<code>pll</code>、<code>platform_ready</code>。根据阶段提供可选补丁。用独立的 <code>otp_ops</code> 与 <code>image_ops</code> 限制权限。宏执行前检查全部指令，实际访问前再授权，操作时限由回调保证。见<a href="/2026/12/16/sylicboot-macro/">宏接口</a>。</li>
+<li><strong>介质与会话</strong>。实现两层 <code>save/restore</code> 和端口生命周期。可在 <code>open</code> 中复用 <a target="_blank" rel="noopener" href="https://github.com/kindresy/sylicboot/blob/8eef18c0693f3e2cbcf037367e0dd5c4348de061/include/br_ctrl.h">控制器时序</a>。<code>br_boot</code> 仍检查 <code>switch_bus</code> 非空，传统存储路径由它核对总线能力。存储短读必须报错。下载接口按<a href="/2026/12/16/sylicboot-download/">完整帧契约</a>实现，需保证启动有界时禁用无限重试。</li>
+<li><strong>可选 SPI NOR 接口</strong>。启用协商时实现 <code>read_id</code>、<code>request</code>、<code>apply</code> 和 <code>restore</code>，支持 SFDP 时还应提供 <code>read_sfdp</code>。按平台核准的方式设置并读回 QE，区分模式位和等待周期。<code>close</code> 或槽快照恢复负责收尾，不能假设最后一次 <code>apply</code> 后必然调用传输恢复。</li>
+<li><strong>验证与移交</strong>。分别接入摘要、信任根及认证、解密、内存就绪、关闭和移交。禁用未验证的参考时钟通路。板级验证需覆盖 DMA 隔离、缓存维护、DDR 时序、跳转及停机行为。</li>
+</ol>
+<p>在仓库根目录运行 <code>python -X utf8 tools/run.py --crypto off</code> 可执行基础主机回归。具备密码库时改用 <code>--crypto on</code>。可用<a target="_blank" rel="noopener" href="https://github.com/kindresy/sylicboot/blob/8eef18c0693f3e2cbcf037367e0dd5c4348de061/examples/replay.c">回放程序</a> 对照三条路径。<code>flash</code> 先模拟 80 MHz 读取超时，再模拟 40 MHz 读出的数据与摘要不符，最终用 8 MHz 单线读成功移交 A。此时有两次 <code>FLASH_RECOVER</code>、零次快照恢复，镜像宏只运行一次。<code>fallback</code> 应恢复内层并移交 B，<code>tamper</code> 应终止且移交次数为零。</p>
+<table>
+<thead>
+<tr>
+<th>架构约束</th>
+<th>可执行用例</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>检查与移交顺序、请求只消费一次</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/kindresy/sylicboot/blob/8eef18c0693f3e2cbcf037367e0dd5c4348de061/tests/test_boot.c#L89">BOOT-03～05</a></td>
+</tr>
+<tr>
+<td>损坏、介质 I&#x2F;O、验签错误的分流</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/kindresy/sylicboot/blob/8eef18c0693f3e2cbcf037367e0dd5c4348de061/tests/test_boot.c#L130">BOOT-07～13</a>、<a target="_blank" rel="noopener" href="https://github.com/kindresy/sylicboot/blob/8eef18c0693f3e2cbcf037367e0dd5c4348de061/tests/test_boot.c#L331">BOOT-31</a></td>
+</tr>
+<tr>
+<td>加载地址、入口、格式和宏权限</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/kindresy/sylicboot/blob/8eef18c0693f3e2cbcf037367e0dd5c4348de061/tests/test_boot.c#L191">BOOT-15～17</a>、<a target="_blank" rel="noopener" href="https://github.com/kindresy/sylicboot/blob/8eef18c0693f3e2cbcf037367e0dd5c4348de061/tests/test_macro.c#L150">MAC-07～11</a></td>
+</tr>
+<tr>
+<td>跨复位提交、逐字节断电与陈旧计划</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/kindresy/sylicboot/blob/8eef18c0693f3e2cbcf037367e0dd5c4348de061/tests/test_boot.c#L312">BOOT-30</a>、<a target="_blank" rel="noopener" href="https://github.com/kindresy/sylicboot/blob/8eef18c0693f3e2cbcf037367e0dd5c4348de061/tests/test_ab.c#L232">AB-10～13</a></td>
+</tr>
+<tr>
+<td>两层快照、BI 读失败与关闭异常</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/kindresy/sylicboot/blob/8eef18c0693f3e2cbcf037367e0dd5c4348de061/tests/test_boot.c#L339">BOOT-32～35</a></td>
+</tr>
+<tr>
+<td>控制器等待、时钟回绕与总线能力</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/kindresy/sylicboot/blob/8eef18c0693f3e2cbcf037367e0dd5c4348de061/tests/test_boot.c#L376">BOOT-37～42</a></td>
+</tr>
+<tr>
+<td>参数表解析、器件表兜底与发现错误</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/kindresy/sylicboot/blob/8eef18c0693f3e2cbcf037367e0dd5c4348de061/tests/test_flash.c#L90">FLASH-01～12</a></td>
+</tr>
+<tr>
+<td>协议交集、频率上限、QE、时序与寻址边界</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/kindresy/sylicboot/blob/8eef18c0693f3e2cbcf037367e0dd5c4348de061/tests/test_flash.c#L315">FLASH-13～24</a></td>
+</tr>
+<tr>
+<td>初始读取、换器件、请求限速与同槽降档</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/kindresy/sylicboot/blob/8eef18c0693f3e2cbcf037367e0dd5c4348de061/tests/test_boot.c#L435">BOOT-43～47</a></td>
+</tr>
+<tr>
+<td>持续损坏后切槽、配置失败、QE 检查与恢复失败</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/kindresy/sylicboot/blob/8eef18c0693f3e2cbcf037367e0dd5c4348de061/tests/test_boot.c#L500">BOOT-48～51</a></td>
+</tr>
+<tr>
+<td>认证与摘要引擎错误、基础读、探测失败与四字节命令</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/kindresy/sylicboot/blob/8eef18c0693f3e2cbcf037367e0dd5c4348de061/tests/test_boot.c#L542">BOOT-52～56</a></td>
+</tr>
+<tr>
+<td>下载重试、迟到帧与真实算法回调</td>
+<td><a target="_blank" rel="noopener" href="https://github.com/kindresy/sylicboot/blob/8eef18c0693f3e2cbcf037367e0dd5c4348de061/tests/test_download.c#L236">DL-02～12</a>、<a target="_blank" rel="noopener" href="https://github.com/kindresy/sylicboot/blob/8eef18c0693f3e2cbcf037367e0dd5c4348de061/tools/crypto_test.py#L135">CR-01～08</a></td>
+</tr>
+</tbody></table>
+<p><a target="_blank" rel="noopener" href="https://github.com/kindresy/sylicboot/blob/8eef18c0693f3e2cbcf037367e0dd5c4348de061/mock/br_mock.c">主机 Mock</a> 验证编排、数据和错误出口，基础摘要与解密替身不提供实际密码保护。可选密码套件通过主机库验证算法与接口。以上测试不覆盖目标板复位向量、片上密钥保护、真实介质掉电特性及硬件执行时限。交叉链接成功也不能替代上板启动验证。</p>
+<hr>
+<p><a target="_blank" rel="noopener" href="https://github.com/kindresy/sylicboot/blob/8eef18c0693f3e2cbcf037367e0dd5c4348de061/docs/architecture.md">原文与代码 · kindresy&#x2F;SylicBoot</a> · <a href="/2026/12/16/sylicboot-guide/">返回 SylicBoot 文档导航</a></p>
+</article>
+<div class="article-footer">
+    <section id="license">
+      <div class="header"><span>许可协议</span></div>
+      <div class="body"><p>本文采用 <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">署名-非商业性使用-相同方式共享 4.0 国际</a> 许可协议，转载请注明出处。</p>
+</div>
+    </section>
+    
+
+</div>
+
+<div class="related-wrap" id="read-next"><section class="body"><div class="item" id="prev"><div class="note">较新文章</div><a href="/2026/12/16/sylicboot-design/">SylicBoot BootROM 设计方案</a></div><div class="item" id="next"><div class="note">较早文章</div><a href="/2026/12/16/sylicboot-features/">SylicBoot 特性分析与实现</a></div></section></div>
+
+
+
+
+
+
+<footer class="page-footer footnote"><hr><div class="text"><p>本站由 <a href="/">Luyuan</a> 使用 <a target="_blank" rel="noopener" href="https://github.com/xaoxuu/hexo-theme-stellar/tree/1.33.1">Stellar 1.33.1</a> 主题创建。<br>本博客所有文章除特别声明外，均采用 <a target="_blank" rel="noopener" href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> 许可协议，转载请注明出处。</p>
+</div></footer>
+<div class="main-mask" onclick="sidebar.dismiss()"></div></div><aside class="l_right">
+<div class="widgets">
+
+<widget class="widget-wrapper toc" id="data-toc" collapse="auto"><div class="widget-header dis-select"><span class="name">本文目录</span><a class="cap-action" onclick="sidebar.toggleTOC()" ><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg></a></div><div class="widget-body"><ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E5%88%86%E5%B1%82%E4%B8%8E%E4%BE%9D%E8%B5%96"><span class="toc-text">1. 分层与依赖</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E4%BB%8E%E5%A4%8D%E4%BD%8D%E5%88%B0%E7%A7%BB%E4%BA%A4"><span class="toc-text">2. 从复位到移交</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B9%B3%E5%8F%B0%E5%87%86%E5%A4%87%E4%B8%8E%E6%9D%A5%E6%BA%90%E9%80%89%E6%8B%A9"><span class="toc-text">平台准备与来源选择</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%AF%E9%80%89%E7%9A%84-SPI-NOR-%E8%B7%AF%E5%BE%84"><span class="toc-text">可选的 SPI NOR 路径</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%B8%A4%E5%B1%82%E5%BF%AB%E7%85%A7%E4%B8%8E%E5%90%8C%E6%A7%BD%E4%BC%A0%E8%BE%93%E6%81%A2%E5%A4%8D"><span class="toc-text">两层快照与同槽传输恢复</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E6%95%B0%E6%8D%AE%E6%B5%81%E4%B8%8E%E5%86%85%E5%AD%98%E8%BE%B9%E7%95%8C"><span class="toc-text">3. 数据流与内存边界</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E7%8A%B6%E6%80%81%E7%94%9F%E5%91%BD%E5%91%A8%E6%9C%9F%E4%B8%8E%E5%A4%B1%E8%B4%A5%E5%86%B3%E7%AD%96"><span class="toc-text">4. 状态生命周期与失败决策</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%8F%8C%E9%95%9C%E5%83%8F%E7%9A%84%E4%B8%89%E7%A7%8D%E7%8A%B6%E6%80%81"><span class="toc-text">双镜像的三种状态</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%A4%B1%E8%B4%A5%E6%97%B6%E5%A6%82%E4%BD%95%E9%80%89%E6%8B%A9%E4%B8%8B%E4%B8%80%E6%AD%A5"><span class="toc-text">失败时如何选择下一步</span></a></li></ol></li><li class="toc-item toc-level-2"><a class="toc-link" href="#5-HAL-%E7%A7%BB%E6%A4%8D%E4%B8%8E%E9%AA%8C%E8%AF%81"><span class="toc-text">5. HAL 移植与验证</span></a></li></ol></div><div class="widget-footer"><a class="top" onclick="util.scrollTop()"><svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><!-- Icon from Solar by 480 Design - https://creativecommons.org/licenses/by/4.0/ --><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path stroke-linejoin="round" d="m9 15.5l3-3l3 3m-6-4l3-3l3 3"/><path d="M7 3.338A9.95 9.95 0 0 1 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10S2 17.523 2 12c0-1.821.487-3.53 1.338-5"/></g></svg><span>回到顶部</span></a></div></widget>
+</div></aside><div class='float-panel'>
+  <button type='button' style='display:none' class='laptop-only rightbar-toggle mobile' onclick='sidebar.rightbar()'>
+    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6h11m-11 6h11m-11 6h11M4 6h1v4m-1 0h2m0 8H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
+  </button>
+  <button type='button' style='display:none' class='mobile-only leftbar-toggle mobile' onclick='sidebar.leftbar()'>
+    <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 11c0-3.771 0-5.657 1.172-6.828C4.343 3 6.229 3 10 3h4c3.771 0 5.657 0 6.828 1.172C22 5.343 22 7.229 22 11v2c0 3.771 0 5.657-1.172 6.828C19.657 21 17.771 21 14 21h-4c-3.771 0-5.657 0-6.828-1.172C2 18.657 2 16.771 2 13z"/><path id="sep" stroke-linecap="round" d="M5.5 10h6m-5 4h4m4.5 7V3"/></g></svg>
+  </button>
+</div>
+</div><div class="scripts">
+
+
+<script type="text/javascript">
+  window.canonical = {"originalHost":null,"officialHosts":["localhost"],"encoded":""};
+  const ctx = {
+    date_suffix: {
+      just: `刚刚`,
+      min: `分钟前`,
+      hour: `小时前`,
+      day: `天前`,
+    },
+    root : `/`,
+    tag_plugins: {
+      chat: Object.assign({"api":"https://siteinfo.listentothewind.cn/api/v1"}),
+    }
+  };
+
+  // required plugins (only load if needs)
+  if (`local_search`) {
+    ctx.search = {};
+    ctx.search.service = `local_search`;
+    if (ctx.search.service == 'local_search') {
+      let service_obj = Object.assign({}, `{"field":"all","path":"/search.json","content":true,"skip_search":null,"sort":"-date"}`);
+      ctx.search[ctx.search.service] = service_obj;
+    }
+  }
+  const def = {
+    avatar: `https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/avatar/round/3442075.svg`,
+    cover: `https://gcore.jsdelivr.net/gh/cdn-x/placeholder@1.0.12/cover/76b86c0226ffd.svg`,
+    loading: `https://api.iconify.design/eos-icons:three-dots-loading.svg?color=%231cd0fd`,
+  };
+  const deps = {
+    jquery: `/js/vendor/jquery-3.7.1.min.js`,
+    marked: `https://gcore.jsdelivr.net/npm/marked@13.0/lib/marked.umd.min.js`,
+    lazyload: `/%5Bobject%20Object%5D`
+  }
+  
+
+</script>
+
+<script type="text/javascript">
+  
+  function RunItem() {
+    this.list = []; // 存放回调函数
+    this.start = () => {
+      for (var i = 0; i < this.list.length; i++) {
+        this.list[i].run();
+      }
+    };
+    this.push = (fn, name, setRequestAnimationFrame = true) => {
+      let myfn = fn
+      if (setRequestAnimationFrame) {
+        myfn = () => {
+          utils.requestAnimationFrame(fn)
+        }
+      }
+      var f = new Item(myfn, name);
+      this.list.push(f);
+    };
+    this.remove = (name) => {
+      for (let index = 0; index < this.list.length; index++) {
+        const e = this.list[index];
+        if (e.name == name) {
+          this.list.splice(index, 1);
+        }
+      }
+    }
+    // 构造一个可以run的对象
+    function Item(fn, name) {
+      // 函数名称
+      this.name = name || fn.name;
+      // run方法
+      this.run = () => {
+        try {
+          fn()
+        } catch (error) {
+          console.log(error);
+        }
+      };
+    }
+  }
+
+  const utils = {
+    // 懒加载 css https://github.com/filamentgroup/loadCSS
+    css: (href, before, media, attributes) => {
+      var doc = window.document;
+      var ss = doc.createElement("link");
+      var ref;
+      if (before) {
+        ref = before;
+      } else {
+        var refs = (doc.body || doc.getElementsByTagName("head")[0]).childNodes;
+        ref = refs[refs.length - 1];
+      }
+      var sheets = doc.styleSheets;
+      if (attributes) {
+        for (var attributeName in attributes) {
+          if (attributes.hasOwnProperty(attributeName)) {
+            ss.setAttribute(attributeName, attributes[attributeName]);
+          }
+        }
+      }
+      ss.rel = "stylesheet";
+      ss.href = href;
+      ss.media = "only x";
+      function ready(cb) {
+        if (doc.body) {
+          return cb();
+        }
+        setTimeout(function () {
+          ready(cb);
+        });
+      }
+      ready(function () {
+        ref.parentNode.insertBefore(ss, before ? ref : ref.nextSibling);
+      });
+      var onloadcssdefined = function (cb) {
+        var resolvedHref = ss.href;
+        var i = sheets.length;
+        while (i--) {
+          if (sheets[i].href === resolvedHref) {
+            return cb();
+          }
+        }
+        setTimeout(function () {
+          onloadcssdefined(cb);
+        });
+      };
+      function loadCB() {
+        if (ss.addEventListener) {
+          ss.removeEventListener("load", loadCB);
+        }
+        ss.media = media || "all";
+      }
+      if (ss.addEventListener) {
+        ss.addEventListener("load", loadCB);
+      }
+      ss.onloadcssdefined = onloadcssdefined;
+      onloadcssdefined(loadCB);
+      return ss;
+    },
+
+    js: (src, opt) => new Promise((resolve, reject) => {
+      var script = document.createElement('script');
+      if (src.startsWith('/')) {
+        src = ctx.root + src.substring(1);
+      }
+      script.src = src;
+      if (opt) {
+        for (let key of Object.keys(opt)) {
+          script[key] = opt[key]
+        }
+      } else {
+        // 默认异步，如果需要同步，第二个参数传入 {} 即可
+        script.async = true
+      }
+      script.onerror = reject
+      script.onload = script.onreadystatechange = function () {
+        const loadState = this.readyState
+        if (loadState && loadState !== 'loaded' && loadState !== 'complete') return
+        script.onload = script.onreadystatechange = null
+        resolve()
+      }
+      document.head.appendChild(script)
+    }),
+
+    jq: (fn) => {
+      if (typeof jQuery === 'undefined') {
+        utils.js(deps.jquery).then(fn)
+      } else {
+        fn()
+      }
+    },
+
+    onLoading: (el) => {
+      if (el) {
+        $(el).append('<div class="loading-wrap"><svg xmlns="http://www.w3.org/2000/svg" width="2em" height="2em" preserveAspectRatio="xMidYMid meet" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"><path stroke-dasharray="60" stroke-dashoffset="60" stroke-opacity=".3" d="M12 3C16.9706 3 21 7.02944 21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3Z"><animate fill="freeze" attributeName="stroke-dashoffset" dur="1.3s" values="60;0"/></path><path stroke-dasharray="15" stroke-dashoffset="15" d="M12 3C16.9706 3 21 7.02944 21 12"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.3s" values="15;0"/><animateTransform attributeName="transform" dur="1.5s" repeatCount="indefinite" type="rotate" values="0 12 12;360 12 12"/></path></g></svg></div>');
+      }
+    },
+    onLoadSuccess: (el) => {
+      if (el) {
+        $(el).find('.loading-wrap').remove();
+      }
+    },
+    onLoadFailure: (el) => {
+      if (el) {
+        $(el).find('.loading-wrap svg').remove();
+        $(el).find('.loading-wrap').append('<svg xmlns="http://www.w3.org/2000/svg" width="2em" height="2em" preserveAspectRatio="xMidYMid meet" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path stroke-dasharray="60" stroke-dashoffset="60" d="M12 3L21 20H3L12 3Z"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.5s" values="60;0"/></path><path stroke-dasharray="6" stroke-dashoffset="6" d="M12 10V14"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.6s" dur="0.2s" values="6;0"/></path></g><circle cx="12" cy="17" r="1" fill="currentColor" fill-opacity="0"><animate fill="freeze" attributeName="fill-opacity" begin="0.8s" dur="0.4s" values="0;1"/></circle></svg>');
+        $(el).find('.loading-wrap').addClass('error');
+      }
+    },
+    request: (el, url, callback, onFailure) => {
+      const maxRetry = 3;
+      let retryCount = 0;
+
+      return new Promise((resolve, reject) => {
+        const load = () => {
+          utils.onLoading?.(el);
+
+          let timedOut = false;
+          const timeout = setTimeout(() => {
+            timedOut = true;
+            console.warn('[request] 超时:', url);
+
+            if (++retryCount >= maxRetry) {
+              utils.onLoadFailure?.(el);
+              onFailure?.();
+              reject('请求超时');
+            } else {
+              setTimeout(load, 1000);
+            }
+          }, 5000);
+
+          fetch(url).then(resp => {
+            if (timedOut) return;
+            clearTimeout(timeout);
+
+            if (!resp.ok) throw new Error('响应失败');
+            return resp;
+          }).then(data => {
+            if (timedOut) return;
+            utils.onLoadSuccess?.(el);
+            callback(data);
+            resolve(data);
+          }).catch(err => {
+            clearTimeout(timeout);
+            console.warn('[request] 错误:', err);
+
+            if (++retryCount >= maxRetry) {
+              utils.onLoadFailure?.(el);
+              onFailure?.();
+              reject(err);
+            } else {
+              setTimeout(load, 1000);
+            }
+          });
+        };
+
+        load();
+      });
+    },
+    requestWithoutLoading: (url, options = {}, maxRetry = 2, timeout = 5000) => {
+      return new Promise((resolve, reject) => {
+        let retryCount = 0;
+
+        const tryRequest = () => {
+          let timedOut = false;
+          const timer = setTimeout(() => {
+            timedOut = true;
+            if (++retryCount > maxRetry) reject('timeout');
+            else tryRequest();
+          }, timeout);
+
+          fetch(url, options)
+            .then(resp => {
+              clearTimeout(timer);
+              if (!resp.ok) throw new Error('bad response');
+              resolve(resp);
+            })
+            .catch(err => {
+              clearTimeout(timer);
+              if (++retryCount > maxRetry) reject(err);
+              else setTimeout(tryRequest, 500);
+            });
+        };
+
+        tryRequest();
+      });
+    },
+    /********************** requestAnimationFrame ********************************/
+    // 1、requestAnimationFrame 会把每一帧中的所有 DOM 操作集中起来，在一次重绘或回流中就完成，并且重绘或回流的时间间隔紧紧跟随浏览器的刷新频率，一般来说，这个频率为每秒60帧。
+    // 2、在隐藏或不可见的元素中，requestAnimationFrame 将不会进行重绘或回流，这当然就意味着更少的的 cpu，gpu 和内存使用量。
+    requestAnimationFrame: (fn) => {
+      if (!window.requestAnimationFrame) {
+        window.requestAnimationFrame = window.requestAnimationFrame || window.mozRequestAnimationFrame || window.webkitRequestAnimationFrame;
+      }
+      window.requestAnimationFrame(fn)
+    },
+    dark: {},
+  };
+
+  // utils.dark.mode 当前模式 dark or light
+  // utils.dark.toggle() 暗黑模式触发器
+  // utils.dark.push(callBack[,"callBackName"]) 传入触发器回调函数
+  utils.dark.method = {
+    toggle: new RunItem(),
+  };
+  utils.dark = Object.assign(utils.dark, {
+    push: utils.dark.method.toggle.push,
+  });
+</script>
+<script>
+  const sidebar = {
+    leftbar: () => {
+      if (l_body) {
+        l_body.toggleAttribute('leftbar');
+        l_body.removeAttribute('rightbar');
+      }
+    },
+    rightbar: () => {
+      if (l_body) {
+        l_body.toggleAttribute('rightbar');
+        l_body.removeAttribute('leftbar');
+      }
+    },
+    dismiss: () => {
+      if (l_body) {
+        l_body.removeAttribute('leftbar');
+        l_body.removeAttribute('rightbar');
+      }
+    },
+    toggleTOC: () => {
+      document.querySelector('#data-toc').classList.toggle('collapse');
+    }
+  }
+</script>
+<script type="text/javascript">
+  (() => {
+    const tagSwitchers = document.querySelectorAll('.tag-subtree.parent-tag > a > .tag-switcher-wrapper')
+    for (const tagSwitcher of tagSwitchers) {
+      tagSwitcher.addEventListener('click', (e) => {
+        const parent = e.target.closest('.tag-subtree.parent-tag')
+        parent.classList.toggle('expanded')
+        e.preventDefault()
+      })
+    }
+
+    // Get active tag from query string, then activate it.
+    const urlParams = new URLSearchParams(window.location.search)
+    const activeTag = urlParams.get('tag')
+    if (activeTag) {
+      let tag = document.querySelector(`.tag-subtree[data-tag="${activeTag}"]`)
+      if (tag) {
+        tag.querySelector('a').classList.add('active')
+        
+        while (tag) {
+          tag.classList.add('expanded')
+          tag = tag.parentElement.closest('.tag-subtree.parent-tag')
+        }
+      }
+    }
+  })()
+</script>
+
+<script async src="https://gcore.jsdelivr.net/npm/vanilla-lazyload@19.1/dist/lazyload.min.js"></script>
+<script>
+  // https://www.npmjs.com/package/vanilla-lazyload
+  // Set the options globally
+  // to make LazyLoad self-initialize
+  window.lazyLoadOptions = {
+    elements_selector: ".lazy",
+    callback_loaded: (el) => {
+      el.classList.add('loaded');
+      const wrapper = el.closest('.lazy-box');
+      const icon = wrapper?.querySelector('.lazy-icon');
+      if (icon) icon.remove();
+    }
+  };
+  // Listen to the initialization event
+  // and get the instance of LazyLoad
+  window.addEventListener(
+    "LazyLoad::Initialized",
+    function (event) {
+      window.lazyLoadInstance = event.detail.instance;
+    },
+    false
+  );
+  document.addEventListener('DOMContentLoaded', function () {
+    window.lazyLoadInstance?.update();
+  });
+
+  window.wrapLazyloadImages = (container) => {
+    if (typeof container === 'string') {
+      container = document.querySelector(container);
+    }
+    if (!container) return;
+    
+    const images = container.querySelectorAll('img');
+    images.forEach((img) => {
+      if (img.classList.contains('lazy')) return;
+
+      const src = img.getAttribute('src');
+      if (!src) return;
+
+      const wrapper = document.createElement('div');
+      wrapper.className = 'lazy-box';
+
+      const newImg = img.cloneNode();
+      newImg.removeAttribute('src');
+      newImg.setAttribute('data-src', src);
+      newImg.classList.add('lazy');
+
+      const icon = document.createElement('div');
+      icon.className = 'lazy-icon';
+      if (def.loading) {
+        icon.style.backgroundImage = `url("${def.loading}")`;
+      }
+
+      wrapper.appendChild(newImg);
+      wrapper.appendChild(icon);
+
+      img.replaceWith(wrapper);
+    });
+
+    // 通知 LazyLoad 更新
+    if (window.lazyLoadInstance?.update) {
+      window.lazyLoadInstance.update();
+    }
+  }
+  
+</script>
+
+<!-- required -->
+<script src="/js/main.js?v=1.33.1" defer></script>
+
+<script type="text/javascript">
+  const applyTheme = (theme) => {
+    if (theme === 'auto') {
+      document.documentElement.removeAttribute('data-theme')
+    } else {
+      document.documentElement.setAttribute('data-theme', theme)
+    }
+
+    // applyThemeToGiscus(theme)
+  }
+
+  // FIXME: 这会导致无法使用 preferred_color_scheme 以外的主题
+  const applyThemeToGiscus = (theme) => {
+    // theme = theme === 'auto' ? 'preferred_color_scheme' : theme
+    const cmt = document.getElementById('giscus')
+    if (cmt) {
+      // This works before giscus load.
+      cmt.setAttribute('data-theme', theme)
+    }
+
+    const iframe = document.querySelector('#comments > section.giscus > iframe')
+    if (iframe) {
+      // This works after giscus loaded.
+      const src = iframe.src
+      const newSrc = src.replace(/theme=[\w]+/, `theme=${theme}`)
+      iframe.src = newSrc
+    }
+  }
+
+  const switchTheme = () => {
+    // light -> dark -> auto -> light -> ...
+    const currentTheme = document.documentElement.getAttribute('data-theme')
+    let newTheme;
+    switch (currentTheme) {
+      case 'light':
+        newTheme = 'dark'
+        break
+      case 'dark':
+        newTheme = 'auto'
+        break
+      default:
+        newTheme = 'light'
+    }
+    applyTheme(newTheme)
+    window.localStorage.setItem('Stellar.theme', newTheme)
+    utils.dark.mode = newTheme === 'auto' ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : newTheme;
+    utils.dark.method.toggle.start();
+
+    const messages = {
+      light: `切换到浅色模式`,
+      dark: `切换到深色模式`,
+      auto: `切换到跟随系统配色`,
+    }
+    hud?.toast?.(messages[newTheme])
+  }
+
+  (() => {
+    // Apply user's preferred theme, if any.
+    const theme = window.localStorage.getItem('Stellar.theme')
+    if (theme !== null) {
+      applyTheme(theme)
+    } else {
+      utils.dark.mode = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    }
+    utils.dark.method.toggle.start();
+  })()
+</script>
+
+
+<!-- optional -->
+
+
+
+<script defer>
+  window.addEventListener('DOMContentLoaded', (event) => {
+    ctx.services = Object.assign({}, JSON.parse(`{"mdrender":{"js":"/js/services/mdrender.js"},"siteinfo":{"js":"/js/services/siteinfo.js","api":null},"ghinfo":{"js":"/js/services/ghinfo.js"},"rating":{"js":"/js/services/rating.js","api":"https://star-vote.xaox.cc/api/rating"},"vote":{"js":"/js/services/vote.js","api":"https://star-vote.xaox.cc/api/vote"},"sites":{"js":"/js/services/sites.js"},"friends":{"js":"/js/services/friends.js"},"friends_and_posts":{"js":"/js/services/friends_and_posts.js"},"timeline":{"js":"/js/services/timeline.js"},"fcircle":{"js":"/js/services/fcircle.js"},"weibo":{"js":"/js/services/weibo.js"},"memos":{"js":"/js/services/memos.js"},"voice":{"js":"/js/plugins/voice.js"},"video":{"js":"/js/plugins/video.js"},"download-file":{"js":"/js/plugins/download-file.js"},"twikoo":{"js":"/js/services/twikoo_latest_comment.js"},"waline":{"js":"/js/services/waline_latest_comment.js"},"artalk":{"js":"/js/services/artalk_latest_comment.js"},"giscus":{"js":"/js/services/giscus_latest_comment.js"},"contributors":{"edit_this_page":{"_posts/":null,"wiki/stellar/":"https://github.com/xaoxuu/hexo-theme-stellar-docs/blob/main/"},"js":"/js/services/contributors.js"}}`));
+    for (let id of Object.keys(ctx.services)) {
+      const js = ctx.services[id].js;
+      if (id == 'siteinfo') {
+        ctx.cardlinks = document.querySelectorAll('a.link-card[cardlink]');
+        if (ctx.cardlinks?.length > 0) {
+          utils.js(js, { defer: true }).then(function () {
+            setCardLink(ctx.cardlinks);
+          });
+        }
+      } else if (id == 'voice') {
+        ctx.voiceAudios = document.querySelectorAll('.voice>audio');
+        if (ctx.voiceAudios?.length > 0) {
+          utils.js(js, { defer: true }).then(function () {
+            createVoiceDom(ctx.voiceAudios);
+          });
+        }
+      } else if (id == 'video') {
+        ctx.videos = document.querySelectorAll('.video>video');
+        if (ctx.videos?.length > 0) {
+          utils.js(js, { defer: true }).then(function () {
+            videoEvents(ctx.videos);
+          });
+        }
+      } else if (id == 'download-file') {
+        ctx.files = document.querySelectorAll('.file');
+        if (ctx.files?.length > 0) {
+          utils.js(js, { defer: true }).then(function () {
+            downloadFileEvent(ctx.files);
+          });
+        }
+      } else {
+        const els = document.getElementsByClassName(`ds-${id}`);
+        if (els?.length > 0) {
+          utils.jq(() => {
+            if (id == 'timeline' || 'memos' || 'marked') {
+              utils.js(deps.marked).then(function () {
+                utils.js(js, { defer: true });
+              });
+            } else {
+              utils.js(js, { defer: true });
+            }
+          });
+        }
+      }
+    }
+
+    // chat iphone time
+    let phoneTimes = document.querySelectorAll('.chat .status-bar .time');
+
+    if (phoneTimes.length > 0) {
+      NowTime();
+      var date = new Date();
+      var sec = date.getSeconds();
+      var firstAdjustInterval = setInterval(firstAdjustTime, 1000 * (60 - sec));
+    }
+
+    function firstAdjustTime() {
+      NowTime();
+      clearInterval(firstAdjustInterval);
+      setInterval(NowTime, 1000 * 60);
+    }
+
+    function NowTime() {
+      for (let i = 0; i < phoneTimes.length; ++i) {
+        var timeSpan = phoneTimes[i];
+        var date = new Date();
+        var hour = date.getHours();
+        var min = date.getMinutes();
+        timeSpan.innerHTML = check(hour) + ":" + check(min);
+      }
+    };
+
+    function check(val) {
+      if (val < 10) {
+        return ("0" + val);
+      }
+      return (val);
+    }
+
+    // chat quote
+    const chat_quote_obverser = new IntersectionObserver((entries, observer) => {
+      entries.filter((entry) => { return entry.isIntersecting }).sort((a, b) => a.intersectionRect.y !== b.intersectionRect.y ? a.intersectionRect.y - b.intersectionRect.y : a.intersectionRect.x - b.intersectionRect.x).forEach((entry, index) => {
+          observer.unobserve(entry.target);
+          setTimeout(() => {
+            entry.target.classList.add('quote-blink');
+            setTimeout(() => {
+              entry.target.classList.remove('quote-blink');
+            }, 1000);
+          }, Math.max(100, 16) * (index + 1));
+        });
+    });
+
+    var chatQuotes = document.querySelectorAll(".chat .talk .quote");
+    chatQuotes.forEach((quote) => {
+      quote.addEventListener('click', function () {
+        var chatCellDom = document.getElementById("quote-" + quote.getAttribute("quotedCellTag"));
+        if (chatCellDom) {
+          var chatDiv = chatCellDom.parentElement;
+          var mid = chatDiv.clientHeight / 2;
+          var offsetTop = chatCellDom.offsetTop;
+          if (offsetTop > mid - chatCellDom.clientHeight / 2) {
+            chatDiv.scrollTo({
+              top: chatCellDom.offsetTop - mid + chatCellDom.clientHeight / 2,
+              behavior: "smooth"
+            });
+          } else {
+            chatDiv.scrollTo({
+              top: 0,
+              behavior: "smooth"
+            });
+          }
+          chat_quote_obverser.observe(chatCellDom);
+        }
+      });
+    });
+  });
+</script>
+
+<script>
+  window.addEventListener('DOMContentLoaded', (event) => {
+    ctx.search = {
+      path: `/search.json`,
+    }
+    utils.js('/js/search/local-search.js', { defer: true });
+  });
+</script><script>
+  window.FPConfig = {
+    delay: 0,
+    ignoreKeywords: [],
+    maxRPS: 5,
+    hoverDelay: 25
+  };
+</script>
+<script defer src="https://gcore.jsdelivr.net/npm/flying-pages@2/flying-pages.min.js"></script><script>
+  ctx.fancybox = {
+    selector: `.timenode p>img`,
+    css: `https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css`,
+    js: `https://gcore.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.umd.js`
+  };
+  var selector = '[data-fancybox]:not(.error), .with-fancybox .atk-content img:not([atk-emoticon])';
+  if (ctx.fancybox.selector) {
+    selector += `, ${ctx.fancybox.selector}`
+  }
+  var needFancybox = document.querySelectorAll(selector).length !== 0;
+  if (!needFancybox) {
+    const memos = document.getElementsByClassName('ds-memos');
+    if (memos != undefined && memos.length > 0) {
+      needFancybox = true;
+    }
+    const fancybox = document.getElementsByClassName('with-fancybox');
+    if (fancybox != undefined && fancybox.length > 0) {
+      needFancybox = true;
+    }
+  }
+  if (needFancybox) {
+    utils.css(ctx.fancybox.css);
+    utils.js(ctx.fancybox.js, { defer: true }).then(function () {
+      Fancybox.bind(selector, {
+        hideScrollbar: false,
+        Thumbs: {
+          autoStart: false,
+        },
+        caption: (fancybox, slide) => {
+          return slide.triggerEl.alt || slide.triggerEl.dataset.caption || null
+        }
+      });
+    })
+  }
+</script>
+<script>
+  window.addEventListener('DOMContentLoaded', (event) => {
+    const swiper_api = document.getElementById('swiper-api');
+    if (swiper_api != undefined) {
+      utils.css(`https://unpkg.com/swiper@10.3/swiper-bundle.min.css`);
+      utils.js(`https://unpkg.com/swiper@10.3/swiper-bundle.min.js`, { defer: true }).then(function () {
+        const effect = swiper_api.getAttribute('effect') || '';
+        var swiper = new Swiper('.swiper#swiper-api', {
+          slidesPerView: 'auto',
+          spaceBetween: 8,
+          centeredSlides: true,
+          effect: effect,
+          rewind: true,
+          pagination: {
+            el: '.swiper-pagination',
+            clickable: true,
+          },
+          navigation: {
+            nextEl: '.swiper-button-next',
+            prevEl: '.swiper-button-prev',
+          },
+        });
+      })
+    }
+  });
+</script>
+<script defer type="text/javascript" src="https://unpkg.com/mermaid@11.12.3/dist/mermaid.min.js"></script>
+<script>
+  window.addEventListener('DOMContentLoaded', (event) => {
+    var mermaid_config = {
+      startOnLoad: true,
+      theme:
+        "auto" == "auto" &&
+          window.matchMedia("(prefers-color-scheme: dark)").matches
+          ? "dark"
+          : "default",
+      logLevel: 3,
+      themeVariables: {
+        darkMode: true
+      },
+      flowchart: {
+        useMaxWidth: false,
+        htmlLabels: true,
+        curve: "linear"
+      },
+      gantt: {
+        axisFormat: "%Y/%m/%d"
+      },
+      sequence: {
+        actorMargin: 50
+      }
+    }
+    mermaid.initialize(mermaid_config);
+  });
+</script><script>
+  document.addEventListener('DOMContentLoaded', function () {
+    window.codeElements = document.querySelectorAll('.code');
+    if (window.codeElements.length > 0) {
+      ctx.copycode = {
+        default_text: `Copy`,
+        success_text: `Copied`,
+        toast: `复制成功`,
+      };
+      utils.js('/js/plugins/copycode.js');
+    }
+  });
+</script>
+
+
+<!-- inject -->
+
+
+</div><!-- hexo injector body_end start --><script defer src="/js/engineering.js?v=20261127-1"></script><!-- hexo injector body_end end --></body></html>

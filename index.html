@@ -66,7 +66,7 @@
 
 <widget class="widget-wrapper engineering-related">
   <div class="widget-header"><span class="name">最近发布</span></div>
-  <ul><li><a href="/2026/12/12/mcu-spi-management-development-brief/">内部 AI 开发提示词 · MCU 模拟端与 SPI 管理适配</a></li><li><a href="/2026/12/12/imx93-dual-binding-management-stack/">i.MX93—cur-proj 双端 MCTP/PLDM 软件架构与实现说明</a></li><li><a href="/2026/12/12/mcu-spi-management-milestones/">MCU 模拟端与 SPI 管理适配 · 开发里程碑</a></li><li><a href="/2026/12/12/accelerator-card-management-wiring/">cur-proj 算力卡与服务器 BMC 的带外管理硬件设计</a></li><li><a href="/2026/12/12/pre-silicon-management-testcases/">cur-proj 硅前系统验证需求与用例 · MCTP / PLDM</a></li><li><a href="/2026/12/01/hevc-output-buffer-return/">H.265 解码器为什么对同一帧连打两条归还告警？</a></li></ul>
+  <ul><li><a href="/2026/12/16/sylicboot-guide/">SylicBoot 文档导航：从第一轮启动回放开始</a></li><li><a href="/2026/12/16/sylicboot-board-porting/">SylicBoot 板级移植：从主机 Mock 到真实 HAL</a></li><li><a href="/2026/12/16/sylicboot-design/">SylicBoot BootROM 设计方案</a></li><li><a href="/2026/12/16/sylicboot-architecture/">SylicBoot 软件架构</a></li><li><a href="/2026/12/16/sylicboot-features/">SylicBoot 特性分析与实现</a></li><li><a href="/2026/12/16/sylicboot-user-guide/">SylicBoot 使用手册</a></li></ul>
 </widget>
 <widget class="widget-wrapper engineering-utilities"><a href="/engineering/">工程记录</a><a href="/archives/">归档</a><a href="/tags/">标签</a></widget>
 </div>
@@ -135,103 +135,121 @@
 
 <div class="post-list post engineering-post-list">
   
-    <a class="post-card post" href="/2026/12/12/mcu-spi-management-development-brief/">
+    <a class="post-card post" href="/2026/12/16/sylicboot-guide/">
 <article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">阅读笔记</span><span>MCTP 与 PLDM</span></div>
-  <h2 class="post-title">内部 AI 开发提示词 · MCU 模拟端与 SPI 管理适配</h2>
-  <p class="engineering-excerpt">请在能够访问 i.MX93 Host、cur-proj baremetal 工程和 HAPS 台架的环境中执行以下任务。完成源码调查、双端实现、构建、必要测试和交付说明，使新增软件具备明确的运行入口和可验证的结果。
-1. 任务背景与本阶段…</p>
-  <div class="entry-meta"><span>2026-12-12</span></div>
+  <div class="entry-kicker"><span class="article-type">教程</span><span>处理器架构</span></div>
+  <h2 class="post-title">SylicBoot 文档导航：从第一轮启动回放开始</h2>
+  <p class="engineering-excerpt">第一次看 BootROM，最容易把读失败、镜像损坏和验签失败当成一回事。SylicBoot 的启动回放可以把这三条路径放在一起看。想直接动手，可以先跑一遍使用手册里的主机测试。要移植到板上，再沿软件架构读到 HAL。
+SylicBoot …</p>
+  <div class="entry-meta"><span>2026-12-16</span></div>
 </article>
 </a>
   
-    <a class="post-card post" href="/2026/12/12/imx93-dual-binding-management-stack/">
+    <a class="post-card post" href="/2026/12/16/sylicboot-board-porting/">
 <article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">源码分析</span><span>MCTP 与 PLDM</span></div>
-  <h2 class="post-title">i.MX93—cur-proj 双端 MCTP/PLDM 软件架构与实现说明</h2>
-  <p class="engineering-excerpt">目前已经建立了从 i.MX93 Linux 用户态命令到 cur-proj 裸机固件、再将响应返回应用的完整链路。Host 用 libpldm 编解码管理命令，通过 AF_MCTP 进入 Linux 内核。芯片端用 libmctp 处理传…</p>
-  <div class="entry-meta"><span>2026-12-12</span></div>
+  <div class="entry-kicker"><span class="article-type">教程</span><span>处理器架构</span></div>
+  <h2 class="post-title">SylicBoot 板级移植：从主机 Mock 到真实 HAL</h2>
+  <p class="engineering-excerpt">代码边界核心只编译 src/*.c 和 include/，依赖标准整数、布尔和长度类型。所有运行时状态均由调用者或当前调用栈持有，没有可写全局状态、堆分配、线程、文件系统或串口打印。不同实例不得共用同一块暂存区和同一个非重入外设。不要把 …</p>
+  <div class="entry-meta"><span>2026-12-16</span></div>
 </article>
 </a>
   
-    <a class="post-card post" href="/2026/12/12/mcu-spi-management-milestones/">
+    <a class="post-card post" href="/2026/12/16/sylicboot-design/">
 <article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">工程里程碑</span><span>MCTP 与 PLDM</span></div>
-  <h2 class="post-title">MCU 模拟端与 SPI 管理适配 · 开发里程碑</h2>
-  <p class="engineering-excerpt">将开发拆为 M00—M13 共 14 个小步。每步交付一个可构建、可重复验收的增量，按依赖顺序推进。实施路线为统一接口、SPI 资源访问、外部代理业务、卡级职责，再进入共享 SMBus 的主动访问与竞争验证。
-当前基线是 R_LINK 贴…</p>
-  <div class="entry-meta"><span>2026-12-12</span></div>
+  <div class="entry-kicker"><span class="article-type">阅读笔记</span><span>处理器架构</span></div>
+  <h2 class="post-title">SylicBoot BootROM 设计方案</h2>
+  <p class="engineering-excerpt">
+SylicBoot　　系统软件设计规范
+
+复位后，BootROM 建立最小运行环境，选择启动来源，验证并加载镜像，再将控制权交给下一阶段软件。设计的核心是让每次启动都有确定的镜像选择、错误出口和可追踪的执行状态。
+章节导航
+
+
+章节
+设…</p>
+  <div class="entry-meta"><span>2026-12-16</span></div>
 </article>
 </a>
   
-    <a class="post-card post" href="/2026/12/12/accelerator-card-management-wiring/">
+    <a class="post-card post" href="/2026/12/16/sylicboot-architecture/">
 <article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">教程</span><span>MCTP 与 PLDM</span></div>
-  <h2 class="post-title">cur-proj 算力卡与服务器 BMC 的带外管理硬件设计</h2>
-  <p class="engineering-excerpt">服务器 BMC 想知道 cur-proj 的温度，可以直接问芯片，也可以问卡上的 MCU。这两条路对应算力卡的两种装配方式。R_LINK 贴装时，cur-proj 和板载 GD32F527 一起接入服务器管理总线。R_LINK 不贴装时，…</p>
-  <div class="entry-meta"><span>2026-12-12</span></div>
+  <div class="entry-kicker"><span class="article-type">源码分析</span><span>处理器架构</span></div>
+  <h2 class="post-title">SylicBoot 软件架构</h2>
+  <p class="engineering-excerpt">SylicBoot 是一个同步执行的 C11 启动核心。平台从复位入口调用 br_boot()，核心选择镜像、检查可执行条件，最后把经过验证的字节和目标地址交给平台。一次启动最多调用一次 handoff。平台接手之后，即使移交返回错误，核…</p>
+  <div class="entry-meta"><span>2026-12-16</span></div>
 </article>
 </a>
   
-    <a class="post-card post" href="/2026/12/12/pre-silicon-management-testcases/">
+    <a class="post-card post" href="/2026/12/16/sylicboot-features/">
 <article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">教程</span><span>MCTP 与 PLDM</span></div>
-  <h2 class="post-title">cur-proj 硅前系统验证需求与用例 · MCTP / PLDM</h2>
-  <p class="engineering-excerpt">验证目标　从服务器 BMC 发起一笔真实的管理操作，证明它到达了正确的算力卡资源，cur-proj 看到的请求、产生的副作用、返回给请求方的结果三者一致。再在仲裁、背压、重启或链路中断时，证明系统仍能给出可信的结果并恢复服务。
-两种装配要…</p>
-  <div class="entry-meta"><span>2026-12-12</span></div>
+  <div class="entry-kicker"><span class="article-type">源码分析</span><span>处理器架构</span></div>
+  <h2 class="post-title">SylicBoot 特性分析与实现</h2>
+  <p class="engineering-excerpt">SylicBoot 将一次启动分为平台准备、来源选择、镜像处理和控制权移交。能否重试取决于故障发生的位置、已经改变的硬件状态，以及下一次尝试是否仍满足信任策略。 例如，SPI NOR 高速读取失败时先在当前槽降级。兼容读仍确认载荷损坏才允…</p>
+  <div class="entry-meta"><span>2026-12-16</span></div>
 </article>
 </a>
   
-    <a class="post-card post" href="/2026/12/01/hevc-output-buffer-return/">
+    <a class="post-card post" href="/2026/12/16/sylicboot-user-guide/">
 <article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">源码分析</span><span>视频编解码</span></div>
-  <h2 class="post-title">H.265 解码器为什么对同一帧连打两条归还告警？</h2>
-  <p class="engineering-excerpt">从一对看似矛盾的告警读懂输出缓冲区怎样借出和归还，再看停止解码时还缺哪条证据。</p>
-  <div class="entry-meta"><span>2026-12-01</span></div>
+  <div class="entry-kicker"><span class="article-type">教程</span><span>处理器架构</span></div>
+  <h2 class="post-title">SylicBoot 使用手册</h2>
+  <p class="engineering-excerpt">SylicBoot 在本机执行 C11 启动核心。虚拟控制器、存储介质和 RAM 由 Mock 提供，程序不会读写本机的物理启动盘。第一次使用建议先跑基础回归，再对比两条启动轨迹，弄清楚何时可以切换备用镜像、何时必须停机。
+1. 从克隆到…</p>
+  <div class="entry-meta"><span>2026-12-16</span></div>
 </article>
 </a>
   
-    <a class="post-card post" href="/2026/12/01/local-manual-knowledge-base/">
+    <a class="post-card post" href="/2026/12/16/sylicboot-flash-sfdp/">
 <article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">教程</span><span>工程实践</span></div>
-  <h2 class="post-title">手册进了知识库，还能顺着回答找回原图吗？</h2>
-  <p class="engineering-excerpt">用一页带接线示意的自制手册，在 kb-agent 里实测重复导入、丢图、引用回退，以及人工修订如何进入正式笔记。</p>
-  <div class="entry-meta"><span>2026-12-01</span></div>
+  <div class="entry-kicker"><span class="article-type">源码分析</span><span>处理器架构</span></div>
+  <h2 class="post-title">SPI NOR 器件发现与 SFDP 解析</h2>
+  <p class="engineering-excerpt">启动时先用低速单线读出器件能力，再决定是否提速。br_flash_discover 只调用读回调，成功时一次性写出 br_flash_device。协议协商 还要检查访问窗口、控制器、板级布线和镜像请求。发现阶段不写寄存器、不切时钟，也不…</p>
+  <div class="entry-meta"><span>2026-12-16</span></div>
 </article>
 </a>
   
-    <a class="post-card post" href="/2026/12/01/cpu-gpu-clock-correlation/">
+    <a class="post-card post" href="/2026/12/16/sylicboot-flash-negotiation/">
 <article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">教程</span><span>GPU 通信</span></div>
-  <h2 class="post-title">CPU 用纳秒，GPU 用 tick，怎样把两段日志对到一起？</h2>
-  <p class="engineering-excerpt">从两次 CPU 读时钟夹住一次 GPU 计数器读取开始，手算任务提交到设备开始执行的间隔，并给这笔估计标出误差来源。</p>
-  <div class="entry-meta"><span>2026-12-01</span></div>
+  <div class="entry-kicker"><span class="article-type">源码分析</span><span>处理器架构</span></div>
+  <h2 class="post-title">SPI NOR 发现与读协议协商</h2>
+  <p class="engineering-excerpt">SylicBoot 先确认“这颗器件声明了哪些读方式”，再回答“板上的控制器这次可以怎样读”。例如，器件与控制器都能四线读，但板级没有授权该器件的 QE 设置方法，启动程序仍会选择单线读取。另一个容易混淆的情况是四字节寻址。即使最后退到单…</p>
+  <div class="entry-meta"><span>2026-12-16</span></div>
 </article>
 </a>
   
-    <a class="post-card post" href="/2026/12/01/usb-unplug-download-progress/">
+    <a class="post-card post" href="/2026/12/16/sylicboot-ab-recovery/">
 <article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">源码分析</span><span>USB</span></div>
-  <h2 class="post-title">USB 线拔了，镜像下载的进度为什么还在涨？</h2>
-  <p class="engineering-excerpt">顺着下载工具里的一行 OK 往回查，看分块计数、固定长度的应答和 USB 接收队列怎样凑出一次假成功。</p>
-  <div class="entry-meta"><span>2026-12-01</span></div>
+  <div class="entry-kicker"><span class="article-type">源码分析</span><span>处理器架构</span></div>
+  <h2 class="post-title">A/B 启动、升级与断电恢复</h2>
+  <p class="engineering-excerpt">默认 A 正在运行时，升级程序只写 B。写完后申请一次 B 试启动，在健康检查通过之前，普通冷启动仍选 A。这个规则由三种不同的状态共同实现。
+
+
+
+状态
+所有者
+生存期
+
+
+
+selected
+介质上的 Boot Indicator，简…</p>
+  <div class="entry-meta"><span>2026-12-16</span></div>
 </article>
 </a>
   
-    <a class="post-card post" href="/2026/12/01/decodehub-spi-waveform-to-event/">
+    <a class="post-card post" href="/2026/12/16/sylicboot-crypto/">
 <article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">源码分析</span><span>测试仪器与协议分析</span></div>
-  <h2 class="post-title">逻辑分析仪凭什么把这八个沿读成 0x5A？</h2>
-  <p class="engineering-excerpt">用一份公开的 SPI 波形，手算八个采样沿，再沿 DecodeHub 源码追到屏幕和 CSV 上的第一个字节。</p>
-  <div class="entry-meta"><span>2026-12-01</span></div>
+  <div class="entry-kicker"><span class="article-type">源码分析</span><span>处理器架构</span></div>
+  <h2 class="post-title">主机真实密码算法集成测试</h2>
+  <p class="engineering-excerpt">这 8 项可选用例针对第 2、3、4 章，检查镜像字节如何进入 C 核心，例如只改动版本号、重新计算摘要之后，头部签名还能不能通过。启动选择、头部解析、摘要及签名的调用顺序、失败分流和移交仍由 C 实现。只有密码学运算通过 HAL 回调交…</p>
+  <div class="entry-meta"><span>2026-12-16</span></div>
 </article>
 </a>
   
 </div>
 
   <div class='paginator-wrap dis-select'>
-  <span class="extend prev" rel="prev"></span><span class="page-number current">1</span><a class="page-number" href="/page/2/">2</a><a class="page-number" href="/page/3/">3</a><span class="space">&hellip;</span><a class="page-number" href="/page/9/">9</a><a class="extend next" rel="next" href="/page/2/"></a>
+  <span class="extend prev" rel="prev"></span><span class="page-number current">1</span><a class="page-number" href="/page/2/">2</a><a class="page-number" href="/page/3/">3</a><span class="space">&hellip;</span><a class="page-number" href="/page/11/">11</a><a class="extend next" rel="next" href="/page/2/"></a>
   </div>
 
 

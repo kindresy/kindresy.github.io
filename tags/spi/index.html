@@ -66,7 +66,7 @@
 
 <widget class="widget-wrapper engineering-related">
   <div class="widget-header"><span class="name">最近发布</span></div>
-  <ul><li><a href="/2026/12/12/mcu-spi-management-development-brief/">内部 AI 开发提示词 · MCU 模拟端与 SPI 管理适配</a></li><li><a href="/2026/12/12/imx93-dual-binding-management-stack/">i.MX93—cur-proj 双端 MCTP/PLDM 软件架构与实现说明</a></li><li><a href="/2026/12/12/mcu-spi-management-milestones/">MCU 模拟端与 SPI 管理适配 · 开发里程碑</a></li><li><a href="/2026/12/12/accelerator-card-management-wiring/">cur-proj 算力卡与服务器 BMC 的带外管理硬件设计</a></li><li><a href="/2026/12/12/pre-silicon-management-testcases/">cur-proj 硅前系统验证需求与用例 · MCTP / PLDM</a></li><li><a href="/2026/12/01/hevc-output-buffer-return/">H.265 解码器为什么对同一帧连打两条归还告警？</a></li></ul>
+  <ul><li><a href="/2026/12/16/sylicboot-guide/">SylicBoot 文档导航：从第一轮启动回放开始</a></li><li><a href="/2026/12/16/sylicboot-board-porting/">SylicBoot 板级移植：从主机 Mock 到真实 HAL</a></li><li><a href="/2026/12/16/sylicboot-design/">SylicBoot BootROM 设计方案</a></li><li><a href="/2026/12/16/sylicboot-architecture/">SylicBoot 软件架构</a></li><li><a href="/2026/12/16/sylicboot-features/">SylicBoot 特性分析与实现</a></li><li><a href="/2026/12/16/sylicboot-user-guide/">SylicBoot 使用手册</a></li></ul>
 </widget>
 <widget class="widget-wrapper engineering-utilities"><a href="/engineering/">工程记录</a><a href="/archives/">归档</a><a href="/tags/">标签</a></widget>
 </div>
@@ -99,6 +99,24 @@
   <section class="list-intro"><span class="eyebrow">标签</span><h1>spi</h1><p>在这里继续寻找相关的文章与实践记录。</p></section>
 
 <div class="post-list post engineering-post-list">
+  
+    <a class="post-card post" href="/2026/12/16/sylicboot-flash-sfdp/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">源码分析</span><span>处理器架构</span></div>
+  <h2 class="post-title">SPI NOR 器件发现与 SFDP 解析</h2>
+  <p class="engineering-excerpt">启动时先用低速单线读出器件能力，再决定是否提速。br_flash_discover 只调用读回调，成功时一次性写出 br_flash_device。协议协商 还要检查访问窗口、控制器、板级布线和镜像请求。发现阶段不写寄存器、不切时钟，也不…</p>
+  <div class="entry-meta"><span>2026-12-16</span></div>
+</article>
+</a>
+  
+    <a class="post-card post" href="/2026/12/16/sylicboot-flash-negotiation/">
+<article class="md-text engineering-entry">
+  <div class="entry-kicker"><span class="article-type">源码分析</span><span>处理器架构</span></div>
+  <h2 class="post-title">SPI NOR 发现与读协议协商</h2>
+  <p class="engineering-excerpt">SylicBoot 先确认“这颗器件声明了哪些读方式”，再回答“板上的控制器这次可以怎样读”。例如，器件与控制器都能四线读，但板级没有授权该器件的 QE 设置方法，启动程序仍会选择单线读取。另一个容易混淆的情况是四字节寻址。即使最后退到单…</p>
+  <div class="entry-meta"><span>2026-12-16</span></div>
+</article>
+</a>
   
     <a class="post-card post" href="/2026/12/01/decodehub-spi-waveform-to-event/">
 <article class="md-text engineering-entry">
