@@ -98,9 +98,14 @@
 
   
 <section class="topic-intro">
-  <span class="eyebrow">专题阅读 · 20 篇</span>
+  <span class="eyebrow">专题阅读 · 7 篇</span>
   <h1>处理器架构</h1>
   <p>从串口收到一个字节开始，分别走一遍 RISC-V 和 Arm 的中断路径。另有一组 SRAM 实验，记录打开与关闭缓存后 CPU 读到了什么。</p>
+  
+    <div class="topic-subcategories" aria-label="处理器架构的内容方向">
+      <a href="/categories/embedded-tech/processor-architecture/bootrom/">BootROM<span>13</span></a>
+    </div>
+  
   
     <details class="reading-route" open>
       <summary>建议从这里开始</summary>
@@ -120,32 +125,6 @@
         
           <li><a href="/2026/11/30/cache-admission-sram-observation/">关掉 L1D 和 L2 后，CPU 到底从哪里读到数据？</a><span class="route-type">工程里程碑</span></li>
         
-          <li><a href="/2026/12/16/sylicboot-integration-tests/">启动链测试设计</a><span class="route-type">阅读笔记</span></li>
-        
-          <li><a href="/2026/12/16/sylicboot-download/">第 7 章　主机下载与故障恢复</a><span class="route-type">源码分析</span></li>
-        
-          <li><a href="/2026/12/16/sylicboot-macro/">启动宏解释器</a><span class="route-type">源码分析</span></li>
-        
-          <li><a href="/2026/12/16/sylicboot-crypto/">主机真实密码算法集成测试</a><span class="route-type">源码分析</span></li>
-        
-          <li><a href="/2026/12/16/sylicboot-ab-recovery/">A/B 启动、升级与断电恢复</a><span class="route-type">源码分析</span></li>
-        
-          <li><a href="/2026/12/16/sylicboot-flash-negotiation/">SPI NOR 发现与读协议协商</a><span class="route-type">源码分析</span></li>
-        
-          <li><a href="/2026/12/16/sylicboot-flash-sfdp/">SPI NOR 器件发现与 SFDP 解析</a><span class="route-type">源码分析</span></li>
-        
-          <li><a href="/2026/12/16/sylicboot-user-guide/">SylicBoot 使用手册</a><span class="route-type">教程</span></li>
-        
-          <li><a href="/2026/12/16/sylicboot-features/">SylicBoot 特性分析与实现</a><span class="route-type">源码分析</span></li>
-        
-          <li><a href="/2026/12/16/sylicboot-architecture/">SylicBoot 软件架构</a><span class="route-type">源码分析</span></li>
-        
-          <li><a href="/2026/12/16/sylicboot-design/">SylicBoot BootROM 设计方案</a><span class="route-type">阅读笔记</span></li>
-        
-          <li><a href="/2026/12/16/sylicboot-board-porting/">SylicBoot 板级移植：从主机 Mock 到真实 HAL</a><span class="route-type">教程</span></li>
-        
-          <li><a href="/2026/12/16/sylicboot-guide/">SylicBoot 文档导航：从第一轮启动回放开始</a><span class="route-type">教程</span></li>
-        
       </ol>
     </details>
   
@@ -157,7 +136,7 @@
   
     <a class="post-card post" href="/2026/12/16/sylicboot-macro/">
 <article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">源码分析</span><span>处理器架构</span></div>
+  <div class="entry-kicker"><span class="article-type">源码分析</span><span>BootROM</span></div>
   <h2 class="post-title">启动宏解释器</h2>
   <p class="engineering-excerpt">SylicBoot 提供 12 种操作，指令由小端 32 位字组成。镜像制作和测试共用 br_macro.h 中的指令定义。接入其他格式时应先转换编码并核对操作语义。
 调用约定br_macro_run(hal, code, size) 接…</p>
@@ -167,7 +146,7 @@
   
     <a class="post-card post" href="/2026/12/16/sylicboot-download/">
 <article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">源码分析</span><span>处理器架构</span></div>
+  <div class="entry-kicker"><span class="article-type">源码分析</span><span>BootROM</span></div>
   <h2 class="post-title">第 7 章　主机下载与故障恢复</h2>
   <p class="engineering-excerpt">设备发起请求，主机像一个支持随机读取的文件服务器。启动程序先读文件头，再按其中的偏移取载荷。UART 和 USB 共用文件传输逻辑，只有 UART 需要先协商速率。模块不负责擦写介质、解释镜像、验签或决定能否启动。
 对接 HAL
@@ -178,7 +157,7 @@
   
     <a class="post-card post" href="/2026/12/16/sylicboot-integration-tests/">
 <article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">阅读笔记</span><span>处理器架构</span></div>
+  <div class="entry-kicker"><span class="article-type">阅读笔记</span><span>BootROM</span></div>
   <h2 class="post-title">启动链测试设计</h2>
   <p class="engineering-excerpt">每条 BOOT 用例由 tests&amp;#x2F;test_boot.c 独立初始化，默认安全启动开启。下表是测试设计，实际结果见运行报告。
 

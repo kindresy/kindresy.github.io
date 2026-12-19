@@ -102,7 +102,7 @@
   
     <a class="post-card post" href="/2026/12/16/sylicboot-flash-sfdp/">
 <article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">源码分析</span><span>处理器架构</span></div>
+  <div class="entry-kicker"><span class="article-type">源码分析</span><span>BootROM</span></div>
   <h2 class="post-title">SPI NOR 器件发现与 SFDP 解析</h2>
   <p class="engineering-excerpt">启动时先用低速单线读出器件能力，再决定是否提速。br_flash_discover 只调用读回调，成功时一次性写出 br_flash_device。协议协商 还要检查访问窗口、控制器、板级布线和镜像请求。发现阶段不写寄存器、不切时钟，也不…</p>
   <div class="entry-meta"><span>2026-12-16</span></div>
@@ -111,7 +111,7 @@
   
     <a class="post-card post" href="/2026/12/16/sylicboot-flash-negotiation/">
 <article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">源码分析</span><span>处理器架构</span></div>
+  <div class="entry-kicker"><span class="article-type">源码分析</span><span>BootROM</span></div>
   <h2 class="post-title">SPI NOR 发现与读协议协商</h2>
   <p class="engineering-excerpt">SylicBoot 先确认“这颗器件声明了哪些读方式”，再回答“板上的控制器这次可以怎样读”。例如，器件与控制器都能四线读，但板级没有授权该器件的 QE 设置方法，启动程序仍会选择单线读取。另一个容易混淆的情况是四字节寻址。即使最后退到单…</p>
   <div class="entry-meta"><span>2026-12-16</span></div>

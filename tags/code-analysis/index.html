@@ -102,7 +102,7 @@
   
     <a class="post-card post" href="/2026/12/16/sylicboot-architecture/">
 <article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">源码分析</span><span>处理器架构</span></div>
+  <div class="entry-kicker"><span class="article-type">源码分析</span><span>BootROM</span></div>
   <h2 class="post-title">SylicBoot 软件架构</h2>
   <p class="engineering-excerpt">SylicBoot 是一个同步执行的 C11 启动核心。平台从复位入口调用 br_boot()，核心选择镜像、检查可执行条件，最后把经过验证的字节和目标地址交给平台。一次启动最多调用一次 handoff。平台接手之后，即使移交返回错误，核…</p>
   <div class="entry-meta"><span>2026-12-16</span></div>
@@ -111,7 +111,7 @@
   
     <a class="post-card post" href="/2026/12/16/sylicboot-features/">
 <article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">源码分析</span><span>处理器架构</span></div>
+  <div class="entry-kicker"><span class="article-type">源码分析</span><span>BootROM</span></div>
   <h2 class="post-title">SylicBoot 特性分析与实现</h2>
   <p class="engineering-excerpt">SylicBoot 将一次启动分为平台准备、来源选择、镜像处理和控制权移交。能否重试取决于故障发生的位置、已经改变的硬件状态，以及下一次尝试是否仍满足信任策略。 例如，SPI NOR 高速读取失败时先在当前槽降级。兼容读仍确认载荷损坏才允…</p>
   <div class="entry-meta"><span>2026-12-16</span></div>
@@ -120,7 +120,7 @@
   
     <a class="post-card post" href="/2026/12/16/sylicboot-flash-sfdp/">
 <article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">源码分析</span><span>处理器架构</span></div>
+  <div class="entry-kicker"><span class="article-type">源码分析</span><span>BootROM</span></div>
   <h2 class="post-title">SPI NOR 器件发现与 SFDP 解析</h2>
   <p class="engineering-excerpt">启动时先用低速单线读出器件能力，再决定是否提速。br_flash_discover 只调用读回调，成功时一次性写出 br_flash_device。协议协商 还要检查访问窗口、控制器、板级布线和镜像请求。发现阶段不写寄存器、不切时钟，也不…</p>
   <div class="entry-meta"><span>2026-12-16</span></div>
@@ -129,7 +129,7 @@
   
     <a class="post-card post" href="/2026/12/16/sylicboot-flash-negotiation/">
 <article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">源码分析</span><span>处理器架构</span></div>
+  <div class="entry-kicker"><span class="article-type">源码分析</span><span>BootROM</span></div>
   <h2 class="post-title">SPI NOR 发现与读协议协商</h2>
   <p class="engineering-excerpt">SylicBoot 先确认“这颗器件声明了哪些读方式”，再回答“板上的控制器这次可以怎样读”。例如，器件与控制器都能四线读，但板级没有授权该器件的 QE 设置方法，启动程序仍会选择单线读取。另一个容易混淆的情况是四字节寻址。即使最后退到单…</p>
   <div class="entry-meta"><span>2026-12-16</span></div>
@@ -138,7 +138,7 @@
   
     <a class="post-card post" href="/2026/12/16/sylicboot-ab-recovery/">
 <article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">源码分析</span><span>处理器架构</span></div>
+  <div class="entry-kicker"><span class="article-type">源码分析</span><span>BootROM</span></div>
   <h2 class="post-title">A/B 启动、升级与断电恢复</h2>
   <p class="engineering-excerpt">默认 A 正在运行时，升级程序只写 B。写完后申请一次 B 试启动，在健康检查通过之前，普通冷启动仍选 A。这个规则由三种不同的状态共同实现。
 
@@ -158,7 +158,7 @@ selected
   
     <a class="post-card post" href="/2026/12/16/sylicboot-crypto/">
 <article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">源码分析</span><span>处理器架构</span></div>
+  <div class="entry-kicker"><span class="article-type">源码分析</span><span>BootROM</span></div>
   <h2 class="post-title">主机真实密码算法集成测试</h2>
   <p class="engineering-excerpt">这 8 项可选用例针对第 2、3、4 章，检查镜像字节如何进入 C 核心，例如只改动版本号、重新计算摘要之后，头部签名还能不能通过。启动选择、头部解析、摘要及签名的调用顺序、失败分流和移交仍由 C 实现。只有密码学运算通过 HAL 回调交…</p>
   <div class="entry-meta"><span>2026-12-16</span></div>
@@ -167,7 +167,7 @@ selected
   
     <a class="post-card post" href="/2026/12/16/sylicboot-macro/">
 <article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">源码分析</span><span>处理器架构</span></div>
+  <div class="entry-kicker"><span class="article-type">源码分析</span><span>BootROM</span></div>
   <h2 class="post-title">启动宏解释器</h2>
   <p class="engineering-excerpt">SylicBoot 提供 12 种操作，指令由小端 32 位字组成。镜像制作和测试共用 br_macro.h 中的指令定义。接入其他格式时应先转换编码并核对操作语义。
 调用约定br_macro_run(hal, code, size) 接…</p>
@@ -177,7 +177,7 @@ selected
   
     <a class="post-card post" href="/2026/12/16/sylicboot-download/">
 <article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">源码分析</span><span>处理器架构</span></div>
+  <div class="entry-kicker"><span class="article-type">源码分析</span><span>BootROM</span></div>
   <h2 class="post-title">第 7 章　主机下载与故障恢复</h2>
   <p class="engineering-excerpt">设备发起请求，主机像一个支持随机读取的文件服务器。启动程序先读文件头，再按其中的偏移取载荷。UART 和 USB 共用文件传输逻辑，只有 UART 需要先协商速率。模块不负责擦写介质、解释镜像、验签或决定能否启动。
 对接 HAL

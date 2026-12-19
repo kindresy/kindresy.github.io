@@ -102,7 +102,7 @@
   
     <a class="post-card post" href="/2026/12/16/sylicboot-guide/">
 <article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">教程</span><span>处理器架构</span></div>
+  <div class="entry-kicker"><span class="article-type">教程</span><span>BootROM</span></div>
   <h2 class="post-title">SylicBoot 文档导航：从第一轮启动回放开始</h2>
   <p class="engineering-excerpt">第一次看 BootROM，最容易把读失败、镜像损坏和验签失败当成一回事。SylicBoot 的启动回放可以把这三条路径放在一起看。想直接动手，可以先跑一遍使用手册里的主机测试。要移植到板上，再沿软件架构读到 HAL。
 SylicBoot …</p>
@@ -112,7 +112,7 @@ SylicBoot …</p>
   
     <a class="post-card post" href="/2026/12/16/sylicboot-board-porting/">
 <article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">教程</span><span>处理器架构</span></div>
+  <div class="entry-kicker"><span class="article-type">教程</span><span>BootROM</span></div>
   <h2 class="post-title">SylicBoot 板级移植：从主机 Mock 到真实 HAL</h2>
   <p class="engineering-excerpt">代码边界核心只编译 src/*.c 和 include/，依赖标准整数、布尔和长度类型。所有运行时状态均由调用者或当前调用栈持有，没有可写全局状态、堆分配、线程、文件系统或串口打印。不同实例不得共用同一块暂存区和同一个非重入外设。不要把 …</p>
   <div class="entry-meta"><span>2026-12-16</span></div>
@@ -121,7 +121,7 @@ SylicBoot …</p>
   
     <a class="post-card post" href="/2026/12/16/sylicboot-user-guide/">
 <article class="md-text engineering-entry">
-  <div class="entry-kicker"><span class="article-type">教程</span><span>处理器架构</span></div>
+  <div class="entry-kicker"><span class="article-type">教程</span><span>BootROM</span></div>
   <h2 class="post-title">SylicBoot 使用手册</h2>
   <p class="engineering-excerpt">SylicBoot 在本机执行 C11 启动核心。虚拟控制器、存储介质和 RAM 由 Mock 提供，程序不会读写本机的物理启动盘。第一次使用建议先跑基础回归，再对比两条启动轨迹，弄清楚何时可以切换备用镜像、何时必须停机。
 1. 从克隆到…</p>
